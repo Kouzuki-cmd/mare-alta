@@ -80,13 +80,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #start input,#o_nick{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--edge);border-radius:4px;background:#1a110a;color:var(--cream);width:min(260px,80%);text-align:center}
 #start .nick{margin:0 0 16px;font-size:15px;color:var(--cream2)}
 #start .nick label{display:block;margin-bottom:6px}
+.rred{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.4) 0 3px,transparent 3px 7px);pointer-events:none}
+#rfloat[data-z="1"]{border-color:#ffd84a}#rfloat[data-z="2"]{border-color:#fff;box-shadow:0 0 0 2px #ff3020}
+@media(pointer:coarse){#tut .tt button,.btn.sm,.tabs button{min-height:44px;padding:8px 12px}#prompt{min-height:44px;padding:10px 14px;display:flex;align-items:center}#dch kbd{display:none}}
+#prompt.noact{cursor:default;pointer-events:none}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--gold);background:rgba(255,220,160,.12)}
 .reveal img.fishbig{width:144px;height:72px}
 .reveal.peek{border-style:dashed}
 #rfloat{position:absolute;top:3px;width:14px;height:20px;margin-left:-7px;background:linear-gradient(#ff5040 50%,#fff 50%);border:2px solid #200;border-radius:7px 7px 3px 3px}
 #reel .rprog{height:9px;margin-top:7px;background:#0c0603;border:1px solid #000;border-radius:2px;overflow:hidden}
 #rprogf{height:100%;background:linear-gradient(90deg,#d89a20,#ffe27a)}
-#reel .h{font-size:12px;color:var(--cream2);margin-top:7px;text-align:center}
+#reel .h{font-size:14px;color:var(--cream2);margin-top:7px;text-align:center}
 #catch{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:10px 18px;z-index:4;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
 #catch img{width:72px;height:36px;image-rendering:pixelated}
@@ -170,15 +174,15 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 <canvas id="game"></canvas>
 
 <div id="hudTL"><div id="hudL" class="dark"><img id="hport" alt=""><div><div class="nm" id="hname">Zé do Anzol</div><small id="hlvl">Nv 1 · Pescador Novato</small><div class="fbar"><i id="hfame" style="width:0"></i></div><small id="hbag">Bolsa 0/25</small></div></div>
-<div id="goal" class="dark hide" title="Abrir o Livro do Destino"></div></div>
+<div id="goal" class="dark hide" title="Abrir o Livro do Destino" role="button" tabindex="0"></div></div>
 <div id="hudR"><div class="dark"><span class="coin" id="hcoin">0</span><span id="hclock">06:00</span></div><div class="dark" id="mm"><canvas id="mmc" width="72" height="72"></canvas></div></div>
 <div id="zone" class="dark">Vila do Anzol</div>
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
 <div id="prompt" class="dark hide"></div>
 <div id="charge" class="dark hide"><div class="t">Arremesso — solte para lançar</div><div class="bar2"><i id="chargef"></i></div></div>
-<div id="reel" class="dark hide"><div class="t"><span id="rtitle">Fisgou!</span><span id="rhint2"></span></div><div class="rbar" id="rbar"><div id="rzone"></div><div id="rfloat"></div></div><div class="rprog"><div id="rprogf"></div></div><div class="h"><span id="rstat">No verde!</span> · Segure para puxar a boia → · solte para ela voltar ←</div></div>
+<div id="reel" class="dark hide"><div class="t"><span id="rtitle">Fisgou!</span><span id="rhint2"></span></div><div class="rbar" id="rbar"><div class="rred" id="rredL"></div><div class="rred" id="rredR"></div><div id="rzone"></div><div id="rfloat"></div></div><div class="rprog"><div id="rprogf"></div></div><div class="h"><span id="rstat" aria-live="assertive">No verde!</span> · Segure para puxar a boia → · solte para ela voltar ←</div></div>
 <div id="tut" class="box hide"><div class="tt"><span id="tutn">Tutorial de pesca</span><button id="tutskip">Pular tutorial</button></div><div id="tutt"></div></div>
-<div id="catch" class="box hide"></div>
+<div id="catch" class="box hide" aria-live="polite"></div>
 <div id="dlg" class="box hide"><img id="dport" alt=""><div><b id="dname"></b><small id="drole"></small><p id="dtext"></p><div id="dch"></div></div><span id="dnext">▼</span></div>
 <div id="bar">
  <button data-open="bolsa">Bolsa<kbd>I</kbd></button>
@@ -186,7 +190,7 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
  <button data-open="colecao">Coleção<kbd>C</kbd></button>
  <button data-open="ajustes">Ajustes<kbd>O</kbd></button>
 </div>
-<div id="panel" class="hide"><div id="pwin" class="box"><div id="phead"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fechar">X</button></div><div id="pbody"></div></div></div>
+<div id="panel" class="hide"><div id="pwin" class="box" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div id="phead"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fechar">X</button></div><div id="pbody"></div></div></div>
 <input type="file" id="musfile" accept="audio/*" class="hide">
 <div id="start"><div class="box">
  <h1>Maré Alta</h1>
@@ -227,11 +231,12 @@ function hash(i,j){let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.
 const RGB={};function rgb(h){if(RGB[h])return RGB[h];const n=parseInt(h.slice(1),16);return RGB[h]=[n>>16,n>>8&255,n&255]}
 function sh(h,a){const c=rgb(h).map(v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const DIR4=[[1,0],[-1,0],[0,1],[0,-1]];
 function outline(c,col){const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,o=new Uint8ClampedArray(d),[r,gg,b]=rgb(col);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3])continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&d[(Y*w+X)*4+3]>128){o.set([r,gg,b,255],i);break}}}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3])continue;for(const[dx,dy]of DIR4){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&d[(Y*w+X)*4+3]>128){o[i]=r;o[i+1]=gg;o[i+2]=b;o[i+3]=255;break}}}
  im.data.set(o);g.putImageData(im,0,0);return c}
 function sprite(w,h,fn,ol){const c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=fn(x,y);if(col){const[r,gg,b]=rgb(col);im.data.set([r,gg,b,255],(y*w+x)*4)}}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=fn(x,y);if(col){const[r,gg,b]=rgb(col),i=(y*w+x)*4,D=im.data;D[i]=r;D[i+1]=gg;D[i+2]=b;D[i+3]=255}}
  g.putImageData(im,0,0);return ol?outline(c,ol):c}
 function glow(r,col){const c=mk(r*2,r*2),g=c.getContext('2d'),gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,`rgba(${col},1)`);gr.addColorStop(.35,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);return c}
 function noise2(seed,G=9,N=72){const s=mulberry(seed),g=[];for(let i=0;i<(G+1)*(G+1);i++)g.push(s());const sm=t=>t*t*(3-2*t);
@@ -295,8 +300,8 @@ const CHARS=[
 const CHW=[55,28,12,4,1];
 const CH={};CHARS.forEach(c=>CH[c.id]=c);
 const BOATS=[
-{id:'jangada',n:'Jangada',p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto (T4–T6).'},
-{id:'bote',n:'Bote a Vela',p:5000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo (T6–T8).'},
+{id:'jangada',n:'Jangada',p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto.'},
+{id:'bote',n:'Bote a Vela',p:5000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo Azul.'},
 {id:'traineira',n:'Traineira Real',p:30000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
 ];
 const BT={};BOATS.forEach(b=>BT[b.id]=b);
@@ -331,12 +336,14 @@ const NPCS={
 const KEY='mareAlta.v1';
 const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto'}};
 let S=JSON.parse(JSON.stringify(DEF));
+const VER=1,MIG={/* 1:d=>{...;d.ver=2} quando mudar o formato */};
 let loadFailed=false,saveWarned=false;
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 {let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
- if(raw)try{const d=JSON.parse(raw);if(!isObj(d))throw 0;S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,isObj(d.spec)?d.spec:{}),opt:Object.assign({},DEF.opt,isObj(d.opt)?d.opt:{}),met:isObj(d.met)?d.met:{}})}
+ if(raw)try{const d=JSON.parse(raw);if(!isObj(d))throw 0;migrate(d);S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,isObj(d.spec)?d.spec:{}),opt:Object.assign({},DEF.opt,isObj(d.opt)?d.opt:{}),met:isObj(d.met)?d.met:{}})}
  catch(e){loadFailed=true;try{localStorage.setItem(KEY+'.bak',raw)}catch(_){}}}
 // conserta qualquer campo estragado (save antigo, editado ou corrompido)
+function migrate(d){let v=d.ver|0;while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
 function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);
  if(!isObj(S.spec))S.spec={};for(const z in DEF.spec)S.spec[z]=Math.max(0,num(S.spec[z],0));
@@ -349,7 +356,7 @@ function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  if(!isObj(S.dex))S.dex={};for(const k in S.dex){const d=S.dex[k];if(!SP[k]||!isObj(d))delete S.dex[k];else{d.n=Math.max(0,num(d.n,0));d.best=Math.max(0,num(d.best,0))}}
  if(typeof S.nick!=='string')S.nick='';S.nick=S.nick.slice(0,16)}
 sanitize();
-function save(){try{S.ver=1;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Não foi possível salvar o progresso neste navegador.'),0)}}}
+function save(){try{S.ver=VER;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Não foi possível salvar o progresso neste navegador.'),0)}}}
 const hi=()=>S.opt.gfx==='alto';
 const rod=()=>S.rods[S.rodEq]||S.rods[0];
 const chr=()=>CH[S.charEq]||CH.ze;
@@ -606,7 +613,8 @@ const L_WB=mk(LW,LHh);{const g=L_WB.getContext('2d');g.drawImage(L_WATER,0,0);g.
 
 // ---------- jogador e câmera
 const P={x:CX+3.5,y:CY+.5,face:1,up:false,walk:0,boat:false};
-const cam={x:0,y:0};const iso=(x,y)=>({x:(x-y)*16,y:(x+y)*8});
+const cam={x:0,y:0},CAM_LERP=7;let camLead=0;
+function camTarget(pi){return pi}const iso=(x,y)=>({x:(x-y)*16,y:(x+y)*8});
 {const p=iso(P.x,P.y);cam.x=p.x;cam.y=p.y}
 let ox=0,oy=0,time=0;
 const keys=new Set();let path=null;
@@ -614,7 +622,8 @@ const mouse={cx:0,cy:0,wx:0,wy:0};let lastInput='mouse';
 // mira do teclado: cardume pescável mais próximo no alcance; se não houver, para onde o boneco olha
 function kbAim(){const R0=rodStats(rod()).range+1;let best=null,bd=1e9;for(const s of spots){if(s.tier>rod().t)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<R0&&d<bd){bd=d;best=s}}
  if(best)return{x:best.x,y:best.y};const sx=P.face,sy=P.up?-1:1;return{x:P.x+(sx+sy)*2,y:P.y+(sy-sx)*2}}
-function updMouseW(){const ix=mouse.cx/CSSK-ox,iy=mouse.cy/CSSK-oy;mouse.wx=(ix/16+iy/8)/2;mouse.wy=(iy/8-ix/16)/2}
+function updMouseW(){const ix=mouse.cx/CSSK-ox,iy=mouse.cy/CSSK-oy;mouse.wx=(ix/16+iy/8)/2;mouse.wy=(iy/8-ix/16)/2;
+ if(FOOT.has(at(Math.floor(mouse.wx),Math.floor(mouse.wy)))){const iy2=iy+TH;mouse.wx=(ix/16+iy2/8)/2;mouse.wy=(iy2/8-ix/16)/2}}/* a terra é desenhada TH px acima */
 function canFoot0(x,y){const tx=Math.floor(x),ty=Math.floor(y);return FOOT.has(at(tx,ty))&&!solid.has(ty*N+tx)}
 const okR=(f,x,y,r)=>f(x-r,y-r)&&f(x+r,y-r)&&f(x-r,y+r)&&f(x+r,y+r);
 const FOOT_R=.2,BOAT_R=.3;
@@ -643,6 +652,7 @@ function findPath(sx,sy,gx,gy){const ok=P.boat?boatTile:(x,y)=>FOOT.has(at(x,y))
 // ---------- pesca
 const F={st:'idle',pow:0,t:0,tx:0,ty:0,timer:0,spot:null,fish:null,zone:null,fl:.5,v:0,inp:-1,zc:.5,zt:.5,zw:.25,zs:.3,zj:0,prog:.3,gain:.3,loss:.2,hold:false};
 let tip={x:0,y:0},pDown=false,downT=0;
+const COARSE=matchMedia('(pointer:coarse)').matches;
 const EL={rfloat:$('#rfloat'),rprogf:$('#rprogf'),chargef:$('#chargef'),rstat:$('#rstat'),rbar:$('#rbar'),prompt:$('#prompt')};let prT='';
 function cancelLine(msg){if(msg)toast(msg);F.st='idle';F.hold=false;pDown=false;F.spot=null;$('#reel').classList.add('hide');$('#charge').classList.add('hide')}
 function luckFor(z){let L=rodStats(rod()).luck+cb('luck')+specLv(S.spec[z]||0)*.006+(boat()&&P.boat?boat().luck||0:0);if(z==='mar'||z==='abismo')L+=cb('luckSea');if(isNight())L+=.15;return L}
@@ -676,7 +686,7 @@ function startReel(){const s=F.spot;const f=rollFish(s);
  F.tugMax=.55+f.t*.07+f.r*.18;if(!FISH.some(x=>S.dex[x.id]))F.tugMax*=.6;/* só o primeiro peixe da vida é mais fraco */F.gain=Math.max(.16,.34-f.t*.012-f.r*.014);F.loss=.12+f.r*.02;
  const g0=50-F.zw*50,y0=Math.max(4,g0-F.yw*100);
  $('#rbar').style.background=`linear-gradient(90deg,#b8322a 0 ${y0}%,#d8a828 ${y0}% ${g0}%,#3f9a4a ${g0}% ${100-g0}%,#d8a828 ${100-g0}% ${100-y0}%,#b8322a ${100-y0}% 100%)`;
- $('#rzone').style.left=g0+'%';$('#rzone').style.width=(100-2*g0)+'%';
+ $('#rzone').style.left=g0+'%';$('#rzone').style.width=(100-2*g0)+'%';$('#rredL').style.cssText=`left:0;width:${y0}%`;$('#rredR').style.cssText=`right:0;width:${y0}%`;EL.rfloat.dataset.z=0;
  $('#rtitle').textContent=f.r>=3?'Algo ENORME fisgou!':f.r>=2?'Sinto algo raro...':'Fisgou!';
  $('#rhint2').textContent='T'+f.t;$('#rhint2').style.color=TIERC[f.t];
  $('#reel').classList.remove('hide');snd(520,.1,'square',.06)}
@@ -685,7 +695,7 @@ let catchTimer=null,tutT=0;
 function giveCatch(f,kg,z){
  if(S.bag.length>=bagCap()){toast('Bolsa cheia! Venda seus peixes no Mercado.');return}
  kg=Math.round(kg*100)/100;S.bag.push({s:f.id,kg});if(!f.junk&&S.tut<4)tutT=setTimeout(tutDone,1200);
- const d=S.dex[f.id]||(S.dex[f.id]={n:0,best:0});const isNew=d.n===0;d.n++;d.best=Math.max(d.best,kg);
+ const d=S.dex[f.id]||(S.dex[f.id]={n:0,best:0});const isNew=d.n===0,rec=d.n>0&&kg>d.best;d.n++;d.best=Math.max(d.best,kg);
  let fame=0;
  if(!f.junk){const prevT=tierOf(S.fame),prevL=level(S.fame);fame=Math.round(TIERF[f.t]*Math.pow(RARM[f.r],.8)*(1+cb('fame')));S.fame+=fame;
   const sx=fame*(1+(z==='lago'?cb('specLago'):0));const pl=specLv(S.spec[z]);S.spec[z]+=sx;
@@ -694,7 +704,7 @@ function giveCatch(f,kg,z){
   if(tierOf(S.fame)>prevT)toast(`Destino desbloqueado: Pescador ${TIERN[tierOf(S.fame)]} (T${tierOf(S.fame)})! Novas varas na Elara.`)}
  if(f.id==='garrafa')toast('Há um mapa rabiscado dentro... vale uma boa grana no Mercado!');
  const c=$('#catch');const col=f.junk?'#bbb':RAR[f.r].c;
- c.innerHTML=`<img src="${fishIcon(f)}" alt="" style="filter:drop-shadow(0 0 4px ${col})"><div><b style="color:${col}">${f.n}</b><small>${f.junk?'Tralha':RAR[f.r].n+' · T'+f.t} · ${kgf(kg)}${d.best===kg&&d.n>1&&!f.junk?' · recorde!':''}</small><small>${fame?'+'+fmt(fame)+' fama':''}${isNew?' · Novo na coleção!':''}</small></div>`;
+ c.innerHTML=`<img src="${fishIcon(f)}" alt="${f.n}" style="filter:drop-shadow(0 0 4px ${col})"><div><b style="color:${col}">${f.n}</b><small>${f.junk?'Tralha':RAR[f.r].n+' · T'+f.t} · ${kgf(kg)}${rec&&!f.junk?' · recorde!':''}</small><small>${fame?'+'+fmt(fame)+' fama':''}${isNew?' · Novo na coleção!':''}</small></div>`;
  c.classList.remove('hide');c.style.animation='none';void c.offsetWidth;c.style.animation='';clearTimeout(catchTimer);catchTimer=setTimeout(()=>c.classList.add('hide'),3200);
  if(!f.junk&&f.r>=3){sparkle(P.x,P.y,30,RAR[f.r].c);jingle()}else snd(660,.12,'triangle',.06);
  hud();save()}
@@ -727,7 +737,7 @@ function jingle(){if(!AC)return;const t=AC.currentTime;[523,659,784,1047,1319].f
 function blip(v){if(!AC)return;const f=v.f*(1+(Math.random()*2-1)*v.var);tone(f,AC.currentTime,.055,v.type,v.type==='sawtooth'?.05:.08,gV,{pl:1,lp:v.type==='sawtooth'?1400:3200})}
 // trilha original em chiptune (melodias próprias do jogo)
 const NI={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
-const nf=n=>{const m=/^([A-G]#?)(\d)$/.exec(n);return 440*Math.pow(2,(NI[m[1]]+(+m[2]+1)*12-69)/12)};
+const NFC={},nf=n=>NFC[n]||(NFC[n]=nf0(n)),nf0=n=>{const m=/^([A-G]#?)(\d)$/.exec(n);return 440*Math.pow(2,(NI[m[1]]+(+m[2]+1)*12-69)/12)};
 const CHD={D:['D3','F#3','A3'],G:['G2','B2','D3'],A:['A2','C#3','E3'],Dm:['D3','F3','A3'],Bb:['A#2','D3','F3'],F:['F2','A2','C3'],C:['C3','E3','G3'],Am:['A2','C3','E3'],E:['E2','G#2','B2']};
 const tok=s=>s.replace(/\|/g,' ').trim().split(/\s+/);
 const TRACKS={
@@ -760,25 +770,27 @@ function openDialog(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();ke
  $('#prompt').classList.add('hide');curAct=null;$('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine()}
 function startLine(){DL.shown=0;DL.acc=0;DL.bl=0;DL.choices=false;$('#dch').innerHTML='';$('#dtext').textContent='';$('#dnext').classList.add('hide')}
 function closeDialog(){DL.on=false;$('#dlg').classList.add('hide');hud()}
-function showChoices(){DL.choices=true;$('#dnext').classList.add('hide');$('#dch').innerHTML=`<button class="btn sm" data-d="shop">1 · Ver mercadorias</button><button class="btn sm" data-d="talk">2 · Conversar</button><button class="btn sm" data-d="bye">3 · Tchau</button>`}
+function showChoices(){DL.choices=true;$('#dnext').classList.add('hide');$('#dch').innerHTML=`<button class="btn sm" data-d="shop"><kbd>1 · </kbd>Ver mercadorias</button><button class="btn sm" data-d="talk"><kbd>2 · </kbd>Conversar</button><button class="btn sm" data-d="bye"><kbd>3 · </kbd>Tchau</button>`}
 function dlgChoice(c){if(c==='shop'){const id=DL.npc;closeDialog();openPanel(id)}else if(c==='talk'){DL.lines=[String(pick(NPCS[DL.npc].talk())).split('{nick}').join(nick())];DL.i=0;startLine()}else{closeDialog()}}
 function dlgAdvance(){if(!DL.on||DL.choices)return;const line=DL.lines[DL.i];if(DL.shown<line.length){DL.shown=line.length;$('#dtext').textContent=line;$('#dnext').classList.remove('hide');return}
  if(DL.i<DL.lines.length-1){DL.i++;startLine()}else showChoices()}
 function dlgTick(dt){if(!DL.on||DL.choices)return;const line=DL.lines[DL.i],v=NPCS[DL.npc].v;if(DL.shown>=line.length)return;
  DL.acc+=dt*v.sp;while(DL.acc>=1&&DL.shown<line.length){DL.acc--;const ch=line[DL.shown++];if(/[a-zà-úA-ZÀ-Ú0-9]/.test(ch)){if(DL.bl++%2===0)blip(v)}else if(/[.!?,…]/.test(ch))DL.acc-=v.sp*.12}
- $('#dtext').textContent=line.slice(0,DL.shown);if(DL.shown>=line.length)$('#dnext').classList.remove('hide')}
+ if(DL.shown!==DL.drawn){DL.drawn=DL.shown;$('#dtext').textContent=line.slice(0,DL.shown)}if(DL.shown>=line.length)$('#dnext').classList.remove('hide')}
 $('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)dlgChoice(b.dataset.d);else dlgAdvance()});
 
 // ---------- entrada
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{if(!started||DL.on||e.button>0)return;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
+let pid=null;
+cv.addEventListener('pointerdown',e=>{if(!started||DL.on||e.button>0||performance.now()-startT<300)return;if(pid!==null&&pid!==e.pointerId)return;pid=e.pointerId;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
  if(F.st==='bite'){startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}if(F.st==='reel'){F.hold=true;pDown=true;return}
  if(F.st==='wait'||F.st==='fly'){cancelLine('Você recolheu a linha.');return}
  if(F.st==='idle'){pDown=true;downT=performance.now()}});
 addEventListener('pointermove',e=>{mouse.cx=e.clientX;mouse.cy=e.clientY;if(F.st!=='charge'||e.pointerType!=='mouse'||Math.abs(e.movementX)+Math.abs(e.movementY)>2)lastInput='mouse'});
-addEventListener('pointerup',()=>{if(F.st==='reel'){F.hold=false;pDown=false;return}
+addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;if(F.st==='reel'){F.hold=false;pDown=false;return}
  if(F.st==='charge')cast();else if(pDown&&F.st==='idle'){updMouseW();path=findPath(P.x,P.y,mouse.wx,mouse.wy)}pDown=false});
-addEventListener('keydown',e=>{if(!started)return;const k=e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
+const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
+addEventListener('keydown',e=>{if(!started)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
  if((k===' '||k==='e')&&!curPanel)e.preventDefault();
  if(DL.on){if(DL.choices&&['1','2','3'].includes(k))dlgChoice(['shop','talk','bye'][+k-1]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
  if(k==='escape'){if(curPanel)closePanel();else if(F.st!=='idle')cancelLine();return}
@@ -787,7 +799,7 @@ addEventListener('keydown',e=>{if(!started)return;const k=e.key.toLowerCase();if
  if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='o')openPanel('ajustes');
  if(k==='m'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
  keys.add(k)});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
+addEventListener('keyup',e=>{const k=CODEK[e.code]||e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
 let focused=true;
 const wakeAudio=()=>{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{})};addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 addEventListener('blur',()=>{focused=false;keys.clear();F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
@@ -795,18 +807,18 @@ addEventListener('focus',()=>{focused=true});
 let customWasPlaying=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started)save();if(customAudio){customWasPlaying=!customAudio.paused;customAudio.pause()}if(AC)AC.suspend().catch(()=>{})}
  else{if(customAudio&&customWasPlaying)customAudio.play().catch(()=>{});if(AC)AC.resume().then(()=>{mus.next=AC.currentTime+.05}).catch(()=>{})}});
-addEventListener('pointercancel',()=>{if(F.st==='reel')F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
+addEventListener('pointercancel',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;if(F.st==='reel')F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
 
 // ---------- interação
 let curAct=null;
 function findAct(){
- if(!P.boat)for(const b of buildings){const n=npcs.find(q=>q.b===b.id);if(Math.hypot(n.x-P.x,n.y-P.y)<1.4||Math.hypot(b.x+.5-P.x,b.y+.5-P.y)<1.7)return{t:`<b>E</b> · Falar com ${NPCS[b.id].n}`,f:()=>openDialog(b.id)}}
+ if(!P.boat)for(const b of buildings){const n=npcs.find(q=>q.b===b.id);if(Math.hypot(n.x-P.x,n.y-P.y)<1.4||Math.hypot(b.x+.5-P.x,b.y+.5-P.y)<1.7)return{t:`<b>E</b> · Falar com ${NPCS[b.id].n}`,act:1,f:()=>openDialog(b.id)}}
  const tx=Math.floor(P.x),ty=Math.floor(P.y);let best=null,bd=9;
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=tx+dx,Y=ty+dy,d=Math.hypot(X+.5-P.x,Y+.5-P.y);if(d>1.6||d>=bd)continue;
   if(!P.boat&&SEA.has(at(X,Y))&&at(X,Y)!==T.ABYSS){best={X,Y};bd=d}else if(P.boat&&canFoot(X+.5,Y+.5)){best={X,Y};bd=d}}
- if(best&&!P.boat&&boat())return{t:`<b>E</b> · Embarcar (${boat().n})`,f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=true;path=null;cancelLine();snd(220,.15,'sine',.06);splash(P.x,P.y,10,'#d8f0ff')}};
+ if(best&&!P.boat&&boat())return{t:`<b>E</b> · Embarcar (${boat().n})`,act:1,f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=true;path=null;cancelLine();snd(220,.15,'sine',.06);splash(P.x,P.y,10,'#d8f0ff')}};
  if(best&&!P.boat&&!S.boats.length&&at(tx,ty)===T.DOCK)return{t:'Sem barco · fale com o <b>Capitão Silas</b>',f:()=>{}};
- if(best&&P.boat)return{t:'<b>E</b> · Desembarcar',f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=false;path=null;cancelLine()}};
+ if(best&&P.boat)return{t:'<b>E</b> · Desembarcar',act:1,f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=false;path=null;cancelLine()}};
  return null}
 function interact(){if(curAct&&F.st==='idle'&&!DL.on&&!curPanel)curAct.f()}
 $('#prompt').addEventListener('click',interact);
@@ -836,11 +848,11 @@ function update(dt){
   // entrada suavizada: a boia ganha embalo aos poucos e tem velocidade máxima
   // o peixe dá puxões aleatórios; segurar puxa a boia pra direita, soltar deixa ela voltar
   F.tugT-=dt;if(F.tugT<=0){F.tug=rnd(-1,1)*F.tugMax;if(F.fish.r>=3&&Math.random()<.3)F.tug*=1.5;F.tug=clamp(F.tug,-1.9,1.9);F.tugT=rnd(.5,1.6)-F.fish.r*.12}
-  F.inp=lerp(F.inp,F.hold?1:-1,Math.min(1,dt*12));F.v+=(F.inp*2.3+F.tug)*dt;F.v*=Math.pow(.25,dt);F.v=clamp(F.v,-.85,.85);F.fl+=F.v*dt;
+  F.inp=lerp(F.inp,F.hold?1:-1,1-Math.exp(-dt*12));F.v+=(F.inp*2.3+F.tug)*dt;F.v*=Math.pow(.25,dt);F.v=clamp(F.v,-.85,.85);F.fl+=F.v*dt;
   if(F.fl<0){F.fl=0;F.v=Math.max(0,F.v)}if(F.fl>1){F.fl=1;F.v=Math.min(0,F.v)}
   const off=Math.abs(F.fl-.5),zone=off<=F.zw/2?0:off<=Math.min(.46,F.zw/2+F.yw)?1:2;
   if(zone===0){F.prog+=F.gain*dt;F.red=Math.max(0,F.red-dt*2)}else if(zone===1){F.prog-=F.loss*.6*dt;F.red=Math.max(0,F.red-dt)}else{F.prog-=F.loss*dt;F.red+=dt}
-  if(zone!==F.zj){F.zj=zone;const st=EL.rstat;st.textContent=['No verde! Puxando...','Cuidado! Volte pro verde','VERMELHO! A linha vai arrebentar!'][zone];st.style.color=['#7fe07f','#ffd84a','#ff6a5a'][zone];EL.rbar.classList.toggle('danger',zone===2);if(zone===2)snd(160,.08,'square',.05)}
+  if(zone!==F.zj){F.zj=zone;const st=EL.rstat;st.textContent=['No verde! Puxando...','Cuidado! Volte pro verde','VERMELHO! A linha vai arrebentar!'][zone];st.style.color=['#7fe07f','#ffd84a','#ff6a5a'][zone];EL.rbar.classList.toggle('danger',zone===2);EL.rfloat.dataset.z=zone;if(zone===2)snd(160,.08,'square',.05)}
   EL.rfloat.style.left=F.fl*100+'%';EL.rprogf.style.width=clamp(F.prog,0,1)*100+'%';
   if(Math.random()<dt*6)splash(F.tx+rnd(-.2,.2),F.ty+rnd(-.2,.2),1,'#ffffff');
   if(F.prog>=1){$('#reel').classList.add('hide');const f=F.fish,s=F.spot;F.st='idle';F.hold=false;pDown=false;giveCatch(f,f.k0+(f.k1-f.k0)*Math.random()**2,s.z);if(spots.includes(s))useSpot(s);F.spot=null}
@@ -851,9 +863,9 @@ function update(dt){
  if(parts.length>180)parts.splice(0,parts.length-180);
  // NPCs olham para o jogador
  for(const n of npcs){const dx=(P.x-n.x)-(P.y-n.y);if(Math.abs(dx)>.2)n.face=dx>0?1:-1}
- const pi=iso(P.x,P.y);cam.x=lerp(cam.x,pi.x,Math.min(1,dt*7));cam.y=lerp(cam.y,pi.y,Math.min(1,dt*7));
+ const pi=iso(P.x,P.y);{const kc=1-Math.exp(-dt*CAM_LERP),ct=camTarget(pi);cam.x=lerp(cam.x,ct.x,kc);cam.y=lerp(cam.y,ct.y,kc)}
  const a=F.st==='idle'?findAct():null;curAct=a;const pr=EL.prompt;
- if(a){if(a.t!==prT){prT=a.t;pr.innerHTML=a.t}pr.classList.remove('hide');pr.style.left=(snap(pi.x)+ox)*CSSK+'px';pr.style.top=(snap(pi.y)+oy-34)*CSSK+'px'}else pr.classList.add('hide')}
+ if(a){if(a.t!==prT){prT=a.t;pr.innerHTML=COARSE?a.t.replace('<b>E</b> ·','<b>Toque</b> ·'):a.t;pr.classList.toggle('noact',!a.act)}pr.classList.remove('hide');pr.style.left=(snap(pi.x)+ox)*CSSK+'px';pr.style.top=(snap(pi.y)+oy-34)*CSSK+'px'}else pr.classList.add('hide')}
 
 // ---------- desenho
 function draw(){
@@ -862,7 +874,7 @@ function draw(){
  ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false;
  ctx.fillStyle=BASE[7];ctx.fillRect(0,0,VW,VH);
  const night=isNight(),dk=darkness();
- const vis=(px,py)=>px+ox>-40&&px+ox<VW+40&&py+oy>-80&&py+oy<VH+30;
+ const vis=(px,py)=>px+ox>-40&&px+ox<VW+40&&py+oy>-80&&py+oy<VH+75;
  const sx=Math.floor(LX0-ox),sy=Math.floor(LY0-oy),dx=sx-(LX0-ox),dy=sy-(LY0-oy),blit=c=>ctx.drawImage(c,sx,sy,VW+2,VH+2,dx,dy,VW+2,VH+2);
  blit(L_WATER);
  if(hi()){ctx.globalAlpha=.5-.5*Math.sin(time*1.3);blit(L_WB);ctx.globalAlpha=1}
@@ -881,13 +893,13 @@ function draw(){
   else if(o.k==='barrel')ctx.drawImage(barrelSpr,X-5,Y-12);else if(o.k==='crate')ctx.drawImage(crateSpr,X-5,Y-10);else if(o.k==='farol')ctx.drawImage(night?lhNight:lhDay,X-12,Y-63);else ctx.drawImage(rockSpr,X-7,Y-8)}})}
  for(const b of buildings){const p=iso(b.x+.5,b.y+.5);if(!vis(p.x,p.y))continue;L.push({d:b.x+b.y+1,f:()=>ctx.drawImage(night?b.sprN:b.spr,p.x+ox-22,p.y+oy-TH-49)})}
  for(const l of lamps){const p=iso(l.x,l.y);if(!vis(p.x,p.y))continue;L.push({d:l.x+l.y,f:()=>ctx.drawImage(night?lampOn:lampOff,p.x+ox-4,p.y+oy-TH-25)})}
- for(const n of npcs){const p=iso(n.x,n.y);if(!vis(p.x,p.y))continue;L.push({d:n.x+n.y,f:()=>{const br=Math.sin(time*2+n.ph)>.6?1:0;blitChar(ctx,charFrame({id:'npc_'+n.b,c:NPCS[n.b].c},false,0,false),p.x+ox,p.y+oy-TH+br*0,n.face)}})}
+ for(const n of npcs){const p=iso(n.x,n.y);if(!vis(p.x,p.y))continue;L.push({d:n.x+n.y,f:()=>{const br=Math.sin(time*2+n.ph)>.6?1:0;blitChar(ctx,charFrame({id:'npc_'+n.b,c:NPCS[n.b].c},false,0,false),p.x+ox,p.y+oy-TH-br,n.face)}})}
  L.push({d:P.x+P.y,f:drawPlayer});bob=null;L.push({d:P.x+P.y+.01,f:drawLine});
  L.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
  for(const p of parts){ctx.globalAlpha=clamp(p.l*2,0,1)*(p.a||1);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x)+ox,Math.round(p.y)+oy,p.s,p.s)}ctx.globalAlpha=1;
  // noite aconchegante
  if(dk>0){const h=hour(),dusk=h>16&&h<21?Math.max(0,1-Math.abs(h-18.5)/1.5):0;
-  ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${255-dk*235+dusk*50|0},${255-dk*200|0},${255-dk*95-dusk*40|0})`;ctx.fillRect(0,0,VW,VH);
+  ctx.globalCompositeOperation='multiply';const nk=(dk*200|0)+','+(dusk*100|0);if(nk!==nightKey){nightKey=nk;nightCol=`rgb(${255-dk*235+dusk*50|0},${255-dk*200|0},${255-dk*95-dusk*40|0})`}ctx.fillStyle=nightCol;ctx.fillRect(0,0,VW,VH);
   ctx.globalCompositeOperation='lighter';
   const G=(img,x,y,a)=>{if(x<-60||x>VW+60||y<-60||y>VH+60)return;ctx.globalAlpha=a;ctx.drawImage(img,snap(x-img.width/2),snap(y-img.height/2))};
   const pp=iso(P.x,P.y);G(GW,pp.x+ox,pp.y+oy-10,dk*.55);
@@ -902,7 +914,7 @@ function draw(){
  ctx.save();ctx.translate(ox,oy);for(const s of spots)spotLabel(s);ctx.restore();
  if(bob){ctx.fillStyle='#ff4030';ctx.fillRect(bob.x-1,bob.y-2,3,2);ctx.fillStyle='#fff';ctx.fillRect(bob.x-1,bob.y,3,1)}
  if(F.st==='bite'){const p=iso(P.x,P.y);mtext('!',snap(p.x)+ox-1,snap(p.y)+oy-(P.boat?40:38)-(Math.floor(time*8)%2),'#ffe040')}}
-let bob=null;
+let bob=null,nightKey='',nightCol='';
 function drawLine(){if(F.st==='idle'||F.st==='charge')return;const t=F.st==='fly'?F.t:1;const s0=tip,e=iso(F.tx,F.ty);let ex=e.x+ox,ey=e.y+oy;
  if(F.st==='fly'){ex=lerp(s0.x,ex,t);ey=lerp(s0.y,ey,t)-Math.sin(t*Math.PI)*24}
  let dip=0;if(F.st==='bite')dip=2+Math.round(Math.sin(time*30));if(F.st==='reel')dip=Math.round(Math.sin(time*14)*1.5);if(F.st==='wait')dip=Math.round(Math.sin(time*3)*.6);
@@ -931,12 +943,12 @@ function drawMM(){mg.putImageData(mmBase,0,0);for(const s of spots){const X0=Mat
 const TUT=[
  ['1/4 · Ache um cardume','Os <b>círculos brancos borbulhando</b> na água são cardumes. O número em cima (T1, T2...) é o tier: sua vara pesca cardumes até o tier dela. Vá até a beira d\'água perto de um <b>T1</b>.'],
  ['2/4 · Arremesse','Mire no cardume e <b>SEGURE o clique</b> (ou Espaço) para carregar a força. <b>Solte</b> para lançar a isca bem em cima dos círculos.'],
- ['3/4 · Fisgue','Agora espere a boia... Quando aparecer um <b>!</b> amarelo sobre sua cabeça, <b>clique rápido</b> para fisgar!'],
+ ['3/4 · Fisgue','Agora espere a boia... Quando aparecer um <b>!</b> amarelo sobre sua cabeça, <b>clique rápido</b> (ou aperte Espaço) para fisgar!'],
  ['4/4 · Cabo de guerra','<b>Segure</b> para puxar a boia → e <b>solte</b> para ela voltar ←. O peixe dá puxões! Fique no <span class="g">VERDE</span> para encher a barra dourada. <span class="y">Amarelo</span> = perigo, perde progresso. <span class="r">Vermelho</span> = a linha arrebenta!']];
 function tutShow(){const t=$('#tut');if(S.tut>=4||!started||curPanel||DL.on){t.classList.add('hide');return}
  const i=F.st==='reel'?3:F.st==='wait'||F.st==='bite'||F.st==='fly'?2:F.st==='charge'||nearSpot()?1:0;
  if(t.dataset.i!==String(i)){t.dataset.i=i;$('#tutn').textContent='Tutorial de pesca · '+TUT[i][0];$('#tutt').innerHTML=TUT[i][1]}t.classList.remove('hide')}
-function nearSpot(){return spots.some(s=>Math.hypot(s.x-P.x,s.y-P.y)<rodStats(rod()).range+.5)}
+function nearSpot(){return spots.some(s=>s.tier<=rod().t&&Math.hypot(s.x-P.x,s.y-P.y)<rodStats(rod()).range+.5)}
 function tutDone(){if(S.tut>=4)return;S.tut=4;save();$('#tut').classList.add('hide');toast('Tutorial concluído! Venda seus peixes no Mercado e ganhe fama para varas melhores.')}
 $('#tutskip').onclick=e=>{e.stopPropagation();S.tut=4;save();$('#tut').classList.add('hide')};
 function hud(){const c=chr(),f=S.fame,lv=level(f),tr=tierOf(f);
@@ -949,26 +961,29 @@ let zoneTxt='';
 const legOf=z=>FISH.find(f=>f.z===z&&f.r===4);
 const hasRod=t=>S.rods.some(r=>r.t>=t),caught=z=>FISH.some(f=>f.z===z&&S.dex[f.id]);
 const famePr=t=>[Math.min(S.fame,FAME_REQ[t]),FAME_REQ[t]];
+const tr=z=>`T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}`,minRod=z=>ZINFO[z].t[0];
+/* objetivo "chegue ao tier n e forje a vara n": barra de fama até liberar, depois barra de moedas */
+const rodGoal=(n,name,d)=>({t:`Chegue a ${name} (T${n}) e forje uma vara T${n}`,d:`${d} Precisa de ${fmt(FAME_REQ[n])} de fama. Vara: ${fmt(RODP[n])} moedas.`,ok:()=>hasRod(n),pr:()=>S.fame<FAME_REQ[n]?famePr(n):[Math.min(S.coins,RODP[n]),RODP[n]],u:()=>S.fame<FAME_REQ[n]?'fama':'moedas'});
 const GOALS=[
  {t:'Pesque seu primeiro peixe',d:'Vá até a beira do Lago Sereno ou da praia, mire num cardume T1 e segure o clique.',ok:()=>FISH.some(f=>S.dex[f.id])},
  {t:'Venda peixes no Mercado',d:'Fale com o Seu Barnabé (Mercado, na vila) e venda o que pescou. Moedas compram varas, pescadores e barcos.',ok:()=>S.sold||S.rods.length>1||S.boats.length>0},
  {t:'Chegue a Pescador Aprendiz (T2)',d:'Cada peixe dá fama. Peixes raros e de tier alto dão muito mais.',ok:()=>S.fame>=FAME_REQ[2],pr:()=>famePr(2)},
- {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+RODP[2]+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],m:1},
- {t:'Chegue a Iniciante (T3) e forje uma vara T3',d:'Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele. Vara: '+RODP[3]+' moedas.',ok:()=>hasRod(3),pr:()=>S.fame<FAME_REQ[3]?famePr(3):[Math.min(S.coins,RODP[3]),RODP[3]],m:()=>S.fame>=FAME_REQ[3]},
- {t:'Recrute um pescador na Taverna',d:'Dona Mel recruta por '+RECRUIT+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT],m:1},
- {t:'Chegue a Adepto (T4) e forje uma vara T4',d:'A Costa Dourada tem cardumes até T4. A vara T4 é obrigatória pro Mar Aberto. Vara: '+RODP[4]+' moedas.',ok:()=>hasRod(4),pr:()=>S.fame<FAME_REQ[4]?famePr(4):[Math.min(S.coins,RODP[4]),RODP[4]],m:()=>S.fame>=FAME_REQ[4]},
- {t:'Compre a Jangada',d:'Com o Capitão Silas (Estaleiro, perto do cais): 600 moedas. Embarque na beira d\'água com E.',ok:()=>S.boats.length>0,pr:()=>[Math.min(S.coins,600),600],m:1},
- {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes T4–T6.',ok:()=>caught('mar')},
- {t:'Chegue a Mestre (T6) e forje uma vara T6',d:'Precisa de '+FAME_REQ[6].toLocaleString('pt-BR')+' de fama. Vara: '+RODP[6].toLocaleString('pt-BR')+' moedas.',ok:()=>hasRod(6),pr:()=>S.fame<FAME_REQ[6]?famePr(6):[Math.min(S.coins,RODP[6]),RODP[6]],m:()=>S.fame>=FAME_REQ[6]},
- {t:'Compre o Bote a Vela',d:'5.000 moedas no Estaleiro. Só ele aguenta as ondas bravas do Abismo.',ok:()=>S.boats.some(b=>BT[b].t>=2),pr:()=>[Math.min(S.coins,5000),5000],m:1},
- {t:'Pesque no Abismo Azul',d:'A água quase preta, bem longe da ilha. Cardumes T6–T8.',ok:()=>caught('abismo')},
- {t:'Pesque as 4 lendas',d:'Cada água guarda um peixe Lendário. Pesque à noite (+sorte) e use pescadores de sorte.',ok:()=>Object.keys(ZINFO).every(z=>S.dex[legOf(z).id]),pr:()=>[Object.keys(ZINFO).filter(z=>S.dex[legOf(z).id]).length,4]},
+ {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+fmt(RODP[2])+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],u:'moedas'},
+ rodGoal(3,'Iniciante','Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele.'),
+ {t:'Recrute um pescador na Taverna',u:'moedas',d:'Dona Mel recruta por '+fmt(RECRUIT)+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT]},
+ rodGoal(4,'Adepto','A Costa Dourada tem cardumes até T4. A vara T4 é obrigatória pro Mar Aberto.'),
+ {t:'Compre a '+boatCls(1).n,u:'moedas',d:'Com o Capitão Silas (Estaleiro, perto do cais): '+fmt(boatCls(1).p)+' moedas. Embarque na beira d\'água com E.',ok:()=>S.boats.length>0,pr:()=>[Math.min(S.coins,boatCls(1).p),boatCls(1).p]},
+ {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes '+tr('mar')+'.',ok:()=>caught('mar')},
+ rodGoal(6,'Mestre','A vara T6 é obrigatória pro Abismo Azul.'),
+ {t:'Compre o '+boatCls(ABYSS_CLS).n,u:'moedas',d:fmt(boatCls(ABYSS_CLS).p)+' moedas no Estaleiro. Só ele aguenta as ondas bravas do Abismo.',ok:()=>S.boats.some(b=>canAbyss(BT[b])),pr:()=>[Math.min(S.coins,boatCls(ABYSS_CLS).p),boatCls(ABYSS_CLS).p]},
+ {t:'Pesque no Abismo Azul',d:'A água quase preta, bem longe da ilha. Cardumes '+tr('abismo')+'.',ok:()=>caught('abismo')},
+ {t:'Pesque as 4 lendas',d:'Cada água guarda um peixe Lendário. Pesque à noite (+sorte) e use pescadores de sorte.',ok:()=>Object.keys(ZINFO).every(z=>S.dex[legOf(z).id]),pr:()=>[Object.keys(ZINFO).filter(z=>S.dex[legOf(z).id]).length,4],u:'lendas'},
  {t:'Torne-se Pescador Ancião (T8)',d:'O topo do Livro do Destino.',ok:()=>S.fame>=FAME_REQ[8],pr:()=>famePr(8)},
- {t:'Complete a Coleção',d:'Todas as espécies das 4 águas.',ok:()=>FISH.every(f=>S.dex[f.id]),pr:()=>[FISH.filter(f=>S.dex[f.id]).length,FISH.length]}];
+ {t:'Complete a Coleção',d:'Todas as espécies das 4 águas.',ok:()=>FISH.every(f=>S.dex[f.id]),pr:()=>[FISH.filter(f=>S.dex[f.id]).length,FISH.length],u:'espécies'}];
 function curGoal(){return GOALS.findIndex(g=>!g.ok())}
 let goalTxt='';
 function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');return}const i=curGoal();
- let h;if(i<0)h='<b>Lenda dos mares!</b>Você completou toda a jornada.';else{const g=GOALS[i],p=g.pr&&g.pr();h=`<b>Objetivo: ${g.t}</b>${p?`${fmt(p[0])} / ${fmt(p[1])} ${(typeof g.m==='function'?g.m():g.m)?'moedas':g.t.includes('lendas')?'lendas':g.t.includes('Coleção')?'espécies':'fama'}<div class="fbar"><i style="width:${p[0]/p[1]*100}%"></i></div>`:'<small>Clique para ver como fazer</small>'}`}
+ let h;if(i<0)h='<b>Lenda dos mares!</b>Você completou toda a jornada.';else{const g=GOALS[i],p=g.pr&&g.pr();h=`<b>Objetivo: ${g.t}</b>${p?`${fmt(p[0])} / ${fmt(p[1])} ${typeof g.u==='function'?g.u():g.u||'fama'}<div class="fbar"><i style="width:${p[0]/p[1]*100}%"></i></div>`:'<small>Clique para ver como fazer</small>'}`}
  if(h!==goalTxt){goalTxt=h;el.innerHTML=h}el.classList.toggle('hide',S.tut<4&&F.st!=='idle')}
 function hudSlow(){updGoal();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?(innerWidth<600?' 🌙':' · noite +sorte'):''}`;$('#zone').classList.toggle('fishing',F.st!=='idle'&&innerWidth<600);
  const z=zoneAt(P.x,P.y);let t;
@@ -979,8 +994,12 @@ function toast(m){const d=document.createElement('div');d.className='toast dark'
 
 // ---------- painéis
 let curPanel=null,tab='peixes',reveal=null;
-function openPanel(id){if(F.st==='reel'){toast('Termine de puxar o peixe primeiro!');return}if(F.st!=='idle')cancelLine();keys.clear();curPanel=id;reveal=null;$('#prompt').classList.add('hide');curAct=null;if(id==='bolsa')tab='peixes';$('#panel').classList.remove('hide');renderPanel();$('#pbody').scrollTop=0}
-function closePanel(){curPanel=null;$('#panel').classList.add('hide');hud()}
+function openPanel(id){if(F.st==='reel'){toast('Termine de puxar o peixe primeiro!');return}if(F.st!=='idle')cancelLine();keys.clear();curPanel=id;reveal=null;$('#prompt').classList.add('hide');curAct=null;if(id==='bolsa')tab='peixes';if(!lastFocus)lastFocus=document.activeElement;$('#panel').classList.remove('hide');renderPanel();$('#pbody').scrollTop=0;$('#pclose').focus({preventScroll:true})}
+function closePanel(){curPanel=null;$('#panel').classList.add('hide');hud();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});lastFocus=null}
+let lastFocus=null;
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Tab'){const fo=[...$('#pwin').querySelectorAll('button:not([disabled]),input,[tabindex="0"]')];if(!fo.length)return;const i=fo.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();fo[fo.length-1].focus()}else if(!e.shiftKey&&i===fo.length-1){e.preventDefault();fo[0].focus()}}
+ else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card.click')){e.preventDefault();e.target.click()}});
+$('#goal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();$('#goal').click()}});
 $('#pclose').onclick=closePanel;$('#panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePanel()});
 $('#goal').onclick=()=>{if(!DL.on&&F.st!=='reel')openPanel('destino')};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{b.blur();if(!DL.on)openPanel(b.dataset.open)});
@@ -1000,10 +1019,10 @@ const PANELS={
  taverna:()=>{let h='';if(reveal&&reveal.k==='peekchar'){const c=CH[reveal.id],own=S.chars[c.id];h+=`<div class="reveal peek" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${own?'Na sua tripulação'+(own>1?' · '+'★'.repeat(own):''):'Ainda não recrutado: recrute na Taverna para tê-lo!'}</small><small>${c.d}</small></div></div>`}
   if(reveal&&reveal.k==='char'){const c=CH[reveal.id];h+=`<div class="reveal" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${reveal.dup?`Repetido! Agora com ${S.chars[c.id]} estrelas (+20% bônus cada)`:'Novo pescador na tripulação!'}</small><small>${c.d}</small></div></div>`}
   h+=`<div class="row"><span>Chances: ${CHW.map((w,i)=>`<span style="color:${RAR[i].c}">${RAR[i].n} ${w}%</span>`).join(' · ')}</span><button class="btn" data-a="recruit" ${S.coins>=RECRUIT?'':'disabled'}>${S.coins>=RECRUIT?'Recrutar · '+RECRUIT:'Faltam '+fmt(RECRUIT-S.coins)}</button></div><div class="grid">`;
-  for(const c of CHARS){const own=S.chars[c.id];h+=`<div class="card click ${own?'':'unk'}" data-a="peekchar" data-v="${c.id}" title="Ver aparência"><img class="pt" src="${portrait(c)}" alt=""><b style="color:${own?RAR[c.r].c:'inherit'}">${own?c.n:'???'}</b>${RAR[c.r].n}${own>1?' · '+'★'.repeat(own):''}<br><small>${own?c.d:'Ainda não recrutado · clique para ver'}</small><br>${own?(S.charEq===c.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqchar" data-v="${c.id}">Usar</button>`):''}</div>`}
+  for(const c of CHARS){const own=S.chars[c.id];h+=`<div class="card click ${own?'':'unk'}" tabindex="0" role="button" data-a="peekchar" data-v="${c.id}" title="Ver aparência"><img class="pt" src="${portrait(c)}" alt=""><b style="color:${own?RAR[c.r].c:'inherit'}">${own?c.n:'???'}</b>${RAR[c.r].n}${own>1?' · '+'★'.repeat(own):''}<br><small>${own?c.d:'Ainda não recrutado · clique para ver'}</small><br>${own?(S.charEq===c.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqchar" data-v="${c.id}">Usar</button>`):''}</div>`}
   return['Taverna da Sereia',h+'</div>']},
  estaleiro:()=>{let h='<p class="sub">Barcos levam você até os cardumes de mar aberto e aumentam a bolsa. Embarque pelas bordas da ilha ou pelo cais.</p><div class="list">';
-  for(const b of BOATS){const own=S.boats.includes(b.id);h+=`<div class="item"><img src="${boatIcon(b)}" alt="" style="width:44px;height:38px"><div><b>${b.n} (T${b.t})</b><small>${b.d} Bolsa +${b.bag}.</small></div><span class="price">${own?'':fmt(b.p)}</span>${own?(S.boatEq===b.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqboat" data-v="${b.id}">Usar</button>`):`<button class="btn sm" data-a="buyboat" data-v="${b.id}" ${S.coins>=b.p?'':'disabled'}>${S.coins>=b.p?'Comprar':'Faltam '+fmt(b.p-S.coins)}</button>`}</div>`}
+  for(const b of BOATS){const own=S.boats.includes(b.id);h+=`<div class="item"><img src="${boatIcon(b)}" alt="" style="width:44px;height:38px"><div><b>${b.n}</b><small>${b.d} Bolsa +${b.bag}.</small></div><span class="price">${own?'':fmt(b.p)}</span>${own?(S.boatEq===b.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqboat" data-v="${b.id}">Usar</button>`):`<button class="btn sm" data-a="buyboat" data-v="${b.id}" ${S.coins>=b.p?'':'disabled'}>${S.coins>=b.p?'Comprar':'Faltam '+fmt(b.p-S.coins)}</button>`}</div>`}
   return['Estaleiro do Porto',h+'</div>']},
  bolsa:()=>{let h=`<div class="tabs">${[['peixes','Peixes'],['varas','Varas'],['barcos','Barcos']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(tab==='peixes'){const it=bagSorted();h+=`<p class="sub">${it.length}/${bagCap()} espaços · valor estimado <span class="price">${fmt(it.reduce((a,x)=>a+x.v,0))}</span>. Venda no Mercado da vila.</p><div class="list">${it.length?it.map(x=>fishRow(x.b,x.i,0)).join(''):'<div class="empty">Nada na bolsa ainda.</div>'}</div>`}
@@ -1016,13 +1035,18 @@ const PANELS={
   h+=`</div><h3>Fama e tiers</h3><p class="sub">Toda captura rende fama. Cada tier de Pescador libera as varas daquele tier na Elara, e a vara define até qual tier de cardume você consegue pescar.</p><div class="row"><b>Nível ${level(f)} · ${fmt(f)} fama</b><span>${tr<8?`Próximo: T${tr+1} em ${fmt(FAME_REQ[tr+1]-f)} fama`:'Ápice: Pescador Ancião!'}</span></div><div class="tiers">`;
   for(let t=1;t<=8;t++)h+=`<div class="tier ${tr>=t?'ok':''}"><b style="color:${tr>=t?TIERC[t]:'inherit'}">T${t}</b>${TIERN[t]}<br><small>${fmt(FAME_REQ[t])}</small></div>`;
   h+='</div><h3>As 4 águas e suas especializações</h3><p class="sub">O <b>Lago Sereno</b> e a <b>Costa Dourada</b> ficam na ilha inicial e dá pra pescar a pé. As outras duas precisam de barco. Pescar numa água sobe a especialização dela: mais sorte e faixa verde maior ali.</p>';
-  const WI={lago:['Lago no meio da ilha, perto da vila','A pé',()=>true,''],costa:['Água rasa em volta da ilha, pela praia e pelo cais','A pé',()=>true,''],mar:['Água azul escura, longe da ilha','Jangada (600) + vara T4',()=>S.boats.length>0&&hasRod(4),()=>[S.boats.length?'':'falta a Jangada',hasRod(4)?'':'falta vara T4'].filter(Boolean).join(' e ')],abismo:['Água quase preta, nas bordas do mapa','Bote a Vela (5.000) + vara T6',()=>S.boats.some(b=>BT[b].t>=2)&&hasRod(6),()=>[S.boats.some(b=>BT[b].t>=2)?'':'falta o Bote a Vela',hasRod(6)?'':'falta vara T6'].filter(Boolean).join(' e ')]};
+  const WD={lago:'Lago no meio da ilha, perto da vila',costa:'Água rasa em volta da ilha, pela praia e pelo cais',mar:'Água azul escura, longe da ilha',abismo:'Água quase preta, nas bordas do mapa'};
+  /* acesso de cada água a partir dos dados: barco necessário + vara mínima (equipada) */
+  const access=z=>{const bc=z==='mar'?1:z==='abismo'?ABYSS_CLS:0,bt=bc?boatCls(bc):null,need=minRod(z),haveB=!bc||S.boats.some(b=>BT[b].t>=bc),haveR=hasRod(need),eqR=rod().t>=need,miss=[];
+   if(!haveB)miss.push('falta o '+bt.n);if(!haveR)miss.push('falta vara T'+need);else if(!eqR&&need>1)miss.push('equipe a vara T'+need+' na Bolsa');
+   return{how:bc?`${bt.n} (${fmt(bt.p)}) + vara T${need}`:'A pé',open:!miss.length,miss:miss.join(' e ')}};
+  const WI={};for(const z in ZINFO){const a=access(z);WI[z]=[WD[z],a.how,()=>a.open,()=>a.miss]}
   for(const z in ZINFO){const x=S.spec[z],lv=specLv(x),a=25*lv*lv,b=25*(lv+1)**2,w=WI[z],open=w[2]();h+=`<div class="water ${open?'':'lock'}"><b>${ZINFO[z].n} · T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}</b><span>Nv ${lv}/100</span><small>${w[0]} · Acesso: ${w[1]} · ${open?'<span class="ok">liberado</span>':`<span class="no">${w[3]()}</span>`}</small><div class="meter" style="grid-column:1/-1"><i style="width:${lv>=100?100:clamp((x-a)/(b-a),0,1)*100}%;background:linear-gradient(90deg,#2a7ab0,#6fd0f0)"></i></div><small>Bônus aqui: +${(lv*.6).toFixed(0)}% sorte · faixa verde +${(lv*.12).toFixed(1)}%</small></div>`}
   const r=rod(),st=rodStats(r);h+=`<h3>Bônus atuais</h3><small>Vara: alcance ${st.range.toFixed(1)}, sorte +${pct(st.luck)}%, faixa +${(st.zone*100).toFixed(1)}% · Pescador: ${chr().d}${isNight()?' · Noite: +15% sorte':''}</small>`;
   return['Livro do Destino',h]},
  colecao:()=>{const got=FISH.filter(f=>S.dex[f.id]).length;let h=`<p class="sub">${got}/${FISH.length} espécies descobertas. Cada água guarda uma lenda. Clique num peixe para ver como ele é.</p>`;
   if(reveal&&reveal.k==='peekfish'){const f=SP[reveal.id],d=S.dex[f.id];h+=`<div class="reveal peek" style="border-color:${RAR[f.r].c}"><img class="fishbig" src="${fishIcon(f)}" alt=""><div><b style="color:${RAR[f.r].c}">${f.n}</b><small>${RAR[f.r].n} · T${f.t} · ${ZINFO[f.z].n} · ${kgf(f.k0)} a ${kgf(f.k1)}</small><small>${d?`Pescado ${d.n}x · recorde ${kgf(d.best)}`:`Ainda não pescado. Procure cardumes T${f.t} em ${ZINFO[f.z].n}.`}</small></div></div>`}
-  for(const z in ZINFO){h+=`<h3>${ZINFO[z].n}</h3><div class="grid">`;for(const f of FISH.filter(f=>f.z===z)){const d=S.dex[f.id];h+=`<div class="card click ${d?'':'unk'}" data-a="peekfish" data-v="${f.id}" title="Ver aparência"><img src="${fishIcon(f)}" alt=""><b style="color:${d?RAR[f.r].c:'inherit'}">${d?f.n:'???'}</b>${RAR[f.r].n} · T${f.t}<br><small>${d?`${d.n}x · recorde ${kgf(d.best)}`:'Não descoberto · clique para ver'}</small></div>`}h+='</div>'}
+  for(const z in ZINFO){h+=`<h3>${ZINFO[z].n}</h3><div class="grid">`;for(const f of FISH.filter(f=>f.z===z)){const d=S.dex[f.id];h+=`<div class="card click ${d?'':'unk'}" tabindex="0" role="button" data-a="peekfish" data-v="${f.id}" title="Ver aparência"><img src="${fishIcon(f)}" alt=""><b style="color:${d?RAR[f.r].c:'inherit'}">${d?f.n:'???'}</b>${RAR[f.r].n} · T${f.t}<br><small>${d?`${d.n}x · recorde ${kgf(d.best)}`:'Não descoberto · clique para ver'}</small></div>`}h+='</div>'}
   return['Coleção',h]},
  ajustes:()=>{const o=S.opt,sl=(k,n)=>`<div class="opt"><label for="o_${k}">${n}</label><input type="range" id="o_${k}" min="0" max="100" value="${pct(o[k])}" data-o="${k}"><span>${pct(o[k])}%</span></div>`;
   return['Ajustes',`<h3>Perfil</h3><div class="row" style="justify-content:flex-start"><input type="text" id="o_nick" maxlength="16" placeholder="Seu apelido" value="${esc(S.nick||'')}"><button class="btn sm" data-a="setnick">Salvar apelido</button><button class="btn sm" data-a="retut">Rever tutorial</button></div>
@@ -1056,14 +1080,14 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  save();hud();renderPanel();if(a==='buyrod'||a==='recruit'||a==='buyboat')$('#pbody').scrollTop=0});
 
 // ---------- loop
-let started=false,last=performance.now(),slow=0,drawAcc=0;
+let started=false,last=performance.now(),slow=0,drawAcc=0,startT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(started&&!curPanel&&!DL.on&&(focused||F.st==='idle'))update(dt);else{time+=dt;if(!started){const pi=iso(P.x,P.y);cam.x=pi.x;cam.y=pi.y}}
  dlgTick(dt);if(!curPanel||(drawAcc+=dt)>=.1){drawAcc=0;draw()}slow-=dt;if(slow<=0){slow=.3;hudSlow();tutShow()}requestAnimationFrame(loop)}
 $('#nick').value=S.nick||'';$('#nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#play').click()});
-$('#play').onclick=()=>{const nv=$('#nick').value.trim().slice(0,16);if(nv)S.nick=nv;save();hud();$('#play').blur();started=true;$('#start').classList.add('hide');audioInit();setTrack(pickTrack());
+$('#play').onclick=()=>{if(started)return;startT=performance.now();const nv=$('#nick').value.trim().slice(0,16);if(nv)S.nick=nv;save();hud();$('#play').blur();started=true;$('#start').classList.add('hide');audioInit();setTrack(pickTrack());
  if(loadFailed)toast('Seu save estava danificado. Guardamos uma cópia de segurança e começamos um jogo novo.');
- if(!Object.keys(S.dex).length)toast('Fale com os lojistas da vila (E) e procure os cardumes borbulhando!')};
+ if(!Object.keys(S.dex).length)toast('Siga o tutorial: pesque seu primeiro peixe num cardume T1!')};
 if(!hi()){PXCAP=1600*900;resize()}
 hud();requestAnimationFrame(loop);
 setInterval(()=>{if(started)save()},5000);
