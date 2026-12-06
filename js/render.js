@@ -1,5 +1,11 @@
 /* Maré Alta · render.js */
 // ---------- desenho
+/* mar fundo e abismo: só os tiles visíveis, com ondinhas tiradas do hash do tile. Fora do mapa o mar continua */
+function drawSea(){const d0=Math.floor((-ox-16)/16)-1,d1=Math.ceil((-ox+VW+16)/16)+1,s0=Math.floor((-oy-16)/8)-1,s1=Math.ceil((-oy+VH+8)/8);
+ const off=ZC.w.abismo?T.ABYSS:T.DEEP,wc={0:sh(BASE[0],.3),7:sh(BASE[7],.2)},hq=hi();
+ for(let s=s0;s<=s1;s++)for(let d=d0;d<=d1;d++){if((s+d)&1)continue;const i=(s+d)/2,j=(s-d)/2,t=(i<0||j<0||i>=N||j>=N)?off:map[j*N+i];if(t!==T.DEEP&&t!==T.ABYSS)continue;
+  const h=hash(i,j),X=d*16+ox,Y=s*8+oy;ctx.drawImage(tileSpr[t][h&3],X-16,Y);
+  if((h>>>4&3)&&(hq||(h&64))){const p=(h>>>8&255)/40.6,a=Math.sin(time*(.6+(h>>>16&15)/14)+p);if(a>0){const u=(h>>>20&255)/127.5-1,v=((h>>>28&15)/7.5-1)*(1-Math.abs(u));ctx.globalAlpha=a*.85;ctx.fillStyle=wc[t];ctx.fillRect(Math.round(X+u*11+Math.sin(time*.7+p)*3),Math.round(Y+8+v*5+Math.sin(time*.45+p*1.7)*.8),2+(h>>>6&1)+(h>>>7&1),1);ctx.globalAlpha=1}}}}
 function draw(){
  // câmera em sub-pixel (múltiplos de 1/SCALE = 1 pixel físico): rolagem suave e nítida
  {const sh=shk?rnd(-shk,shk):0,sv=shk?rnd(-shk,shk)*.6:0;ox=snap(VW/2-cam.x+sh);oy=snap(VH/2-cam.y+sv)}
@@ -7,7 +13,9 @@ function draw(){
  ctx.fillStyle=BASE[7];ctx.fillRect(0,0,VW,VH);
  const night=isNight(),dk=darkness();
  const vis=(px,py)=>px+ox>-40&&px+ox<VW+40&&py+oy>-80&&py+oy<VH+75;
- const sx=Math.floor(LX0-ox),sy=Math.floor(LY0-oy),dx=sx-(LX0-ox),dy=sy-(LY0-oy),blit=c=>ctx.drawImage(c,sx,sy,VW+2,VH+2,dx,dy,VW+2,VH+2);
+ drawSea();
+ const sx0=Math.floor(LX0-ox),sy0=Math.floor(LY0-oy),fx=sx0-(LX0-ox),fy=sy0-(LY0-oy);
+ const blit=c=>{let sx=sx0,sy=sy0,w=VW+2,h=VH+2,dx=fx,dy=fy;if(sx<0){dx-=sx;w+=sx;sx=0}if(sy<0){dy-=sy;h+=sy;sy=0}w=Math.min(w,LW-sx);h=Math.min(h,LHh-sy);if(w>0&&h>0)ctx.drawImage(c,sx,sy,w,h,dx,dy,w,h)};
  blit(L_WATER);
  if(hi()){ctx.globalAlpha=.5-.5*Math.sin(time*1.3);blit(L_WB);ctx.globalAlpha=1}
  // daqui em diante desenho em coordenadas do mundo (presas à grade de pixels do mapa)
@@ -65,6 +73,6 @@ function drawSpot(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);
  ctx.globalAlpha=1;ctx.fillStyle='#ffffff';for(let i=0;i<3;i++){const tt=time*.9+i*.37+s.ph,ph=tt%1,b=hash(i,Math.floor(tt))%13-6;ctx.globalAlpha=1-ph;ctx.fillRect(cx+b,Math.round(cy-ph*5),1,1)}ctx.globalAlpha=1;
 }
 function drawPlayer(){const p=iso(P.x,P.y);const X=snap(p.x)+ox,fishing=F.st!=='idle';
- if(P.boat){const Y=snap(p.y)+oy+snap(Math.sin(time*2.2));const t=drawBoat(ctx,X,Y,boat(),P.face,chr());tip=t||{x:X,y:Y-14}}
+ if(P.boat){const Y=snap(p.y)+oy+snap(Math.sin(time*2.2));const t=drawBoat(ctx,X,Y,boat(),P.face,chr(),BASE[at(Math.floor(P.x),Math.floor(P.y))]);tip=t||{x:X,y:Y-14}}
  else{const Y=snap(p.y)+oy-TH;const fr=P.walk?1+(Math.floor(P.walk*7)%2):0;blitChar(ctx,charFrame(chr(),P.up&&!fishing,fr,false),X,Y,P.face);tip=fishing?drawRod(ctx,X,Y,P.face):{x:X,y:Y-14}}}
 

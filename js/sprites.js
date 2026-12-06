@@ -148,7 +148,7 @@ function paintPortrait(g,c){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x
  if(c.flower)P(15,2,3,3,'#ff70b0')}
 function portraitOf(key,c){const k='pt'+key;if(iconCache[k])return iconCache[k];const cv2=mk(24,24);paintPortrait(cv2.getContext('2d'),c);return iconCache[k]=outline(cv2,'#160d08').toDataURL()}
 const portrait=ch=>portraitOf(ch.id,ch.c);
-function drawBoat(g,sx,sy,b,face,ch){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(face<0?sx-x-w:sx+x,sy+y,w,h)};
+function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=3;/* na água o casco afunda 3px */const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(face<0?sx-x-w:sx+x,sy+y,w,h)};
  g.fillStyle='rgba(6,20,36,.35)';g.fillRect(sx-16,sy+1,32,2);
  P(-14,-8,28,2,sh(b.hull,-.45));
  let tip=null;if(ch){blitChar(g,charFrame(ch,false,0,true),sx+(face<0?6:-6),sy+3,face);if(F.st!=='idle')tip=drawRod(g,sx+(face<0?6:-6),sy+3,face)}
@@ -158,6 +158,8 @@ function drawBoat(g,sx,sy,b,face,ch){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.f
  if(b.cabin){P(3,-14,8,7,'#e8e0d0');P(3,-15,8,1,'#6a2a2a');P(5,-12,3,2,'#ffd27a');P(10,-14,1,7,'#b8b0a0')}
  if(b.sail){P(0,-30,1,23,'#4a2e16');for(let r=0;r<19;r++)P(1,-29+r,Math.floor(r*.7)+1,1,r%6===5?sh(b.sail,-.12):b.sail)}
  if(b.id==='traineira')P(1,-32,5,2,'#ffc940');
+ /* linha d'água: a parte de baixo do casco fica coberta pela água, com espuma nas pontas */
+ if(wcol){g.globalAlpha=.7;P(-16,-3,32,4,wcol);g.globalAlpha=1;const f=Math.floor(time*4)%2;P(-17-f,-3,3,1,'#d6f0ff');P(15+f,-3,3,1,'#d6f0ff');P(-12,-2+f,2,1,'#ffffff');P(9,-1-f,3,1,'#d6f0ff');g.globalAlpha=.35;P(-18,1,36,1,'#061424');g.globalAlpha=1}
  return tip}
 // mini fonte 3x5
 const MF={T:'111010010010010','0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','!':'010010010000010','?':'111001011000010',X:'101101010101101'};

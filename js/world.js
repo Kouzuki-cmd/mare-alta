@@ -27,7 +27,7 @@ function genAnzol(){
  const o=(N-72)/2,A0=noise2(11),B0=noise2(23),nA=(x,y)=>A0(x-o,y-o),nB=(x,y)=>B0(x-o,y-o),R=mulberry(4242),RN=()=>(R()*72|0)+o;/* o: desloca tudo pro centro do mapa maior, a ilha fica igual */
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),r=Math.max(9,13.5+(nA(x,y)-.5)*10);map[y*N+x]=d<r-2.2?T.GRASS:d<r?T.SAND:T.DEEP}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-LX,(y+.5-LY)*1.1)<3.3+(nB(x,y)-.5)*2.4)map[y*N+x]=T.LAKE;
- shoreAndDepth(32);
+ shoreAndDepth(38);
  for(let y=CY-2;y<=CY+3;y++)for(let x=CX+1;x<=CX+5;x++)set(x,y,T.ROAD);
  makeDock(CX+6);
  const B=(id,n,bx,by,wall,roof,nx,ny)=>{if(!FOOT.has(at(bx,by)))set(bx,by,T.SAND);buildings.push({id,n,x:bx,y:by,spr:house(wall,roof,id,0),sprN:house(wall,roof,id,1)});solid.add(by*N+bx);
@@ -65,8 +65,8 @@ function genIsle(Z){
  lamps.push({x:dockX0+1.5,y:DY+.15},{x:dockEnd+.5,y:DY+.15});
  const O=BIO_OBJ[Z.bio]||BIO_OBJ.fogo,free=(x,y)=>!solid.has(y*N+x)&&Math.abs(y-DY)>1&&at(x+1,y)!==T.LAKE&&at(x,y+1)!==T.LAKE;
  const pickK=(L,r)=>L.find(e=>r<=e[1])[0];
- let n=0;for(let k=0;k<5000&&n<O.nG;k++){const x=R()*N|0,y=R()*N|0;if(at(x,y)===T.GRASS&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:pickK(O.grass,R()),v:R()*2|0});n++}}
- n=0;for(let k=0;k<4000&&n<O.nS;k++){const x=R()*N|0,y=R()*N|0;if(at(x,y)===T.SAND&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:pickK(O.sand,R()),v:R()*2|0});n++}}
+ let n=0;for(let k=0;k<5000&&n<O.nG;k++){const x=(R()*88|0)+o,y=(R()*88|0)+o;if(at(x,y)===T.GRASS&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:pickK(O.grass,R()),v:R()*2|0});n++}}
+ n=0;for(let k=0;k<4000&&n<O.nS;k++){const x=(R()*88|0)+o,y=(R()*88|0)+o;if(at(x,y)===T.SAND&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:pickK(O.sand,R()),v:R()*2|0});n++}}
 }
 
 /* gera a zona id (só o mapa; quem chama depois refaz camadas, minimapa e cardumes) */
