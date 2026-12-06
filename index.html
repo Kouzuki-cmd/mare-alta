@@ -783,8 +783,8 @@ function pickTrack(){if(customAudio&&!customAudio.paused)return null;if(P.boat){
 // ---------- diálogo com NPCs
 const DL={on:false,npc:null,lines:[],i:0,shown:0,acc:0,choices:false,bl:0};
 function openDialog(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();path=null;const n=NPCS[id];DL.on=true;DL.npc=id;DL.i=0;DL.choices=false;
- DL.lines=(S.met[id]?[pick(n.greet)]:n.first.slice()).map(l=>l.split('{nick}').join(nick()));S.met[id]=1;save();
- $('#prompt').classList.add('hide');curAct=null;$('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine()}
+ const met=!!S.met[id];DL.lines=(met?[pick(n.greet)]:n.first.slice()).map(l=>l.split('{nick}').join(nick()));S.met[id]=1;save();
+ $('#prompt').classList.add('hide');curAct=null;$('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine();if(met){DL.shown=DL.drawn=DL.lines[0].length;$('#dtext').textContent=DL.lines[0];blip(n.v);showChoices()}}
 function startLine(){DL.shown=0;DL.acc=0;DL.bl=0;DL.choices=false;$('#dch').innerHTML='';$('#dtext').textContent='';$('#dnext').classList.add('hide')}
 function closeDialog(){DL.on=false;$('#dlg').classList.add('hide');hud()}
 function showChoices(){DL.choices=true;$('#dnext').classList.add('hide');$('#dch').innerHTML=`<button class="btn sm" data-d="shop"><kbd>1 · </kbd>Ver mercadorias</button><button class="btn sm" data-d="talk"><kbd>2 · </kbd>Conversar</button><button class="btn sm" data-d="bye"><kbd>3 · </kbd>Tchau</button>`}
@@ -799,7 +799,7 @@ $('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b
 // ---------- entrada
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let pid=null;
-cv.addEventListener('pointerdown',e=>{if(!started||DL.on||e.button>0||performance.now()-startT<300)return;if(pid!==null&&pid!==e.pointerId)return;pid=e.pointerId;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
+cv.addEventListener('pointerdown',e=>{if(!started||e.button>0||performance.now()-startT<300)return;if(DL.on)closeDialog();if(pid!==null&&pid!==e.pointerId)return;pid=e.pointerId;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
  if(F.st==='bite'){startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}if(F.st==='reel'){F.hold=true;pDown=true;return}
  if(F.st==='wait'&&F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}
  if(F.st==='wait'||F.st==='fly'){cancelLine('Você recolheu a linha.');return}
@@ -812,6 +812,7 @@ addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=nul
 const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
 addEventListener('keydown',e=>{if(!started)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
  if((k===' '||k==='e')&&!curPanel)e.preventDefault();
+ if(DL.on&&((k.length===1&&'wasd'.includes(k))||k.startsWith('arrow')))closeDialog();
  if(DL.on){if(DL.choices&&['1','2','3'].includes(k))dlgChoice(['shop','talk','bye'][+k-1]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
  if(k==='escape'){if(curPanel)closePanel();else if(F.st!=='idle')cancelLine();return}
  if(curPanel)return;
