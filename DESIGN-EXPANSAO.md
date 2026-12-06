@@ -6,6 +6,8 @@ Documento vivo: o que a gente decidiu junto, e o que já foi feito. ✅ = pronto
 - **Só PC.** O suporte a celular sai na Fase 1. No celular aparece um aviso de que o jogo é feito pra PC.
 - **Código dividido em arquivos** (`css/`, `js/`), sem nada externo. Roda no GitHub Pages, abrindo o `index.html` direto e, no futuro, como app de PC.
 - **Não é MMO.** Um jogador só, mundo grande e cheio de vida.
+- **Rankings entre jogadores (bem lá na frente):** XP de pesca, quantidade de peixes raros, épicos e lendários pescados, e todo ranking que der pra criar. Por isso o progresso precisa ser contado com cuidado desde já.
+- **Cardumes de tier alto são raros**, quase como no Albion (sem exagero, porque é solo). Ficam espalhados pelo mar inteiro: você está navegando e de repente acha um T8. Cada água tem uma raridade (`rar`): cada tier acima aparece `rar` vezes menos.
 
 ## Mundo: biomas e tiers (estilo Albion)
 - **Ilha do Anzol** é a ilha inicial e o centro: vila, cais e lojas. Tem peixes T1–T3.

@@ -6,10 +6,10 @@ const TIERC=['','#e6e1d6','#c8b890','#8fd46a','#5aa0f0','#e070e0','#f0a040','#f0
 const FAME_REQ=[0,0,150,1000,3000,8000,20000,50000,120000];
 const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,1400],RARM=[1,1.8,3.5,7,15];
 const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
-/* zonas (mapas). w = águas da zona: nome, tiers dos cardumes e quantos cardumes. cls = classe de barco pra chegar. soon = ainda não construída */
+/* zonas (mapas). w = águas da zona: nome, tiers dos cardumes, quantos cardumes (q) e raridade (rar: cada tier acima aparece rar vezes menos; padrão .5). cls = classe de barco pra chegar. soon = ainda não construída */
 const ZONES={
- anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:320,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:5},costa:{n:'Costa Dourada',t:[1,4],q:7},mar:{n:'Mar Aberto',t:[4,6],q:9},abismo:{n:'Abismo Azul',t:[6,8],q:10,r:70}}},
- fogo1:{n:'Ilha Brasa',bio:'fogo',tier:1,N:320,isle:24,cls:1,seed:101,w:{lago:{n:'Lagoa Termal',t:[1,3],q:6},costa:{n:'Costa de Cinzas',t:[1,3],q:8},mar:{n:'Mar Fumegante',t:[2,3],q:12,r:60}}},
+ anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:320,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:5},costa:{n:'Costa Dourada',t:[1,4],q:7},mar:{n:'Mar Aberto',t:[4,6],q:24,rar:.32},abismo:{n:'Abismo Azul',t:[6,8],q:40,rar:.28}}},
+ fogo1:{n:'Ilha Brasa',bio:'fogo',tier:1,N:320,isle:24,cls:1,seed:101,w:{lago:{n:'Lagoa Termal',t:[1,3],q:6},costa:{n:'Costa de Cinzas',t:[1,3],q:8},mar:{n:'Mar Fumegante',t:[2,3],q:30,rar:.32}}},
  fogo2:{n:'Caldeira Rubra',bio:'fogo',tier:2,cls:2,ft:[3,6],soon:1},fogo3:{n:'Coração do Vulcão',bio:'fogo',tier:3,cls:3,ft:[6,8],soon:1},
  gelo1:{n:'Ilha Geada',bio:'gelo',tier:1,cls:1,ft:[1,3],soon:1},gelo2:{n:'Fiorde Cristal',bio:'gelo',tier:2,cls:2,ft:[3,6],soon:1},gelo3:{n:'Trono Glacial',bio:'gelo',tier:3,cls:3,ft:[6,8],soon:1},
  floresta1:{n:'Bosque Ribeirinho',bio:'floresta',tier:1,cls:1,ft:[1,3],soon:1},floresta2:{n:'Mata Profunda',bio:'floresta',tier:2,cls:2,ft:[3,6],soon:1},floresta3:{n:'Selva Ancestral',bio:'floresta',tier:3,cls:3,ft:[6,8],soon:1},

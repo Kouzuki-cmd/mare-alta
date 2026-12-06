@@ -148,8 +148,8 @@ function paintPortrait(g,c){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x
  if(c.flower)P(15,2,3,3,'#ff70b0')}
 function portraitOf(key,c){const k='pt'+key;if(iconCache[k])return iconCache[k];const cv2=mk(24,24);paintPortrait(cv2.getContext('2d'),c);return iconCache[k]=outline(cv2,'#160d08').toDataURL()}
 const portrait=ch=>portraitOf(ch.id,ch.c);
-function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=3;/* na água o casco afunda 3px */const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(face<0?sx-x-w:sx+x,sy+y,w,h)};
- g.fillStyle='rgba(6,20,36,.35)';g.fillRect(sx-16,sy+1,32,2);
+function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=6;/* na água o casco afunda */const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(face<0?sx-x-w:sx+x,sy+y,w,h)};
+ if(!wcol){g.fillStyle='rgba(6,20,36,.35)';g.fillRect(sx-16,sy+1,32,2)}
  P(-14,-8,28,2,sh(b.hull,-.45));
  let tip=null;if(ch){blitChar(g,charFrame(ch,false,0,true),sx+(face<0?6:-6),sy+3,face);if(F.st!=='idle')tip=drawRod(g,sx+(face<0?6:-6),sy+3,face)}
  P(-15,-7,30,1,sh(b.hull,.4));
@@ -159,7 +159,8 @@ function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=3;/* na água o casco afun
  if(b.sail){P(0,-30,1,23,'#4a2e16');for(let r=0;r<19;r++)P(1,-29+r,Math.floor(r*.7)+1,1,r%6===5?sh(b.sail,-.12):b.sail)}
  if(b.id==='traineira')P(1,-32,5,2,'#ffc940');
  /* linha d'água: a parte de baixo do casco fica coberta pela água, com espuma nas pontas */
- if(wcol){g.globalAlpha=.7;P(-16,-3,32,4,wcol);g.globalAlpha=1;const f=Math.floor(time*4)%2;P(-17-f,-3,3,1,'#d6f0ff');P(15+f,-3,3,1,'#d6f0ff');P(-12,-2+f,2,1,'#ffffff');P(9,-1-f,3,1,'#d6f0ff');g.globalAlpha=.35;P(-18,1,36,1,'#061424');g.globalAlpha=1}
+ if(wcol){const f=Math.floor(time*3)%2;g.globalAlpha=.9;P(-17,-4,34,5,wcol);g.globalAlpha=.55;P(-16,-4,32,1,sh(wcol,.35));P(-14,-2,28,1,sh(wcol,-.2));g.globalAlpha=1;
+  P(-18-f,-4,4,1,'#ffffff');P(14+f,-4,4,1,'#ffffff');P(-21-f,-3,3,1,'#d6f0ff');P(18+f,-3,3,1,'#d6f0ff');P(-23,-2+f,2,1,'#b8e4f8');P(21,-1-f,2,1,'#b8e4f8');P(-6+f*2,-3,3,1,'#d6f0ff')}
  return tip}
 // mini fonte 3x5
 const MF={T:'111010010010010','0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','!':'010010010000010','?':'111001011000010',X:'101101010101101'};
