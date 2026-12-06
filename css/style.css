@@ -190,7 +190,7 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 #hudR #mm { padding: 3px; background: #513527; }
 #mm canvas { border-radius: 3px; }
 #zone { letter-spacing: .06em; padding: 7px 19px; }
-#bar { padding: 5px; border: 1px solid #9e713e; border-radius: 9px; background: #30211be8; }
+#bar { width: max-content; padding: 5px; border: 1px solid #9e713e; border-radius: 9px; background: #30211be8; }
 #bar button, .btn, #pclose {
   background: linear-gradient(150deg, #865934, #593620);
   border: 1px solid #c59559; border-radius: 5px;
@@ -233,3 +233,12 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 .start-emblem { width: 43px; height: 43px; border: 2px solid #e2b26a; border-radius: 50%; margin: 0 auto 12px; box-shadow: inset 0 0 0 3px #30201a, inset 0 0 0 4px #9e713e; display: grid; place-items: center; }
 .start-emblem i { width: 12px; height: 22px; background: #f0c581; clip-path: polygon(50% 0, 100% 65%, 50% 100%, 0 65%); transform: rotate(25deg); }
 @media (max-width: 620px) { #start { place-items: center; padding-left: 0; } }
+/* Cores de raridade, qualidade e tier são claras: no papel elas ficam numa plaquinha de madeira. */
+#pbody b[style^="color:#"], #pbody span[style^="color:#"] { background: #35221a; border-radius: 4px; padding: 1px 8px; }
+#pbody .item b[style^="color:#"], #pbody .reveal b[style^="color:#"] { width: fit-content; margin-bottom: 2px; }
+#pbody .card b[style^="color:#"] { width: fit-content; max-width: 100%; margin: 0 auto 3px; }
+#pbody .sub span[style^="color:#"], #pbody .row span[style^="color:#"] { display: inline-block; margin: 1px 0; }
+#pbody .tier.ok b { background: none; padding: 0; }
+#pbody .tier.ok { background: #35221a; }
+#pbody .tier.ok small { color: var(--cream2); }
+#pbody .tabs button.on { background: #80522f; }

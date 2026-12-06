@@ -35,7 +35,7 @@ const AZ=ZC.bio==='anzol',TC=AZ?['#3e7a30','#6aac50','#7abc5a']:[sh(BASE[3],-.3)
      const dv=v-.5+Math.sin(wx*.12-wy*.11)*.15;
      const iu=du<0?0:1, iv=dv<0?0:1;
      const a=smoothTerrain(Math.abs(du)/.89), b=smoothTerrain(Math.abs(dv)/.89);
-     const tone=grain<.035?0:grain<.13?4:Math.sin(wx*.08+wy*.14)>0?3:2;
+     const tone=grain<.035?0:grain<.13?4:Math.sin(wx*.031+wy*.05)+Math.sin(wx*.023-wy*.061+1.7)+Math.sin(wx*.047-wy*.019+4)+grain*.7-.35>0?3:2;
      const own=terrainTones[t][tone];
      const nearX=(terrainTones[sides[iu]]||terrainTones[t])[tone];
      const nearY=(terrainTones[sides[2+iv]]||terrainTones[t])[tone];

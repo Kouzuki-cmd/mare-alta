@@ -2,7 +2,7 @@
 // ---------- sprites: paleta aconchegante
 /* paleta de cada bioma: números = tiles; s2..s6 = cor da lateral do bloco de terra */
 const PAL={anzol:{0:'#226878',1:'#57bcac',4:'#479984',7:'#173e59',2:'#ecc88b',3:'#78a54d',5:'#9f6942',6:'#ad9067',s2:'#b08a50',s3:'#6a4a30',s5:'#4a2e16',s6:'#6a6458'},
- fogo:{0:'#334254',1:'#586b72',4:'#66958a',7:'#232b41',2:'#65585b',3:'#8e7150',5:'#9e603e',6:'#765663',s2:'#3d3037',s3:'#524042',s5:'#432b2d',s6:'#4c3645'}};
+ fogo:{0:'#334254',1:'#586b72',4:'#66958a',7:'#232b41',2:'#65585b',3:'#8e7150',5:'#9e603e',6:'#7a5240',s2:'#3d3037',s3:'#524042',s5:'#432b2d',s6:'#4a2f28'}};
 const BASE=Object.assign({},PAL.anzol);
 const inDia=(x,y)=>Math.abs(x+.5-16)/16+Math.abs(y+.5-8)/8<=1;
 const yb=x=>8+8*(1-Math.abs(x+.5-16)/16)-.5;
@@ -84,6 +84,14 @@ const rockSpr=[0,1,2].map(v=>sprite(14,10,(x,y)=>{
  if(y>=h+3||x>8)return '#626964';
  return (x*3+y+v)%7===0?'#a5a18a':y>=7&&x<6?'#68824e':'#858a7f';
 },'#3d4940'));
+/* pedra de cinza da ilha de fogo, sem musgo */
+const ashRockSpr=[0,1,2].map(v=>sprite(14,10,(x,y)=>{
+ const u=x-6;
+ if(y<2||y>8||Math.abs(u)>5||Math.abs(u)+Math.abs(y-5)>7)return null;
+ if(y<4+(u>0?1:0))return ['#9c8378','#8f786f','#a08a7a'][v];
+ if(y>=6+(v===2)||x>8)return '#4a3a38';
+ return (x*3+y+v)%7===0?'#85695e':'#6b5550';
+},'#2b2230'));
 const scrubSpr=[0,1,2].map(v=>sprite(13,8,(x,y)=>{
  const d=Math.min(Math.hypot(x-4,(y-5)*1.4),Math.hypot(x-8,(y-4)*1.3));
  if(d>3.7)return null;
