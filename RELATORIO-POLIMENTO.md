@@ -146,7 +146,7 @@ Todas as mudanças ficaram em `index.html` (mais `README.md` no lote 4), no bran
 6. No cabo de guerra, entre no amarelo e no vermelho: cada zona tem som. No vermelho a tela treme de leve, a menos que o Modo calmo esteja ligado.
 7. Deixe a linha arrebentar: estalo, tremor e risquinhos brancos. Pegue um peixe: som diferente pra cada raridade, mais um "plim" se for espécie nova.
 8. Ajustes → Acessibilidade: ligue o Modo calmo. O "!" para de piscar, o farol para de girar e a tela não treme mais. Ligue a Fisgada fácil e veja se sobra bem mais tempo no "!".
-9. Ajustes → Progresso: clique em Exportar (o código aparece numa caixa, com o botão Copiar), depois em Importar, cole na caixa, clique em Carregar e confirme. O jogo recarrega com o mesmo progresso.
+9. Ajustes → Progresso: clique em "Baixar save" (vem um arquivo .json), depois em "Carregar arquivo", escolha esse arquivo e confirme. O jogo recarrega com o mesmo progresso. "Ver código" e "Colar código" continuam funcionando pra quem prefere texto.
 10. Na loja da Elara ou do Silas, clique em "Faltam X": tem que tocar um som de erro e aparecer o aviso. Compre uma vara T4+ ou um barco: o botão pede "Confirmar?" antes.
 11. Na Bolsa → Varas, desmonte uma vara que não está em uso. Ela some e você recebe 25% do preço. A vara em uso não tem o botão.
 12. Na Taverna com todos os pescadores em 5★: o botão vira "Tripulação completa".
