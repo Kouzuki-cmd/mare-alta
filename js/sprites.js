@@ -2,7 +2,7 @@
 // ---------- sprites: paleta aconchegante
 /* paleta de cada bioma: números = tiles; s2..s6 = cor da lateral do bloco de terra */
 const PAL={anzol:{0:'#226878',1:'#57bcac',4:'#479984',7:'#173e59',2:'#ecc88b',3:'#78a54d',5:'#9f6942',6:'#ad9067',s2:'#b08a50',s3:'#6a4a30',s5:'#4a2e16',s6:'#6a6458'},
- fogo:{0:'#26445c',1:'#2f6f88',4:'#3a9a8c',7:'#152a3e',2:'#4e4240',3:'#6e6436',5:'#5a3a22',6:'#5a5250',s2:'#2e2624',s3:'#3e2c22',s5:'#3a2414',s6:'#3a3432'}};
+ fogo:{0:'#334254',1:'#586b72',4:'#66958a',7:'#232b41',2:'#65585b',3:'#8e7150',5:'#9e603e',6:'#765663',s2:'#3d3037',s3:'#524042',s5:'#432b2d',s6:'#4c3645'}};
 const BASE=Object.assign({},PAL.anzol);
 const inDia=(x,y)=>Math.abs(x+.5-16)/16+Math.abs(y+.5-8)/8<=1;
 const yb=x=>8+8*(1-Math.abs(x+.5-16)/16)-.5;
@@ -62,7 +62,21 @@ const palmSpr=[0,1].map(v=>sprite(22,32,(x,y)=>{const tx=11+Math.round(Math.sin(
 /* bioma Fogo: árvore queimada com brasa na ponta e rocha de lava */
 const deadSpr=[0,1].map(v=>sprite(18,28,(x,y)=>{const c=x<9?'#4a3a34':'#2e2420';if((x===8||x===9)&&y>=6&&y<=27)return c;
  for(const[sx,sy,d,L]of[[8,14,-1,7],[9,10,1,6],[8,8,-1,4],[9,18,1,5]])for(let k=1;k<=L;k++){const px=sx+d*k,py=sy-Math.round(k*(.6+v*.15));if(x===px&&y===py)return k===L&&(x+y+v)%3===0?'#ff7a30':c}return null},'#140e0c'));
-const lrockSpr=sprite(16,11,(x,y)=>{const d=Math.hypot((x-8)/7,(y-6)/4.5);if(d>=1)return null;if(Math.abs((x-8)*.5-(y-6))<.6&&d<.75)return '#ff8a2a';return(x+y<11)?'#5a504c':y>8?'#2a2422':'#403836'},'#141010');
+const lrockSpr=sprite(16,11,(x,y)=>{
+ if(y<2||y>9||x<2||x>13||Math.abs(x-8)+Math.abs(y-6)>8)return null;
+ const crack=5+Math.floor(x/2)-(x%5===0?1:0);
+ if(y===crack-1&&x>=4&&x<=11)return x%3===1?'#ffe197':'#ff9851';
+ if(y===crack&&x>=4&&x<=11)return '#be503d';
+ if(y<4||(x<5&&y<7))return '#9a7a70';
+ return y>7||x>10?'#443641':'#644c51';
+},'#2b2230');
+const cinderSpr=[0,1,2].map(v=>sprite(19,11,(x,y)=>{
+ const crack=5+Math.round(Math.sin((x+v*3)*.63)*2);
+ if(x<2||x>16||Math.abs(y-crack)>1)return null;
+ if(y===crack&&x>4&&x<13)return (x+v)%3===0?'#ffbc68':'#d36b4a';
+ return '#574047';
+}));
+
 const rockSpr=[0,1,2].map(v=>sprite(14,10,(x,y)=>{
  const u=x-6, h=3+(v===2);
  if(y<2||y>8||Math.abs(u)>5||Math.abs(u)+Math.abs(y-5)>7)return null;

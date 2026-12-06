@@ -60,6 +60,11 @@ function draw(){
   if(LH0.x){const p=iso(LH0.x,LH0.y),X=p.x+ox,Y=p.y+oy-TH-49;G(GW,X,Y,dk*.9);
    const a=S.opt.calm?.6:time*.7;ctx.globalAlpha=dk*.16;ctx.fillStyle='#ffe0a0';for(const s of[0,Math.PI]){const dx=Math.cos(a+s),dy=Math.sin(a+s)*.5,nx=-dy,ny=dx;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+dx*170+nx*22,Y+dy*170+ny*22);ctx.lineTo(X+dx*170-nx*22,Y+dy*170-ny*22);ctx.closePath();ctx.fill()}}
   for(const s of spots){const q=iso(s.x,s.y);G(GC,q.x+ox,q.y+oy,dk*.55)}
+  if(ZC.bio==='fogo'&&hi())for(const o of objs){
+   if(o.k!=='lrock')continue;
+   const p=iso(o.x+.5,o.y+.5);
+   if(vis(p.x,p.y))G(GS,p.x+ox,p.y+oy-TH-3,dk*.24);
+  }
   if(hi()&&!S.opt.calm){const lc2=iso(LX,LY);for(const f of flies){const fx=lc2.x+ox+Math.cos(f.a+time*f.s)*f.r*16+Math.sin(time*1.3+f.p)*6,fy=lc2.y+oy+Math.sin(f.a+time*f.s)*f.r*8-6+Math.cos(time*.9+f.p)*4,b=.5+.5*Math.sin(time*3+f.p);G(GF,fx,fy,dk*b*1.2)}}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
  // por cima da noite: rótulos dos cardumes, boia e "!" sempre legíveis

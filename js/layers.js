@@ -51,7 +51,8 @@ const AZ=ZC.bio==='anzol',TC=AZ?['#3e7a30','#6aac50','#7abc5a']:[sh(BASE[3],-.3)
     decal(R()<.6?2:0,(x,y)=>{dot(gd,x,y,TC[0]);dot(gd,x-1,y-1,TC[1]);dot(gd,x+1,y-1,TC[1]);dot(gd,x,y-2,TC[2])});
     if(AZ&&R()<.18)decal(1,(x,y)=>{const c=['#ffe070','#ff9ac0','#ffffff','#c0a0ff'][hash(i,j)&3];dot(gd,x,y,c);dot(gd,x+2,y+1,c);dot(gd,x+1,y-1,c);dot(gd,x+1,y+2,'#3e7a30')});
     if(AZ&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(i+a,j+b)===T.LAKE))decal(3,(x,y)=>{for(let k=0;k<4;k++)dot(gd,x,y-k,k===3?'#6a4020':'#4a8a3a');dot(gd,x,y-4,'#7a4a24')})}
-   if(t===2&&ZC.bio==='fogo'&&R()<.12)decal(1,(x,y)=>{dot(gd,x,y,'#ff7a30');dot(gd,x+1,y,'#ffc060')});else if(t===2&&R()<.35)decal(1,(x,y)=>{if(R()<.5){dot(gd,x,y,'#f8c8d0');dot(gd,x+1,y,'#ffe8ec');dot(gd,x,y+1,'#d89aa8')}else{dot(gd,x,y,'#9a948a');dot(gd,x+1,y,'#b8b2a6')}})}}
+   if(!AZ&&(t===2||t===6)&&hash(i,j)%23===3)decal(1,(x,y)=>gd.drawImage(cinderSpr[hash(j,i)%3],Math.round(x)-9,Math.round(y)-5));
+   if(AZ&&t===2&&R()<.35)decal(1,(x,y)=>{if(R()<.5){dot(gd,x,y,'#f8c8d0');dot(gd,x+1,y,'#ffe8ec');dot(gd,x,y+1,'#d89aa8')}else{dot(gd,x,y,'#9a948a');dot(gd,x+1,y,'#b8b2a6')}})}}
  gt.putImageData(topPixels,0,0);
  gl.drawImage(tops,0,0);
  gl.drawImage(details,0,0);
