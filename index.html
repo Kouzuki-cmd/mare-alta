@@ -580,12 +580,15 @@ const GW=glow(40,'255,190,100'),GS=glow(10,'255,210,120'),GC=glow(18,'90,240,220
 
 // ---------- cardumes
 const spots=[];const QUOTA={lago:5,costa:7,mar:6,abismo:5};
+const MIN_FISHABLE=3;
+function fishableCount(){const t=rod().t;return spots.filter(s=>(s.z==='lago'||s.z==='costa')&&s.tier<=t).length}
 function spawnSpot(z){const tt={lago:T.LAKE,costa:T.SHAL,mar:T.DEEP,abismo:T.ABYSS}[z];
  for(let k=0;k<400;k++){const x=Math.random()*N|0,y=Math.random()*N|0;if(at(x,y)!==tt)continue;if(x<2||y<2||x>N-3||y>N-3)continue;
   if(z==='lago'&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)!==T.LAKE)&&k<200)continue;
   if(Math.abs(y-DY)<2&&x>=dockX0-1&&x<=dockEnd+2)continue;
   const px=x+.5,py=y+.5;if(spots.some(s=>Math.hypot(s.x-px,s.y-py)<(z==='lago'?2.5:5)))continue;
-  const[a,b]=ZINFO[z].t;const tier=a+Math.floor(Math.random()**1.4*(b-a+1));
+  const[a,b]=ZINFO[z].t;let tier=a+Math.floor(Math.random()**1.4*(b-a+1));
+  if((z==='lago'||z==='costa')&&tier>rod().t&&a<=rod().t&&fishableCount()<MIN_FISHABLE)tier=a+Math.floor(Math.random()*(Math.min(b,rod().t)-a+1));
   const m=3+(Math.random()*3|0);spots.push({x:px,y:py,z,tier,ch:m,max:m,ph:Math.random()});return true}return false}
 for(const z in QUOTA)for(let i=0;i<QUOTA[z];i++)spawnSpot(z);
 const respawnQ=[];
@@ -698,7 +701,8 @@ function startReel(){const s=F.spot;const f=rollFish(s);
  $('#rtitle').textContent=f.r>=3?'Algo ENORME fisgou!':f.r>=2?'Sinto algo raro...':'Fisgou!';
  $('#rhint2').textContent='T'+f.t;$('#rhint2').style.color=TIERC[f.t];
  $('#reel').classList.remove('hide');snd(520,.1,'square',.06)}
-function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ.push({z:s.z,t:time+20+Math.random()*15})}}
+function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ.push({z:s.z,t:time+(fishableCount()<MIN_FISHABLE?6+Math.random()*4:20+Math.random()*15)})}}
+function ensureFishable(){const t=rod().t;if(fishableCount()>=MIN_FISHABLE)return;const c=spots.filter(s=>(s.z==='lago'||s.z==='costa')&&s.tier>t&&ZINFO[s.z].t[0]<=t).sort((p,q)=>Math.hypot(p.x-P.x,p.y-P.y)-Math.hypot(q.x-P.x,q.y-P.y));const sp=c[c.length-1];if(sp)sp.tier=ZINFO[sp.z].t[0]+Math.floor(Math.random()*(Math.min(ZINFO[sp.z].t[1],t)-ZINFO[sp.z].t[0]+1))}
 let catchTimer=null,tutT=0;
 function giveCatch(f,kg,z){
  if(S.bag.length>=bagCap()){toast('Bolsa cheia! Venda seus peixes no Mercado.');return}
@@ -736,7 +740,7 @@ function tone(f,t,d,type,v,dest,o={}){const os=AC.createOscillator(),g=AC.create
  if(o.lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);node=fl}
  if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=5.2;lg.gain.value=f*.01;l.connect(lg).connect(os.frequency);l.start(t);l.stop(t+d+.1)}
  if(o.sweep)os.frequency.exponentialRampToValueAtTime(o.sweep,t+d);
- if(o.pl){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d)}else{const a=o.a||.01,r=Math.min(o.r||.08,d*.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,d-r));g.gain.linearRampToValueAtTime(0,t+d)}
+ if(o.pl){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+Math.max(d,.01))}else{const a=o.a||.01,r=Math.min(o.r||.08,d*.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,d-r));g.gain.linearRampToValueAtTime(0,t+d)}
  node.connect(g).connect(dest);os.start(t);os.stop(t+d+.05)}
 let NB=null;function noise(t,d,v,dest,f,type='highpass'){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
  const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl).connect(g).connect(dest);s.start(t);s.stop(t+d+.02)}
@@ -753,9 +757,9 @@ const NFC={},nf=n=>NFC[n]||(NFC[n]=nf0(n)),nf0=n=>{const m=/^([A-G]#?)(\d)$/.exe
 const CHD={D:['D3','F#3','A3'],G:['G2','B2','D3'],A:['A2','C#3','E3'],Dm:['D3','F3','A3'],Bb:['A#2','D3','F3'],F:['F2','A2','C3'],C:['C3','E3','G3'],Am:['A2','C3','E3'],E:['E2','G#2','B2']};
 const tok=s=>s.replace(/\|/g,' ').trim().split(/\s+/);
 const TRACKS={
- vila:{e:.2,style:'vila',lead:tok('A4 . D5 F#5 - E5 | D5 - - B4 - A4 | G4 . B4 D5 - E5 | F#5 - - . . . | A4 . D5 F#5 - A5 | G5 - F#5 E5 - D5 | E5 . F#5 E5 - C#5 | D5 - - . . . | B4 - D5 G5 - F#5 | E5 - D5 B4 - G4 | A4 - B4 C#5 - E5 | A4 - - . . . | F#5 - E5 D5 - F#5 | G5 - E5 C#5 - A4 | B4 - C#5 E5 - C#5 | D5 - - . . .'),ch:'D G G D D G A D G G A A D A A D'.split(' ')},
- mar:{e:.16,style:'mar',lead:tok('A4 - A4 D5 - E5 | F5 - E5 D5 - C5 | A4 - G4 F4 - G4 | A4 - - . . A4 | A4 - A4 D5 - E5 | F5 - G5 A5 - F5 | G5 - E5 C5 - E5 | D5 - - . . . | C5 - C5 F5 - E5 | D5 - C5 A4 - G4 | F4 - G4 A4 - D5 | C5 - - . . . | A4 - A4 D5 - E5 | F5 - E5 D5 - C5 | A4 - C#5 E5 - C#5 | D5 - - . . .'),ch:'Dm Bb F A Dm F C Dm F Bb F C Dm Bb A Dm'.split(' ')},
- noite:{e:.3,style:'noite',lead:tok('E5 - - C5 - - | D5 - - B4 - - | C5 - - A4 - - | B4 - - . . . | E5 - - G5 - - | F5 - E5 D5 - - | C5 - B4 A4 - G#4 | A4 - - . . .'),ch:'Am G F E Am Dm E Am'.split(' ')},
+ vila:{e:.26,style:'vila',lead:tok('A4 . D5 F#5 - E5 | D5 - - B4 - A4 | G4 . B4 D5 - E5 | F#5 - - . . . | A4 . D5 F#5 - A5 | G5 - F#5 E5 - D5 | E5 . F#5 E5 - C#5 | D5 - - . . . | B4 - D5 G5 - F#5 | E5 - D5 B4 - G4 | A4 - B4 C#5 - E5 | A4 - - . . . | F#5 - E5 D5 - F#5 | G5 - E5 C#5 - A4 | B4 - C#5 E5 - C#5 | D5 - - . . .'),ch:'D G G D D G A D G G A A D A A D'.split(' ')},
+ mar:{e:.21,style:'mar',lead:tok('A4 - A4 D5 - E5 | F5 - E5 D5 - C5 | A4 - G4 F4 - G4 | A4 - - . . A4 | A4 - A4 D5 - E5 | F5 - G5 A5 - F5 | G5 - E5 C5 - E5 | D5 - - . . . | C5 - C5 F5 - E5 | D5 - C5 A4 - G4 | F4 - G4 A4 - D5 | C5 - - . . . | A4 - A4 D5 - E5 | F5 - E5 D5 - C5 | A4 - C#5 E5 - C#5 | D5 - - . . .'),ch:'Dm Bb F A Dm F C Dm F Bb F C Dm Bb A Dm'.split(' ')},
+ noite:{e:.36,style:'noite',lead:tok('E5 - - C5 - - | D5 - - B4 - - | C5 - - A4 - - | B4 - - . . . | E5 - - G5 - - | F5 - E5 D5 - - | C5 - B4 A4 - G#4 | A4 - - . . .'),ch:'Am G F E Am Dm E Am'.split(' ')},
 };
 let mus={name:null,step:0,next:0,want:null},customAudio=null;
 function setTrack(name){if(mus.want===name)return;mus.want=name;if(!AC)return;
@@ -765,14 +769,14 @@ function musTick(){if(!AC||!mus.name||!gTrack||S.opt.muted||S.opt.mus<=0)return;
  while(mus.next<AC.currentTime+.18){playStep(tr,mus.step,mus.next);mus.next+=tr.e;mus.step++}}
 function playStep(tr,st,t){const e=tr.e,L=tr.lead.length,i=st%L,pos=st%6,bar=Math.floor(i/6),ch=CHD[tr.ch[bar%tr.ch.length]],d=gTrack,tk=tr.lead[i];
  if(tk!=='-'&&tk!=='.'){let n=1;while(tr.lead[(i+n)%L]==='-')n++;const f=nf(tk),dur=n*e*.95;
-  if(tr.style==='mar'){tone(f,t,dur,'square',.03,d,{lp:2200,r:.05});tone(f,t,dur,'triangle',.04,d,{r:.05})}
+  if(tr.style==='mar'){tone(f,t,dur,'square',.022,d,{lp:1600,a:.015,r:.06});tone(f,t,dur,'triangle',.04,d,{a:.015,r:.06})}
   else tone(f,t,dur,'triangle',tr.style==='noite'?.055:.065,d,{vib:dur>.3,a:tr.style==='noite'?.05:.01,r:.12})}
  const root=nf(ch[0]),fifth=nf(ch[2]);
  if(pos===0)tone(root,t,e*2.6,tr.style==='mar'?'square':'triangle',tr.style==='mar'?.045:.08,d,{lp:tr.style==='mar'?500:0||undefined,r:.1});
  if(pos===3&&tr.style!=='noite')tone(fifth/2*(tr.style==='mar'?2:1),t,e*2.4,tr.style==='mar'?'square':'triangle',tr.style==='mar'?.04:.06,d,{lp:tr.style==='mar'?500:undefined,r:.1});
- if(tr.style==='vila'){if(pos%3)tone(nf(ch[pos%3])*2,t,.2,'square',.014,d,{pl:1,lp:2400});if(pos===3)noise(t,.05,.02,d,6000)}
- if(tr.style==='mar'){if(pos%3)ch.forEach(n=>tone(nf(n)*2,t,e*.8,'sawtooth',.009,d,{lp:1300,r:.04}));if(pos===0||pos===3)tone(130,t,.16,'sine',.22,d,{pl:1,sweep:42});else noise(t,.035,.018,d,7000)}
- if(tr.style==='noite'){if(pos===0)ch.forEach(n=>tone(nf(n)*2,t,e*6,'sine',.018,d,{a:.5,r:.8}));if(pos===2||pos===4)tone(nf(ch[(pos/2)%3])*4,t,.6,'triangle',.012,d,{pl:1})}}
+ if(tr.style==='vila'){if(pos%3)tone(nf(ch[pos%3])*2,t,.24,'triangle',.018,d,{a:.012,r:.14})}
+ if(tr.style==='mar'){if(pos%3)ch.forEach(n=>tone(nf(n)*2,t,e*.8,'triangle',.011,d,{a:.012,r:.06}));if(pos===0||pos===3)tone(110,t,.18,'sine',.11,d,{pl:1,sweep:45})}
+ if(tr.style==='noite'){if(pos===0)ch.forEach(n=>tone(nf(n)*2,t,e*6,'sine',.018,d,{a:.5,r:.8}));if(pos===2||pos===4)tone(nf(ch[(pos/2)%3])*4,t,.6,'triangle',.01,d,{a:.02,r:.4})}}
 function pickTrack(){if(customAudio&&!customAudio.paused)return null;if(P.boat){const z=zoneAt(P.x,P.y);return z==='abismo'||isNight()?'noite':'mar'}return isNight()?'noite':'vila'}
 
 // ---------- diálogo com NPCs
@@ -841,6 +845,7 @@ $('#prompt').addEventListener('click',interact);
 // ---------- atualização
 function update(dt){
  time+=dt;S.day=(S.day+dt/420)%1;
+ if((time%5)<dt)ensureFishable();
  for(let i=respawnQ.length-1;i>=0;i--)if(time>respawnQ[i].t){if(spawnSpot(respawnQ[i].z))respawnQ.splice(i,1);else respawnQ[i].t=time+5}
  let mx=0,my=0;
  if(keys.has('w')||keys.has('arrowup')){mx-=1;my-=1}if(keys.has('s')||keys.has('arrowdown')){mx+=1;my+=1}
