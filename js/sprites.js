@@ -1,7 +1,7 @@
 /* Maré Alta · sprites.js */
 // ---------- sprites: paleta aconchegante
 /* paleta de cada bioma: números = tiles; s2..s6 = cor da lateral do bloco de terra */
-const PAL={anzol:{0:'#1d5a80',1:'#2e8fb0',4:'#2f8c84',7:'#123659',2:'#e0b872',3:'#5a9444',5:'#7a4e2a',6:'#9a9284',s2:'#b08a50',s3:'#6a4a30',s5:'#4a2e16',s6:'#6a6458'},
+const PAL={anzol:{0:'#226878',1:'#57bcac',4:'#479984',7:'#173e59',2:'#ecc88b',3:'#78a54d',5:'#9f6942',6:'#ad9067',s2:'#b08a50',s3:'#6a4a30',s5:'#4a2e16',s6:'#6a6458'},
  fogo:{0:'#26445c',1:'#2f6f88',4:'#3a9a8c',7:'#152a3e',2:'#4e4240',3:'#6e6436',5:'#5a3a22',6:'#5a5250',s2:'#2e2624',s3:'#3e2c22',s5:'#3a2414',s6:'#3a3432'}};
 const BASE=Object.assign({},PAL.anzol);
 const inDia=(x,y)=>Math.abs(x+.5-16)/16+Math.abs(y+.5-8)/8<=1;
@@ -10,10 +10,17 @@ const tileSpr={};
 // espuma por borda: 0=i-1 1=j-1 2=i+1 3=j+1
 const foamE=[0,1,2,3].map(e=>[0,1].map(v=>{const s=mulberry(900+e*7+v*3);return sprite(32,16,(x,y)=>{if(!inDia(x,y))return null;
  const A=(x+.5-16)/16,B=(y+.5)/8,lx=(A+B)/2,ly=(B-A)/2,d=e===0?lx:e===1?ly:e===2?1-lx:1-ly;
- const lo=e<2?.2:0,hi=e<2?.42:.24,r=s();if(d<lo||d>hi)return null;
- const band=(d-lo)/(hi-lo);return r<(v?.55:.4)*(1-band*.6)?(r<.12?'#ffffff':'#d6f0ff'):null})}));
+ const along=e%2===0?ly:lx;
+ const crest=(e<2?.25:.09)+Math.sin(along*8+v*1.7)*.055;
+ const r=s(), delta=d-crest;
+ if(Math.abs(delta)<.045 && r>.22)return v?'#e6f8df':'#b5e5d3';
+ return delta>.04&&delta<.14&&r<.21?'#a2d9ce':null})}));
 function buildTiles(bio){Object.assign(BASE,PAL[bio]||PAL.anzol);
-for(const t of[0,1,4,7])tileSpr[t]=[0,1,2,3].map(f=>{const s=mulberry(t*31+f*7+1),b=BASE[t];return sprite(32,16,(x,y)=>{if(!inDia(x,y))return null;const r=s();if(((x*3+y+f*5)%23===0)&&r<.4)return sh(b,.1);return r<.12?sh(b,-.06):b})});
+for(const t of[0,1,4,7])tileSpr[t]=[0,1,2,3].map(f=>{const s=mulberry(t*31+f*7+1),b=BASE[t];return sprite(32,16,(x,y)=>{if(!inDia(x,y))return null;const r=s();const shallow=t===1||t===4;
+ const ripple=Math.sin(x*.25+y*.72+f*2)+Math.sin(x*.38-y*.54-f);
+ if(shallow&&ripple>1.62)return sh(b,.13);
+ if(shallow&&r<.055)return sh(b,-.15);
+ return ripple<-.96?sh(b,-.055):r<.09?sh(b,.07):b})});
 for(const t of[2,3,5,6])tileSpr[t]=[0,1,2,3].map(v=>{const s=mulberry(t*91+v*13+5),b=BASE[t];
  const side=BASE['s'+t];
  return sprite(32,16+TH,(x,y)=>{
@@ -166,4 +173,3 @@ function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=6;/* na água o casco afun
 const MF={T:'111010010010010','0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','!':'010010010000010','?':'111001011000010',X:'101101010101101'};
 function mtext(s,x,y,col,ol){for(const pass of[0,1]){ctx.fillStyle=pass?col:(ol||'#0a1420');[...s].forEach((ch,i)=>{const m=MF[ch];if(!m)return;for(let k=0;k<15;k++)if(m[k]==='1'){const px=x+i*4+k%3,py=y+(k/3|0);if(pass)ctx.fillRect(px,py,1,1);else{ctx.fillRect(px+1,py,1,1);ctx.fillRect(px,py+1,1,1);ctx.fillRect(px+1,py+1,1,1)}}})}}
 const GW=glow(40,'255,190,100'),GS=glow(10,'255,210,120'),GC=glow(18,'90,240,220'),GF=glow(4,'210,255,120');
-

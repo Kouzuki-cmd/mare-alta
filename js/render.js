@@ -16,11 +16,11 @@ function draw(){
  const sx0=Math.floor(LX0-ox),sy0=Math.floor(LY0-oy),fx=sx0-(LX0-ox),fy=sy0-(LY0-oy);
  const blit=c=>{let sx=sx0,sy=sy0,w=VW+2,h=VH+2,dx=fx,dy=fy;if(sx<0){dx-=sx;w+=sx;sx=0}if(sy<0){dy-=sy;h+=sy;sy=0}w=Math.min(w,LW-sx);h=Math.min(h,LHh-sy);if(w>0&&h>0)ctx.drawImage(c,sx,sy,w,h,dx,dy,w,h)};
  blit(L_WATER);
- if(hi()){ctx.globalAlpha=.5-.5*Math.sin(time*1.3);blit(L_WB);ctx.globalAlpha=1}
+ if(hi()&&!S.opt.calm){ctx.globalAlpha=.5-.5*Math.sin(time*1.3);blit(L_WB);ctx.globalAlpha=1}
  // daqui em diante desenho em coordenadas do mundo (presas à grade de pixels do mapa)
  ctx.save();ctx.translate(ox,oy);
  let lc='';const x0=-ox-8,x1=-ox+VW+8,y0=-oy-4,y1=-oy+VH+4,stp=hi()?1:2;
- for(let i=0;i<WAVES.length;i+=stp){const w=WAVES[i];if(w.x<x0||w.x>x1||w.y<y0||w.y>y1)continue;const a=Math.sin(time*w.s+w.p);if(a<=0)continue;
+ for(let i=0;i<WAVES.length;i+=stp){const w=WAVES[i];if(w.x<x0||w.x>x1||w.y<y0||w.y>y1)continue;const a=Math.sin((S.opt.calm?0:time)*w.s+w.p);if(a<=0)continue;
   if(w.c!==lc){ctx.fillStyle=lc=w.c}ctx.globalAlpha=a*.85;ctx.fillRect(Math.round(w.x+Math.sin(time*.7+w.p)*3),Math.round(w.y+Math.sin(time*.45+w.p*1.7)*.8),w.l,1)}
  ctx.globalAlpha=1;
  for(const s of spots)drawSpot(s);
@@ -78,4 +78,3 @@ function drawSpot(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);
 function drawPlayer(){const p=iso(P.x,P.y);const X=snap(p.x)+ox,fishing=F.st!=='idle';
  if(P.boat){const Y=snap(p.y)+oy+snap(Math.sin(time*2.2));const t=drawBoat(ctx,X,Y,boat(),P.face,chr(),BASE[at(Math.floor(P.x),Math.floor(P.y))]);tip=t||{x:X,y:Y-14}}
  else{const Y=snap(p.y)+oy-TH;const fr=P.walk?1+(Math.floor(P.walk*7)%2):0;blitChar(ctx,charFrame(chr(),P.up&&!fishing,fr,false),X,Y,P.face);tip=fishing?drawRod(ctx,X,Y,P.face):{x:X,y:Y-14}}}
-
