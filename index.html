@@ -807,8 +807,8 @@ cv.addEventListener('pointerdown',e=>{if(!started||e.button>0||performance.now()
 addEventListener('pointermove',e=>{mouse.cx=e.clientX;mouse.cy=e.clientY;if(F.st!=='charge'||e.pointerType!=='mouse'||Math.abs(e.movementX)+Math.abs(e.movementY)>2)lastInput='mouse'});
 addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;if(F.st==='reel'){F.hold=false;pDown=false;return}
  if(F.st==='charge')cast();else if(pDown&&F.st==='idle'){updMouseW();path=findPath(P.x,P.y,mouse.wx,mouse.wy);pendAct=null;
-  if(!P.boat)for(const n of npcs){const b=buildings.find(q=>q.id===n.b);if(Math.hypot(n.x-mouse.wx,n.y-mouse.wy)<.9||(b&&Math.hypot(b.x+.5-mouse.wx,b.y+.5-mouse.wy)<1.6)){pendAct=n.b;path=findPath(P.x,P.y,n.x,n.y);break}}
-  mark={x:mouse.wx,y:mouse.wy,t:time,ok:!!path}}pDown=false});
+  if(!P.boat){const id=npcAtScreen(mouse.cx/CSSK,mouse.cy/CSSK);if(id){const n=npcs.find(q=>q.b===id);pendAct=id;path=pathToNpc(n);if(path&&!path.length)path=null}}
+  mark=pendAct?null:{x:mouse.wx,y:mouse.wy,t:time,ok:!!path}}pDown=false});
 const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
 addEventListener('keydown',e=>{if(!started)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
  if((k===' '||k==='e')&&!curPanel)e.preventDefault();
@@ -832,6 +832,14 @@ addEventListener('pointercancel',e=>{if(pid!==null&&e.pointerId!==pid)return;pid
 
 // ---------- interação
 let curAct=null;
+function pathToNpc(n){if(Math.hypot(n.x-P.x,n.y-P.y)<1.4)return[];const fx=Math.floor(n.x),fy=Math.floor(n.y);let best=null;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=fx+dx,Y=fy+dy;if(!FOOT.has(at(X,Y))||solid.has(Y*N+X))continue;if(Math.hypot(X+.5-n.x,Y+.5-n.y)>1.45)continue;const p=findPath(P.x,P.y,X+.5,Y+.5);if(!p)continue;const e=p.length?p[p.length-1]:{x:P.x,y:P.y};if(Math.hypot(e.x-n.x,e.y-n.y)>1.5)continue;if(!best||p.length<best.length)best=p}
+ return best||findPath(P.x,P.y,n.x,n.y)}
+function npcAtScreen(ix,iy){let best=null,bd=1e9;
+ for(const n of npcs){const p=iso(n.x,n.y),X=p.x+ox,Y=p.y+oy-TH;if(ix>=X-11&&ix<=X+11&&iy>=Y-28&&iy<=Y+4){const d=Math.hypot(ix-X,iy-(Y-12));if(d<bd){bd=d;best=n.b}}}
+ if(best)return best;
+ for(const b of buildings){if(!npcs.some(q=>q.b===b.id))continue;const p=iso(b.x+.5,b.y+.5),X=p.x+ox,Y=p.y+oy-TH;if(ix>=X-22&&ix<=X+22&&iy>=Y-50&&iy<=Y+6){const d=Math.hypot(ix-X,iy-(Y-22));if(d<bd){bd=d;best=b.id}}}
+ return best}
 function findAct(){
  if(!P.boat)for(const b of buildings){const n=npcs.find(q=>q.b===b.id);if(Math.hypot(n.x-P.x,n.y-P.y)<1.4||Math.hypot(b.x+.5-P.x,b.y+.5-P.y)<1.7)return{t:`<b>E</b> · Falar com ${NPCS[b.id].n}`,act:1,f:()=>openDialog(b.id)}}
  const tx=Math.floor(P.x),ty=Math.floor(P.y);let best=null,bd=9;
@@ -886,7 +894,7 @@ function update(dt){
  // NPCs olham para o jogador
  for(const n of npcs){const dx=(P.x-n.x)-(P.y-n.y);if(Math.abs(dx)>.2)n.face=dx>0?1:-1}
  const pi=iso(P.x,P.y);{const kc=1-Math.exp(-dt*CAM_LERP),ct=camTarget(pi);cam.x=lerp(cam.x,ct.x,kc);cam.y=lerp(cam.y,ct.y,kc)}
- if(pendAct&&F.st==='idle'&&!P.boat&&!DL.on){const n=npcs.find(q=>q.b===pendAct);if(n&&Math.hypot(n.x-P.x,n.y-P.y)<1.6){pendAct=null;path=null;openDialog(n.b)}else if(!path)pendAct=null}
+ if(pendAct&&F.st==='idle'&&!P.boat&&!DL.on){const n=npcs.find(q=>q.b===pendAct),b=buildings.find(q=>q.id===pendAct);if(n&&(Math.hypot(n.x-P.x,n.y-P.y)<1.6||(b&&Math.hypot(b.x+.5-P.x,b.y+.5-P.y)<1.9))){pendAct=null;path=null;openDialog(n.b)}else if(!path)pendAct=null}
  const a=F.st==='idle'?findAct():null;curAct=a;const pr=EL.prompt;
  if(a){if(a.t!==prT){prT=a.t;pr.innerHTML=COARSE?a.t.replace('<b>E</b> ·','<b>Toque</b> ·'):a.t;pr.classList.toggle('noact',!a.act)}pr.classList.remove('hide');pr.style.left=(snap(pi.x)+ox)*CSSK+'px';pr.style.top=(snap(pi.y)+oy-34)*CSSK+'px'}else pr.classList.add('hide')}
 
