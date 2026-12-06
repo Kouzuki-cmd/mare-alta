@@ -51,6 +51,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #reel .t{display:flex;justify-content:space-between;font-size:16px;margin-bottom:7px;color:var(--gold)}
 #reel .rbar{position:relative;height:30px;background:linear-gradient(#1b4a68,#0f3048);border:2px solid #06121c;border-radius:3px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 #rzone{position:absolute;top:0;bottom:0;border-left:2px solid #c8ffc8;border-right:2px solid #c8ffc8;box-shadow:inset 0 0 8px rgba(200,255,200,.35);pointer-events:none}
+#reel,#charge,#catch,#tut{pointer-events:none}
+#tut .tt button{pointer-events:auto}
 #reel .rbar.danger{animation:shk .12s infinite alternate}
 @keyframes shk{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 #rstat{font-weight:700;transition:color .15s}
@@ -325,8 +327,25 @@ const NPCS={
 const KEY='mareAlta.v1';
 const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto'}};
 let S=JSON.parse(JSON.stringify(DEF));
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,d.spec),opt:Object.assign({},DEF.opt,d.opt),met:d.met||{}})}catch(e){}
-function save(){try{S.ver=1;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let loadFailed=false,saveWarned=false;
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+ if(raw)try{const d=JSON.parse(raw);if(!isObj(d))throw 0;S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,isObj(d.spec)?d.spec:{}),opt:Object.assign({},DEF.opt,isObj(d.opt)?d.opt:{}),met:isObj(d.met)?d.met:{}})}
+ catch(e){loadFailed=true;try{localStorage.setItem(KEY+'.bak',raw)}catch(_){}}}
+// conserta qualquer campo estragado (save antigo, editado ou corrompido)
+function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
+ S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);
+ if(!isObj(S.spec))S.spec={};for(const z in DEF.spec)S.spec[z]=Math.max(0,num(S.spec[z],0));
+ for(const k of['mus','sfx','voice'])S.opt[k]=clamp(num(S.opt[k],DEF.opt[k]),0,1);if(S.opt.gfx!=='alto'&&S.opt.gfx!=='baixo')S.opt.gfx='alto';
+ if(!Array.isArray(S.rods))S.rods=[];S.rods=S.rods.filter(r=>r&&r.t>=1&&r.t<=8&&QUAL[r.q]).map(r=>({t:r.t|0,q:r.q|0}));if(!S.rods.length)S.rods=[{t:1,q:0}];
+ S.rodEq=num(S.rodEq,0)|0;if(S.rodEq<0||S.rodEq>=S.rods.length)S.rodEq=0;
+ if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg));
+ if(!Array.isArray(S.boats))S.boats=[];S.boats=[...new Set(S.boats.filter(id=>BT[id]))];if(!S.boats.includes(S.boatEq))S.boatEq=S.boats[0]||null;
+ if(!isObj(S.chars))S.chars={};for(const k in S.chars){if(!CH[k])delete S.chars[k];else S.chars[k]=clamp(num(S.chars[k],1)|0,1,5)}S.chars.ze=S.chars.ze||1;if(!S.chars[S.charEq])S.charEq='ze';
+ if(!isObj(S.dex))S.dex={};for(const k in S.dex){const d=S.dex[k];if(!SP[k]||!isObj(d))delete S.dex[k];else{d.n=Math.max(0,num(d.n,0));d.best=Math.max(0,num(d.best,0))}}
+ if(typeof S.nick!=='string')S.nick='';S.nick=S.nick.slice(0,16)}
+sanitize();
+function save(){try{S.ver=1;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Não foi possível salvar o progresso neste navegador.'),0)}}}
 const hi=()=>S.opt.gfx==='alto';
 const rod=()=>S.rods[S.rodEq]||S.rods[0];
 const chr=()=>CH[S.charEq]||CH.ze;
@@ -338,7 +357,7 @@ const tierOf=f=>{let t=1;for(let i=1;i<=8;i++)if(f>=FAME_REQ[i])t=i;return t};
 const level=f=>Math.floor(Math.sqrt(f/6))+1;
 const specLv=x=>Math.min(100,Math.floor(Math.sqrt(x/25)));
 const bagCap=()=>25+(boat()?boat().bag:0)+Math.round(cb('bag'));
-function fishValue(b){const s=SP[b.s];if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value')))}
+function fishValue(b){const s=SP[b.s];if(!s)return 0;if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value')))}
 
 // ---------- mapa
 const ICONS={mercado:[['.xxx.x','xxxxxx','.xxx.x'],'#c8d8e0'],varas:[['....x.','..xx..','xx....'],'#e0c060'],taverna:[['wwww.','yyyyy','yyyy.y','yyyy.'],'#ffc940'],estaleiro:[['..x..','.xxx.','..x..','x.x.x','.xxx.'],'#d0d4d8']};
@@ -614,7 +633,9 @@ function rollFish(spot){
  const L=luckFor(spot.z),w=[60,25*(1+L*.5),10*(1+L),4*(1+L*1.5),1*(1+L*2)];
  let sum=w.reduce((a,b)=>a+b),r=Math.random()*sum,rar=0;for(;rar<4;rar++){r-=w[rar];if(r<0)break}
  for(let rr=rar;rr>=0;rr--){const c=FISH.filter(f=>f.z===spot.z&&f.r===rr&&f.t<=spot.tier&&f.t>=spot.tier-2);if(c.length)return pick(c)}
- let c=FISH.filter(f=>f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.z===spot.z&&f.r===0);return pick(c)}
+ // se a raridade sorteada não existe nesse tier, cai para o peixe MAIS COMUM disponível (nunca para um aleatório)
+ let c=FISH.filter(f=>f.z===spot.z&&f.t<=spot.tier&&f.t>=spot.tier-2);if(!c.length)c=FISH.filter(f=>f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.z===spot.z);
+ const m=Math.min(...c.map(f=>f.r));return pick(c.filter(f=>f.r===m))}
 function startCharge(){if(F.st!=='idle')return;if(S.bag.length>=bagCap()){pDown=false;if(time-lastWarn>2){toast('Bolsa cheia! Venda seus peixes no Mercado antes de pescar.');lastWarn=time}return}F.st='charge';F.pow=0;path=null;$('#charge').classList.remove('hide')}
 function cast(){$('#charge').classList.add('hide');updMouseW();const st=rodStats(rod());let dx=mouse.wx-P.x,dy=mouse.wy-P.y;const L=Math.hypot(dx,dy)||1;
  const dist=clamp(F.pow*st.range,.8,st.range);F.tx=P.x+dx/L*dist;F.ty=P.y+dy/L*dist;const sdx=dx-dy;if(Math.abs(sdx)>.05)P.face=sdx>0?1:-1;P.up=(dx+dy)<0;
@@ -716,7 +737,7 @@ function pickTrack(){if(customAudio&&!customAudio.paused)return null;if(P.boat){
 const DL={on:false,npc:null,lines:[],i:0,shown:0,acc:0,choices:false,bl:0};
 function openDialog(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();path=null;const n=NPCS[id];DL.on=true;DL.npc=id;DL.i=0;DL.choices=false;
  DL.lines=(S.met[id]?[pick(n.greet)]:n.first.slice()).map(l=>l.split('{nick}').join(nick()));S.met[id]=1;save();
- $('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine()}
+ $('#prompt').classList.add('hide');curAct=null;$('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine()}
 function startLine(){DL.shown=0;DL.acc=0;DL.bl=0;DL.choices=false;$('#dch').innerHTML='';$('#dtext').textContent='';$('#dnext').classList.add('hide')}
 function closeDialog(){DL.on=false;$('#dlg').classList.add('hide');hud()}
 function showChoices(){DL.choices=true;$('#dnext').classList.add('hide');$('#dch').innerHTML=`<button class="btn sm" data-d="shop">1 · Ver mercadorias</button><button class="btn sm" data-d="talk">2 · Conversar</button><button class="btn sm" data-d="bye">3 · Tchau</button>`}
@@ -729,7 +750,8 @@ function dlgTick(dt){if(!DL.on||DL.choices)return;const line=DL.lines[DL.i],v=NP
 $('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)dlgChoice(b.dataset.d);else dlgAdvance()});
 
 // ---------- entrada
-cv.addEventListener('pointerdown',e=>{if(!started||DL.on)return;mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{if(!started||DL.on||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
  if(F.st==='bite'){startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}if(F.st==='reel'){F.hold=true;pDown=true;return}
  if(F.st==='wait'||F.st==='fly'){cancelLine('Você recolheu a linha.');return}
  if(F.st==='idle'){pDown=true;downT=performance.now()}});
@@ -746,9 +768,13 @@ addEventListener('keydown',e=>{if(!started)return;const k=e.key.toLowerCase();
  if(k==='m'){S.opt.mus=S.opt.mus>0?0:.55;applyVol();save();toast(S.opt.mus?'Música ligada':'Música desligada')}
  keys.add(k)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
-addEventListener('blur',()=>{keys.clear();F.hold=false;pDown=false});
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().then(()=>{mus.next=AC.currentTime+.05}).catch(()=>{})});
-addEventListener('pointercancel',()=>{if(F.st==='reel')F.hold=false;pDown=false});
+let focused=true;
+addEventListener('blur',()=>{focused=false;keys.clear();F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
+addEventListener('focus',()=>{focused=true});
+let customWasPlaying=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started)save();if(customAudio){customWasPlaying=!customAudio.paused;customAudio.pause()}if(AC)AC.suspend().catch(()=>{})}
+ else{if(customAudio&&customWasPlaying)customAudio.play().catch(()=>{});if(AC)AC.resume().then(()=>{mus.next=AC.currentTime+.05}).catch(()=>{})}});
+addEventListener('pointercancel',()=>{if(F.st==='reel')F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
 
 // ---------- interação
 let curAct=null;
@@ -761,7 +787,7 @@ function findAct(){
  if(best&&!P.boat&&!S.boats.length&&at(tx,ty)===T.DOCK)return{t:'Sem barco · fale com o <b>Capitão Silas</b>',f:()=>{}};
  if(best&&P.boat)return{t:'<b>E</b> · Desembarcar',f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=false;path=null;cancelLine()}};
  return null}
-function interact(){if(curAct&&F.st!=='reel')curAct.f()}
+function interact(){if(curAct&&F.st==='idle'&&!DL.on&&!curPanel)curAct.f()}
 $('#prompt').addEventListener('click',interact);
 
 // ---------- atualização
@@ -805,7 +831,7 @@ function update(dt){
  // NPCs olham para o jogador
  for(const n of npcs){const dx=(P.x-n.x)-(P.y-n.y);if(Math.abs(dx)>.2)n.face=dx>0?1:-1}
  const pi=iso(P.x,P.y);cam.x=lerp(cam.x,pi.x,Math.min(1,dt*7));cam.y=lerp(cam.y,pi.y,Math.min(1,dt*7));
- const a=F.st==='reel'?null:findAct();curAct=a;const pr=$('#prompt');
+ const a=F.st==='idle'?findAct():null;curAct=a;const pr=$('#prompt');
  if(a){pr.innerHTML=a.t;pr.classList.remove('hide');pr.style.left=(snap(pi.x)+ox)*CSSK+'px';pr.style.top=(snap(pi.y)+oy-34)*CSSK+'px'}else pr.classList.add('hide')}
 
 // ---------- desenho
@@ -926,7 +952,7 @@ function toast(m){const d=document.createElement('div');d.className='toast dark'
 
 // ---------- painéis
 let curPanel=null,tab='peixes',reveal=null;
-function openPanel(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();curPanel=id;reveal=null;if(id==='bolsa')tab='peixes';$('#panel').classList.remove('hide');renderPanel()}
+function openPanel(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();curPanel=id;reveal=null;$('#prompt').classList.add('hide');curAct=null;if(id==='bolsa')tab='peixes';$('#panel').classList.remove('hide');renderPanel()}
 function closePanel(){curPanel=null;$('#panel').classList.add('hide');hud()}
 $('#pclose').onclick=closePanel;$('#panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePanel()});
 $('#goal').onclick=()=>{if(!DL.on&&F.st!=='reel')openPanel('destino')};
@@ -1005,13 +1031,17 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
 // ---------- loop
 let started=false,last=performance.now(),slow=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(started&&!curPanel&&!DL.on)update(dt);else{time+=dt;if(!started){const pi=iso(P.x,P.y);cam.x=pi.x;cam.y=pi.y}}
+ if(started&&!curPanel&&!DL.on&&(focused||F.st==='idle'))update(dt);else{time+=dt;if(!started){const pi=iso(P.x,P.y);cam.x=pi.x;cam.y=pi.y}}
  dlgTick(dt);draw();slow-=dt;if(slow<=0){slow=.3;hudSlow();tutShow()}requestAnimationFrame(loop)}
 $('#nick').value=S.nick||'';$('#nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#play').click()});
 $('#play').onclick=()=>{const nv=$('#nick').value.trim().slice(0,16);if(nv)S.nick=nv;save();hud();$('#play').blur();started=true;$('#start').classList.add('hide');audioInit();setTrack(pickTrack());
+ if(loadFailed)toast('Seu save estava danificado. Guardamos uma cópia de segurança e começamos um jogo novo.');
  if(!Object.keys(S.dex).length)toast('Fale com os lojistas da vila (E) e procure os cardumes borbulhando!')};
 hud();requestAnimationFrame(loop);
-setInterval(save,5000);
+setInterval(()=>{if(started)save()},5000);
+addEventListener('pagehide',()=>{if(started)save()});
+// C6: outra aba salvou por cima: recarrega com o progresso mais novo em vez de apagar
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)location.reload()});
 }
 </script>
 </body>
