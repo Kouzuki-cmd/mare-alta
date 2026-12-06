@@ -9,7 +9,7 @@ const cv=$('#game'),ctx=cv.getContext('2d');
 // andar de 1 em 1 pixel físico (rolagem suave) sem nunca borrar ou distorcer a pixel art.
 let SCALE=3,CSSK=3,VW=480,VH=270,PXCAP=2560*1440;
 const snap=v=>Math.round(v*SCALE)/SCALE;
-function isFull(){return !!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||(outerWidth>=screen.width&&outerHeight>=screen.height)}
+function isFull(){return !!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||(outerWidth>=screen.width-1&&Math.abs(outerHeight/innerHeight-outerWidth/innerWidth)<.02)}/* F11: a página ocupa a janela inteira nas duas direções (vale com qualquer zoom) */
 function resize(){const dpr0=window.devicePixelRatio||1,k=Math.min(1,Math.sqrt(PXCAP/(innerWidth*dpr0*innerHeight*dpr0))),dpr=dpr0*k,w=innerWidth*dpr,h=innerHeight*dpr;/* telas 4K/tablets: limita os pixels desenhados por frame *//* tela cheia: câmera mais distante (vê ~33% mais do mundo) */const fs=isFull(),bw=fs?560:440,bh=fs?340:270;SCALE=Math.max(2,Math.round(Math.min(w/bw,h/bh)));VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
  cv.width=VW*SCALE;cv.height=VH*SCALE;CSSK=SCALE/dpr;cv.style.width=VW*CSSK+'px';cv.style.height=VH*CSSK+'px';ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize);resize();
