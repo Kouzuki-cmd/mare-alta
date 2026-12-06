@@ -29,3 +29,13 @@ Ou abra o `index.html` no navegador. Não precisa instalar nada.
 - **Gráficos Alto/Baixo** para manter o jogo leve.
 
 O progresso fica salvo no `localStorage` do navegador.
+
+## Para desenvolver
+
+O código fica dividido em `css/style.css` e `js/*.js`, carregados em ordem pelo `index.html`. Pra testar localmente com save funcionando:
+
+```
+node tools/serve.js
+```
+
+Depois abra http://localhost:8080. O plano da expansão está em `DESIGN-EXPANSAO.md`.

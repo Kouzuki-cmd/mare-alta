@@ -1,0 +1,40 @@
+/* Maré Alta · save.js */
+// ---------- estado salvo
+const KEY='mareAlta.v1';
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'lisa',shake:RMQ?0:1,calm:false,easy:false}};
+let S=JSON.parse(JSON.stringify(DEF));
+const VER=1,MIG={/* 1:d=>{...;d.ver=2} quando mudar o formato */};
+let loadFailed=false,saveWarned=false,noSave=false;
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+{let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+ if(raw)try{const d=JSON.parse(raw);if(!isObj(d))throw 0;migrate(d);S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,isObj(d.spec)?d.spec:{}),opt:Object.assign({},DEF.opt,isObj(d.opt)?d.opt:{}),met:isObj(d.met)?d.met:{}})}
+ catch(e){loadFailed=true;try{localStorage.setItem(KEY+'.bak',raw)}catch(_){}}}
+// conserta qualquer campo estragado (save antigo, editado ou corrompido)
+function migrate(d){let v=d.ver|0;while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
+function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
+ S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);
+ if(!isObj(S.spec))S.spec={};for(const z in DEF.spec)S.spec[z]=Math.max(0,num(S.spec[z],0));
+ for(const k of['mus','sfx','voice'])S.opt[k]=clamp(num(S.opt[k],DEF.opt[k]),0,1);if(S.opt.gfx!=='alto'&&S.opt.gfx!=='baixo')S.opt.gfx='alto';S.opt.muted=!!S.opt.muted;S.opt.shake=clamp(num(S.opt.shake,DEF.opt.shake),0,1);S.opt.calm=!!S.opt.calm;if(S.opt.font!=='pixel')S.opt.font='lisa';S.opt.easy=!!S.opt.easy;
+ if(!Array.isArray(S.rods))S.rods=[];S.rods=S.rods.filter(r=>r&&r.t>=1&&r.t<=8&&QUAL[r.q]).map(r=>({t:r.t|0,q:r.q|0}));if(!S.rods.length)S.rods=[{t:1,q:0}];
+ S.rodEq=num(S.rodEq,0)|0;if(S.rodEq<0||S.rodEq>=S.rods.length)S.rodEq=0;
+ if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg)).map(b=>{const o={s:b.s,kg:+b.kg};if(Number.isFinite(+b.v)&&+b.v>=0&&b.v!==null&&b.v!=='')o.v=+b.v;return o});
+ if(!Array.isArray(S.boats))S.boats=[];S.boats=[...new Set(S.boats.filter(id=>BT[id]))];if(!S.boats.includes(S.boatEq))S.boatEq=S.boats[0]||null;
+ if(!isObj(S.chars))S.chars={};for(const k in S.chars){if(!CH[k])delete S.chars[k];else S.chars[k]=clamp(num(S.chars[k],1)|0,1,5)}S.chars.ze=S.chars.ze||1;if(!S.chars[S.charEq])S.charEq='ze';
+ if(!isObj(S.dex))S.dex={};for(const k in S.dex){const d=S.dex[k];if(!SP[k]||!isObj(d))delete S.dex[k];else{d.n=Math.max(0,num(d.n,0));d.best=Math.max(0,num(d.best,0))}}
+ if(typeof S.nick!=='string')S.nick='';S.nick=S.nick.slice(0,16)}
+sanitize();
+function save(){if(noSave)return;try{S.ver=VER;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Não foi possível salvar o progresso neste navegador.'),0)}}}
+const hi=()=>S.opt.gfx==='alto';
+const rod=()=>S.rods[S.rodEq]||S.rods[0];
+const chr=()=>CH[S.charEq]||CH.ze;
+const boat=()=>S.boatEq?BT[S.boatEq]:null;
+function cb(k){const c=chr(),st=S.chars[c.id]||1;return(c.b[k]||0)*(1+.2*(st-1))}
+function rodStats(r){return{range:3.4+r.t*.45+r.q*.3,zone:r.t*.006+r.q*.02,luck:r.t*.03+r.q*.1,bite:Math.max(.4,1-r.q*.07-r.t*.02)}}
+const rodName=r=>`Vara do ${TIERN[r.t]}`;
+const tierOf=f=>{let t=1;for(let i=1;i<=8;i++)if(f>=FAME_REQ[i])t=i;return t};
+const level=f=>Math.floor(Math.sqrt(f/6))+1;
+const specLv=x=>Math.min(100,Math.floor(Math.sqrt(x/25)));
+const capWith=(c,b)=>{const c0=S.charEq,b0=S.boatEq;S.charEq=c;S.boatEq=b;const v=bagCap();S.charEq=c0;S.boatEq=b0;return v};
+const bagCap=()=>25+(boat()?boat().bag:0)+Math.round(cb('bag'));
+function fishValue(b){const s=SP[b.s];if(!s)return 0;if(Number.isFinite(b.v))return b.v;if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value')))}
+

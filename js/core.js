@@ -1,0 +1,39 @@
+/* Maré Alta · core.js */
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nick=()=>S.nick||'Pescador';
+const cv=$('#game'),ctx=cv.getContext('2d');
+// O canvas é desenhado na resolução REAL da tela (pixels físicos). Cada pixel do jogo vira
+// exatamente SCALE pixels físicos, mesmo com o Windows em 125%/150%. Assim a câmera pode
+// andar de 1 em 1 pixel físico (rolagem suave) sem nunca borrar ou distorcer a pixel art.
+let SCALE=3,CSSK=3,VW=480,VH=270,PXCAP=2560*1440;
+const snap=v=>Math.round(v*SCALE)/SCALE;
+function resize(){const dpr0=window.devicePixelRatio||1,k=Math.min(1,Math.sqrt(PXCAP/(innerWidth*dpr0*innerHeight*dpr0))),dpr=dpr0*k,w=innerWidth*dpr,h=innerHeight*dpr;/* telas 4K/tablets: limita os pixels desenhados por frame */SCALE=Math.max(2,Math.round(Math.min(w/440,h/270)));VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
+ cv.width=VW*SCALE;cv.height=VH*SCALE;CSSK=SCALE/dpr;cv.style.width=VW*CSSK+'px';cv.style.height=VH*CSSK+'px';ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false}
+addEventListener('resize',resize);resize();
+
+// ---------- utilidades
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
+const kgf=k=>k<1?(k*1000|0)+' g':k.toFixed(1).replace('.',',')+' kg';
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(i,j){let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0}
+const RGB={};function rgb(h){if(RGB[h])return RGB[h];const n=parseInt(h.slice(1),16);return RGB[h]=[n>>16,n>>8&255,n&255]}
+function sh(h,a){const c=rgb(h).map(v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const DIR4=[[1,0],[-1,0],[0,1],[0,-1]];
+function outline(c,col){const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,o=new Uint8ClampedArray(d),[r,gg,b]=rgb(col);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3])continue;for(const[dx,dy]of DIR4){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&d[(Y*w+X)*4+3]>128){o[i]=r;o[i+1]=gg;o[i+2]=b;o[i+3]=255;break}}}
+ im.data.set(o);g.putImageData(im,0,0);return c}
+function sprite(w,h,fn,ol){const c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=fn(x,y);if(col){const[r,gg,b]=rgb(col),i=(y*w+x)*4,D=im.data;D[i]=r;D[i+1]=gg;D[i+2]=b;D[i+3]=255}}
+ g.putImageData(im,0,0);return ol?outline(c,ol):c}
+function glow(r,col){const c=mk(r*2,r*2),g=c.getContext('2d'),gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,`rgba(${col},1)`);gr.addColorStop(.35,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);return c}
+function noise2(seed,G=9,N=72){const s=mulberry(seed),g=[];for(let i=0;i<(G+1)*(G+1);i++)g.push(s());const sm=t=>t*t*(3-2*t);
+ return(x,y)=>{x=x/N*G;y=y/N*G;const xi=Math.floor(x),yi=Math.floor(y),u=sm(x-xi),w=sm(y-yi),v=(i,j)=>g[clamp(j,0,G)*(G+1)+clamp(i,0,G)];const a=v(xi,yi),b=v(xi+1,yi),c=v(xi,yi+1),d=v(xi+1,yi+1);return a+(b-a)*u+(c-a)*w+(a-b-c+d)*u*w}}
+
+// constantes do mapa (usadas pelos sprites e pelo mundo)
+const ICONS={mercado:[['.xxx.x','xxxxxx','.xxx.x'],'#c8d8e0'],varas:[['....x.','..xx..','xx....'],'#e0c060'],taverna:[['wwww.','yyyyy','yyyy.y','yyyy.'],'#ffc940'],estaleiro:[['..x..','.xxx.','..x..','x.x.x','.xxx.'],'#d0d4d8']};
+const N=72,CX=36,CY=36,TH=4;
+const T={DEEP:0,SHAL:1,SAND:2,GRASS:3,LAKE:4,DOCK:5,ROAD:6,ABYSS:7};
