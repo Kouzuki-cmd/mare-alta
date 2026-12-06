@@ -32,7 +32,7 @@ function findPath(sx,sy,gx,gy){const ok=P.boat?boatTile:(x,y)=>FOOT.has(at(x,y))
  if(!ok(g[0],g[1])){let bd=1e9,bg=null;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=g[0]+dx,Y=g[1]+dy;if(ok(X,Y)){const d=Math.hypot(dx,dy)+Math.hypot(X-s[0],Y-s[1])*.05;if(d<bd){bd=d;bg=[X,Y]}}}if(!bg)return null;g=bg}
  const key=(x,y)=>y*N+x,open=new Heap(),came=new Map([[key(...s),-1]]),cost=new Map([[key(...s),0]]);let it=0;
  open.push([s[0],s[1],0,0]);
- while(open.size&&it++<6000){const[x,y,c0]=open.pop();if(c0>cost.get(key(x,y)))continue;
+ while(open.size&&it++<20000){const[x,y,c0]=open.pop();if(c0>cost.get(key(x,y)))continue;
   if(x===g[0]&&y===g[1]){const out=[];let k=key(x,y);while(k!==-1){out.unshift({x:k%N+.5,y:(k/N|0)+.5});k=came.get(k)}out.shift();if(out.length){out[out.length-1]=ok(Math.floor(gx),Math.floor(gy))?{x:gx,y:gy}:out[out.length-1]}return out}
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+dx,Y=y+dy;if(!ok(X,Y))continue;if(dx&&dy&&(!ok(x+dx,y)||!ok(x,y+dy)))continue;
    const nc=cost.get(key(x,y))+(dx&&dy?1.414:1),k=key(X,Y);if(cost.has(k)&&cost.get(k)<=nc)continue;cost.set(k,nc);came.set(k,key(x,y));open.push([X,Y,nc,nc+Math.hypot(g[0]-X,g[1]-Y)])}}

@@ -37,5 +37,5 @@ const level=f=>Math.floor(Math.sqrt(f/6))+1;
 const specLv=x=>Math.min(100,Math.floor(Math.sqrt(x/25)));
 const capWith=(c,b)=>{const c0=S.charEq,b0=S.boatEq;S.charEq=c;S.boatEq=b;const v=bagCap();S.charEq=c0;S.boatEq=b0;return v};
 const bagCap=()=>25+(boat()?boat().bag:0)+Math.round(cb('bag'));
-function fishValue(b){const s=SP[b.s];if(!s)return 0;if(Number.isFinite(b.v))return b.v;if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value')))}
+function fishValue(b){const s=SP[b.s];if(!s)return 0;if(Number.isFinite(b.v))return b.v;if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value'))*(s.bio!=='anzol'?1.25:1))}
 

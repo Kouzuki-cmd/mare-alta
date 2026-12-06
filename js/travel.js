@@ -6,11 +6,11 @@ const canTravel=Z=>!Z.soon&&maxBoatCls()>=Z.cls;
 /* perto do cais: em pé nas tábuas, ou de barco encostado nele */
 function atDock(){const tx=Math.floor(P.x),ty=Math.floor(P.y);if(!P.boat)return at(tx,ty)===T.DOCK;return Math.abs(P.y-(DY+.5))<2.2&&P.x>dockX0-1&&P.x<dockEnd+2.5}
 function openWorld(){if(traveling||DL.on)return;if(!atDock()){toast('Vá até o cais para abrir o mapa-múndi ⛵');return}openPanel('mundo')}
-function loadZone(id){genZone(id);buildLayers();buildMM();respawnAll();
+function loadZone(id){genZone(id);buildLayers();buildMM();respawnAll();parts.length=0;hitStop=0;curAct=null;prT='';EL.prompt.classList.add('hide');
  P.x=dockX0+1.5;P.y=DY+.5;P.boat=false;P.bv=0;path=null;pendAct=null;mark=null;
  const p=iso(P.x,P.y);cam.x=p.x;cam.y=p.y;S.zone=id;save();zoneTxt='';hudSlow()}
 function travelTo(id){const Z=ZONES[id];if(traveling||!Z||id===ZC.id)return;
- if(!canTravel(Z)){errSfx();toast(Z.soon?'Essa ilha ainda está sendo construída 🔨':`Precisa de um barco ${boatCls(Z.cls).n} ou melhor.`);return}
+ if(!canTravel(Z)){errSfx();toast(Z.soon?'Essa ilha ainda está sendo construída 🔨':`Precisa da ${boatCls(Z.cls).n} ou de um barco melhor (Estaleiro).`);return}
  closePanel();cancelLine();keys.clear();traveling=true;
  const t=$('#travel');$('#trT').textContent=Z.n;t.classList.remove('hide');requestAnimationFrame(()=>t.classList.add('on'));snd(330,.2,'sine',.05);
  setTimeout(()=>{loadZone(id);setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{t.classList.add('hide');traveling=false;toast(`Você chegou em ${Z.n}!`)},450)},900)},500)}

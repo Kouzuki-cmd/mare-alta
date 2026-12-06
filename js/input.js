@@ -2,7 +2,7 @@
 // ---------- entrada
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let pid=null;
-cv.addEventListener('pointerdown',e=>{if(!started||e.button>0||performance.now()-startT<300)return;if(DL.on)closeDialog();if(pid!==null&&pid!==e.pointerId)return;pid=e.pointerId;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
+cv.addEventListener('pointerdown',e=>{if(!started||traveling||e.button>0||performance.now()-startT<300)return;if(DL.on)closeDialog();if(pid!==null&&pid!==e.pointerId)return;pid=e.pointerId;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
  if(F.st==='bite'){startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}if(F.st==='reel'){F.hold=true;pDown=true;return}
  if(F.st==='wait'&&F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}
  if(F.st==='wait'||F.st==='fly'){cancelLine('Você recolheu a linha.');return}
@@ -13,7 +13,7 @@ addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=nul
   if(!P.boat){const id=npcAtScreen(mouse.cx/CSSK,mouse.cy/CSSK);if(id){const n=npcs.find(q=>q.b===id);pendAct=id;path=pathToNpc(n);if(path&&!path.length)path=null}}
   mark=pendAct?null:{x:mouse.wx,y:mouse.wy,t:time,ok:!!path}}pDown=false});
 const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
-addEventListener('keydown',e=>{if(!started)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
+addEventListener('keydown',e=>{if(!started||traveling)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
  if((k===' '||k==='e')&&!curPanel)e.preventDefault();
  if(DL.on&&((k.length===1&&'wasd'.includes(k))||k.startsWith('arrow')))closeDialog();
  if(DL.on){if(DL.choices&&['1','2','3'].includes(k))dlgChoice(['shop','talk','bye'][+k-1]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
@@ -22,7 +22,7 @@ addEventListener('keydown',e=>{if(!started)return;const k=CODEK[e.code]||e.key.t
  if(k==='m'&&!e.repeat){openWorld();return}
  if(k===' '){if(e.repeat)return;if(F.st==='bite'){startReel();if(F.st==='reel')F.hold=true}else if(F.st==='reel')F.hold=true;else if(F.st==='idle')startCharge();else if(F.st==='wait'){if(F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel')F.hold=true}else cancelLine('Você recolheu a linha.')}return}
  if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='o')openPanel('ajustes');
- if(k==='m'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
+ if(k==='n'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
  keys.add(k)});
 addEventListener('keyup',e=>{const k=CODEK[e.code]||e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
 let focused=true;
@@ -54,6 +54,6 @@ function findAct0(){
  if(best&&!P.boat&&!S.boats.length&&at(tx,ty)===T.DOCK)return{t:'Sem barco · fale com o <b>Capitão Silas</b>',f:()=>{}};
  if(best&&P.boat)return{t:'<b>E</b> · Desembarcar',act:1,f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=false;P.bv=0;path=null;cancelLine();snd(200,.12,'sine',.05)}};
  return null}
-function interact(){if(curAct&&F.st==='idle'&&!DL.on&&!curPanel)curAct.f()}
+function interact(){if(traveling)return;if(curAct&&F.st==='idle'&&!DL.on&&!curPanel)curAct.f()}
 $('#prompt').addEventListener('click',e=>{if(e.target.closest('[data-k="m"]'))openWorld();else interact()});
 

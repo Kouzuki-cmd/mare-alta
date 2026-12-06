@@ -8,7 +8,7 @@ const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,140
 const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
 /* zonas (mapas). w = águas da zona: nome, tiers dos cardumes, quantos cardumes (q) e raridade (rar: cada tier acima aparece rar vezes menos; padrão .5). cls = classe de barco pra chegar. soon = ainda não construída */
 const ZONES={
- anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:320,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:5},costa:{n:'Costa Dourada',t:[1,4],q:7},mar:{n:'Mar Aberto',t:[4,6],q:24,rar:.32},abismo:{n:'Abismo Azul',t:[6,8],q:40,rar:.28}}},
+ anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:320,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:5,rar:.7},costa:{n:'Costa Dourada',t:[1,4],q:7,rar:.7},mar:{n:'Mar Aberto',t:[4,6],q:24,rar:.32},abismo:{n:'Abismo Azul',t:[6,8],q:40,rar:.28}}},
  fogo1:{n:'Ilha Brasa',bio:'fogo',tier:1,N:320,isle:24,cls:1,seed:101,w:{lago:{n:'Lagoa Termal',t:[1,3],q:6},costa:{n:'Costa de Cinzas',t:[1,3],q:8},mar:{n:'Mar Fumegante',t:[2,3],q:30,rar:.32}}},
  fogo2:{n:'Caldeira Rubra',bio:'fogo',tier:2,cls:2,ft:[3,6],soon:1},fogo3:{n:'Coração do Vulcão',bio:'fogo',tier:3,cls:3,ft:[6,8],soon:1},
  gelo1:{n:'Ilha Geada',bio:'gelo',tier:1,cls:1,ft:[1,3],soon:1},gelo2:{n:'Fiorde Cristal',bio:'gelo',tier:2,cls:2,ft:[3,6],soon:1},gelo3:{n:'Trono Glacial',bio:'gelo',tier:3,cls:3,ft:[6,8],soon:1},
@@ -56,11 +56,16 @@ FISH.push(...[
 ['brasinha','Brasinha','lago',1,0,'normal','#d05a30','#f8b070','#f0d040',.05,.3],
 ['carpa_cinza','Carpa-Cinza','lago',2,0,'round','#6a6260','#b8aca4','#e05a2a',1,5],
 ['salamandra','Peixe-Salamandra','lago',3,2,'eel','#c03a20','#f09040','#ffd040',.5,3],
+['enguia_brasa','Enguia-Brasa','lago',2,1,'eel','#8a2a1a','#e07040','#ffb030',.4,2.5],
+['dragao_lagoa','Dragãozinho da Lagoa','lago',3,3,'long','#a02040','#f07060','#ffd060',1,6],
 ['tainha_rubra','Tainha-Rubra','costa',1,0,'normal','#b04a3a','#f0c0a8','#7a2a20',.5,3],
 ['obsidiana','Peixe-Obsidiana','costa',2,1,'normal','#2a2228','#5a4a58','#ff7040',.5,4],
 ['baiacu_lava','Baiacu-de-Lava','costa',3,2,'round','#e06020','#ffd080','#a02010',.3,2],
+['arraia_magma','Arraia-de-Magma','costa',3,3,'ray','#3a2a2a','#ff8a3a','#ffd040',8,40],
 ['cavala_fogo','Cavala-de-Fogo','mar',2,1,'long','#c04030','#f8d0b0','#ff9030',.5,3],
 ['dourado_brasa','Dourado-Brasa','mar',3,1,'normal','#f0a020','#fff0a0','#d04020',4,20],
+['atum_cinza','Atum-Cinzento','mar',2,0,'normal','#4a4446','#c8bcb8','#e06a30',8,60],
+['espadarte_lava','Espadarte-de-Lava','mar',3,3,'long','#5a1a14','#f0a070','#ff6020',30,150],
 ['fenix','Peixe-Fênix','mar',3,4,'long','#ff6020','#ffe060','#ff2050',2,12],
 ].map(([id,n,z,t,r,shape,b,be,f,k0,k1])=>({id,n,z,t,r,shape,b,be,f,k0,k1,bio:'fogo'})));
 const AFISH=FISH.filter(f=>f.bio==='anzol');
@@ -87,7 +92,7 @@ const CHARS=[
 const CHW=[55,28,12,4,1];
 const CH={};CHARS.forEach(c=>CH[c.id]=c);
 const BOATS=[
-{id:'jangada',n:'Jangada',p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto.'},
+{id:'jangada',n:'Jangada',p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto e às ilhas T1 (como a Ilha Brasa).'},
 {id:'bote',n:'Bote a Vela',p:5000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo Azul.'},
 {id:'traineira',n:'Traineira Real',p:30000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
 ];

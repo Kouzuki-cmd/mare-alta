@@ -2,11 +2,15 @@
 // ---------- minimapa
 const mmc=$('#mmc'),mg=mmc.getContext('2d');let mmBase;
 function buildMM(){mmc.width=mmc.height=Math.min(96,N);mmBase=mg.createImageData(N,N);
- for(let i=0;i<N*N;i++)mmBase.data.set([...rgb(BASE[map[i]]),255],i*4);
- for(const b of buildings)mmBase.data.set([220,90,50,255],(b.y*N+b.x)*4)}
+ const d=mmBase.data,C={};for(const t in BASE)if(!isNaN(t))C[t]=rgb(BASE[t]);
+ for(let i=0;i<N*N;i++){const c=C[map[i]],k=i*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}
+ for(const b of buildings)d.set([220,90,50,255],(b.y*N+b.x)*4);
+ for(let x=dockX0;x<=dockEnd;x++)d.set([240,200,90,255],(DY*N+x)*4)}
 buildMM();
-function drawMM(){const W=mmc.width,x0=clamp(Math.floor(P.x)-W/2,0,N-W),y0=clamp(Math.floor(P.y)-W/2,0,N-W);mg.putImageData(mmBase,-x0,-y0,x0,y0,W,W);mg.save();mg.translate(-x0,-y0);for(const s of spots){const X0=Math.floor(s.x),Y0=Math.floor(s.y);if(s.tier<=rod().t){mg.fillStyle='#ffffff';mg.fillRect(X0-1,Y0,3,1);mg.fillRect(X0,Y0-1,1,3)}else{mg.fillStyle='#ff6a5a';mg.fillRect(X0-1,Y0-1,1,1);mg.fillRect(X0+1,Y0-1,1,1);mg.fillRect(X0,Y0,1,1);mg.fillRect(X0-1,Y0+1,1,1);mg.fillRect(X0+1,Y0+1,1,1)}}
- mg.fillStyle='#ffe040';mg.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3);mg.restore()}
+function drawMM(){const W=mmc.width,x0=clamp(Math.floor(P.x)-W/2,0,N-W),y0=clamp(Math.floor(P.y)-W/2,0,N-W);mg.putImageData(mmBase,-x0,-y0,x0,y0,W,W);mg.save();mg.translate(-x0,-y0);for(const s of spots){const X0=Math.floor(s.x),Y0=Math.floor(s.y);if(X0<x0-2||Y0<y0-2||X0>x0+W+2||Y0>y0+W+2)continue;const sc=s.tier>=8?'#ffffff':SPOTC[s.tier];if(s.tier<=rod().t){mg.fillStyle=sc;mg.fillRect(X0-1,Y0,3,1);mg.fillRect(X0,Y0-1,1,3)}else{mg.fillStyle=sc;mg.fillRect(X0-1,Y0-1,1,1);mg.fillRect(X0+1,Y0-1,1,1);mg.fillRect(X0,Y0,1,1);mg.fillRect(X0-1,Y0+1,1,1);mg.fillRect(X0+1,Y0+1,1,1)}}
+ mg.fillStyle='#ffe040';mg.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3);mg.restore();
+ /* cais fora da janela: setinha na borda apontando pra ele */
+ const hx=(dockX0+dockEnd)/2-x0,hy=DY-y0;if(hx<0||hy<0||hx>=W||hy>=W){const cx=W/2,cy=W/2,dx=hx-cx,dy=hy-cy,k=(W/2-3)/Math.max(Math.abs(dx),Math.abs(dy)),ax=Math.round(cx+dx*k),ay=Math.round(cy+dy*k);mg.fillStyle='#f0c85a';mg.fillRect(ax-2,ay-2,5,5);mg.fillStyle='#3a2414';mg.fillRect(ax-1,ay-1,3,3)}}
 
 // ---------- HUD
 const TUT=[

@@ -12,9 +12,10 @@ function rollFish(spot){
  let sum=w.reduce((a,b)=>a+b),r=Math.random()*sum,rar=0;for(;rar<4;rar++){r-=w[rar];if(r<0)break}
  for(let rr=rar;rr>=0;rr--){const c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.r===rr&&f.t<=spot.tier&&f.t>=spot.tier-2);if(c.length)return pick(c)}
  // se a raridade sorteada não existe nesse tier, cai para o peixe MAIS COMUM disponível (nunca para um aleatório)
- let c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier&&f.t>=spot.tier-2);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z);
+ let c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier&&f.t>=spot.tier-2);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z);if(!c.length)c=FISH.filter(f=>f.z===spot.z);
  const m=Math.min(...c.map(f=>f.r));return pick(c.filter(f=>f.r===m))}
-function startCharge(){if(F.st!=='idle')return;if(S.bag.length>=bagCap()){pDown=false;if(time-lastWarn>2){errSfx();toast('Bolsa cheia! Venda seus peixes no Mercado antes de pescar.');lastWarn=time}return}F.st='charge';F.pow=0;F.q=0;path=null;$('#charge').classList.remove('hide')}
+const fullMsg=()=>ZC.id==='anzol'?'Bolsa cheia! Venda seus peixes no Mercado.':'Bolsa cheia! No cais, aperte M e volte à Ilha do Anzol para vender.';
+function startCharge(){if(F.st!=='idle')return;if(S.bag.length>=bagCap()){pDown=false;if(time-lastWarn>2){errSfx();toast(fullMsg());lastWarn=time}return}F.st='charge';F.pow=0;F.q=0;path=null;$('#charge').classList.remove('hide')}
 function cast(){$('#charge').classList.add('hide');updMouseW();const st=rodStats(rod()),tg=lastInput==='kb'?kbAim():{x:mouse.wx,y:mouse.wy};let dx=tg.x-P.x,dy=tg.y-P.y;const L=Math.hypot(dx,dy)||1;
  const dist=clamp(F.pow*st.range,.8,st.range);F.tx=P.x+dx/L*dist;F.ty=P.y+dy/L*dist;const sdx=dx-dy;if(Math.abs(sdx)>.05)P.face=sdx>0?1:-1;P.up=(dx+dy)<0;
  F.st='fly';F.t=0;snd(300,.12,'triangle',.05)}
@@ -41,16 +42,16 @@ function startReel(){const s=F.spot;const f=rollFish(s);
  $('#rhint2').textContent='T'+f.t;$('#rhint2').style.color=TIERC[f.t];
  $('#reel').classList.remove('hide');snd(520,.1,'square',.06)}
 function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ.push({z:s.z,t:time+(zoneOpen(s.z)&&fishableIn(s.z)<MIN_FISHABLE?6+Math.random()*4:20+Math.random()*15)})}}
-function ensureFishable(){const t=rod().t;for(const z in ZC.w){if(!zoneOpen(z)||fishableIn(z)>=MIN_FISHABLE)continue;const[a,b]=zt(z);const c=spots.filter(s=>s.z===z&&s.tier>t&&s!==F.spot).sort((p,q)=>Math.hypot(p.x-P.x,p.y-P.y)-Math.hypot(q.x-P.x,q.y-P.y));const sp=c[c.length-1];if(sp)sp.tier=a+Math.floor(Math.random()*(Math.min(b,t)-a+1))}}
+function ensureFishable(){const t=rod().t;for(const z in ZC.w){if(!zoneOpen(z)||fishableIn(z)>=MIN_FISHABLE)continue;const[a,b]=zt(z);const c=spots.filter(s=>s.z===z&&s.tier>t&&s!==F.spot).sort((p,q)=>Math.hypot(p.x-P.x,p.y-P.y)-Math.hypot(q.x-P.x,q.y-P.y));const sp=c.find(s=>Math.hypot(s.x-P.x,s.y-P.y)>=20)||c[c.length-1];if(sp)sp.tier=a+Math.floor(Math.random()*(Math.min(b,t)-a+1))}}
 let catchTimer=null,tutT=0;
 function giveCatch(f,kg,z){
- if(S.bag.length>=bagCap()){toast('Bolsa cheia! Venda seus peixes no Mercado.');return}
+ if(S.bag.length>=bagCap()){toast(fullMsg());return}
  kg=Math.round(kg*100)/100;{const it={s:f.id,kg};it.v=fishValue(it);S.bag.push(it)}if(!f.junk&&S.tut<4)tutT=setTimeout(tutDone,1200);
  const d=S.dex[f.id]||(S.dex[f.id]={n:0,best:0});const isNew=d.n===0,rec=d.n>0&&kg>d.best;d.n++;d.best=Math.max(d.best,kg);
  let fame=0;
  if(!f.junk){const prevT=tierOf(S.fame),prevL=level(S.fame);fame=Math.round(TIERF[f.t]*Math.pow(RARM[f.r],.8)*(1+cb('fame')));S.fame+=fame;
   const sx=fame*(1+(z==='lago'?cb('specLago'):0));const pl=specLv(S.spec[z]);S.spec[z]+=sx;
-  if(specLv(S.spec[z])>pl)toast(`Especialização ${ZINFO[z].n} subiu para Nv ${specLv(S.spec[z])}!`);
+  if(specLv(S.spec[z])>pl)toast(`Especialização ${(ZC.w[z]||ZINFO[z]).n} subiu para Nv ${specLv(S.spec[z])}!`);
   if(level(S.fame)>prevL){toast(`Nível de Pescador ${level(S.fame)}!`);setTimeout(fanfare,450)}
   if(tierOf(S.fame)>prevT)toast(`Destino desbloqueado: Pescador ${TIERN[tierOf(S.fame)]} (T${tierOf(S.fame)})! Novas varas na Elara.`)}
  if(f.id==='garrafa')toast('Há um mapa rabiscado dentro... vale uma boa grana no Mercado!');

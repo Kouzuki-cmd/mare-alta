@@ -7,7 +7,7 @@ const tr=z=>`T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}`,minRod=z=>ZINFO[z].t[0];
 /* objetivo "chegue ao tier n e forje a vara n": barra de fama até liberar, depois barra de moedas */
 const rodGoal=(n,name,d)=>({t:`Chegue a ${name} (T${n}) e forje uma vara T${n}`,d:`${d} Precisa de ${fmt(FAME_REQ[n])} de fama. Vara: ${fmt(RODP[n])} moedas.`,ok:()=>hasRod(n),pr:()=>S.fame<FAME_REQ[n]?famePr(n):[Math.min(S.coins,RODP[n]),RODP[n]],u:()=>S.fame<FAME_REQ[n]?'fama':'moedas'});
 const GOALS=[
- {t:'Pesque seu primeiro peixe',d:'Vá até a beira do Lago Sereno ou da praia, mire num cardume T1 e segure o clique.',ok:()=>FISH.some(f=>S.dex[f.id])},
+ {t:'Pesque seu primeiro peixe',d:'Vá até a beira d’água, mire num cardume T1 e segure o clique.',ok:()=>FISH.some(f=>S.dex[f.id])},
  {t:'Venda peixes no Mercado',d:'Fale com o Seu Barnabé (Mercado, na vila) e venda o que pescou. Moedas compram varas, pescadores e barcos.',ok:()=>S.sold||S.rods.length>1||S.boats.length>0},
  {t:'Chegue a Pescador Aprendiz (T2)',d:'Cada peixe dá fama. Peixes raros e de tier alto dão muito mais.',ok:()=>S.fame>=FAME_REQ[2],pr:()=>famePr(2)},
  {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+fmt(RODP[2])+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],u:'moedas'},
@@ -21,7 +21,7 @@ const GOALS=[
  {t:'Pesque no Abismo Azul',d:'A água quase preta, bem longe da ilha. Cardumes '+tr('abismo')+'.',ok:()=>caught('abismo')},
  {t:'Pesque as 4 lendas',d:'Cada água guarda um peixe Lendário. Pesque à noite (+sorte) e use pescadores de sorte.',ok:()=>Object.keys(ZINFO).every(z=>S.dex[legOf(z).id]),pr:()=>[Object.keys(ZINFO).filter(z=>S.dex[legOf(z).id]).length,4],u:'lendas'},
  {t:'Torne-se Pescador Ancião (T8)',d:'O topo do Livro do Destino.',ok:()=>S.fame>=FAME_REQ[8],pr:()=>famePr(8)},
- {t:'Complete a Coleção',d:'Todas as espécies das 4 águas.',ok:()=>AFISH.every(f=>S.dex[f.id]),pr:()=>[AFISH.filter(f=>S.dex[f.id]).length,AFISH.length],u:'espécies'}];
+ {t:'Complete a Coleção do Anzol',d:'Todas as espécies das 4 águas da Ilha do Anzol.',ok:()=>AFISH.every(f=>S.dex[f.id]),pr:()=>[AFISH.filter(f=>S.dex[f.id]).length,AFISH.length],u:'espécies'}];
 function curGoal(){return GOALS.findIndex(g=>!g.ok())}
 let goalTxt='',lastGoal=null;
 function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');return}const i=curGoal();{const gi=i<0?GOALS.length:i;if(lastGoal!==null&&gi>lastGoal){toast('Objetivo concluído: '+GOALS[gi-1].t+'!');fanfare()}lastGoal=lastGoal===null?gi:Math.max(lastGoal,gi)}

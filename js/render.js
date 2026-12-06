@@ -2,15 +2,14 @@
 // ---------- desenho
 /* mar fundo e abismo: só os tiles visíveis, com ondinhas tiradas do hash do tile. Fora do mapa o mar continua */
 function drawSea(){const d0=Math.floor((-ox-16)/16)-1,d1=Math.ceil((-ox+VW+16)/16)+1,s0=Math.floor((-oy-16)/8)-1,s1=Math.ceil((-oy+VH+8)/8);
- const off=ZC.w.abismo?T.ABYSS:T.DEEP,wc={0:sh(BASE[0],.3),7:sh(BASE[7],.2)},hq=hi();
+ let lc='';const off=ZC.w.abismo?T.ABYSS:T.DEEP,wc={0:sh(BASE[0],.3),7:sh(BASE[7],.2)},hq=hi();
  for(let s=s0;s<=s1;s++)for(let d=d0;d<=d1;d++){if((s+d)&1)continue;const i=(s+d)/2,j=(s-d)/2,t=(i<0||j<0||i>=N||j>=N)?off:map[j*N+i];if(t!==T.DEEP&&t!==T.ABYSS)continue;
-  const h=hash(i,j),X=d*16+ox,Y=s*8+oy;ctx.drawImage(tileSpr[t][h&3],X-16,Y);
-  if((h>>>4&3)&&(hq||(h&64))){const p=(h>>>8&255)/40.6,a=Math.sin(time*(.6+(h>>>16&15)/14)+p);if(a>0){const u=(h>>>20&255)/127.5-1,v=((h>>>28&15)/7.5-1)*(1-Math.abs(u));ctx.globalAlpha=a*.85;ctx.fillStyle=wc[t];ctx.fillRect(Math.round(X+u*11+Math.sin(time*.7+p)*3),Math.round(Y+8+v*5+Math.sin(time*.45+p*1.7)*.8),2+(h>>>6&1)+(h>>>7&1),1);ctx.globalAlpha=1}}}}
+  const h=hash(i,j),WX=d*16,WY=s*8;ctx.drawImage(tileSpr[t][h&3],WX-16+ox,WY+oy);
+  if((h>>>4&3)&&(hq||(h&64))){const p=(h>>>8&255)/40.6,a=Math.sin(time*(.6+(h>>>16&15)/14)+p);if(a>0){const u=(h>>>20&255)/127.5-1,v=((h>>>28&15)/7.5-1)*(1-Math.abs(u));ctx.globalAlpha=a*.85;if(lc!==wc[t])ctx.fillStyle=lc=wc[t];ctx.fillRect(Math.round(WX+u*11+Math.sin(time*.7+p)*3)+ox,Math.round(WY+8+v*5+Math.sin(time*.45+p*1.7)*.8)+oy,2+(h>>>6&1)+(h>>>7&1),1);ctx.globalAlpha=1}}}}
 function draw(){
  // câmera em sub-pixel (múltiplos de 1/SCALE = 1 pixel físico): rolagem suave e nítida
  {const sh=shk?rnd(-shk,shk):0,sv=shk?rnd(-shk,shk)*.6:0;ox=snap(VW/2-cam.x+sh);oy=snap(VH/2-cam.y+sv)}
  ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false;
- ctx.fillStyle=BASE[7];ctx.fillRect(0,0,VW,VH);
  const night=isNight(),dk=darkness();
  const vis=(px,py)=>px+ox>-40&&px+ox<VW+40&&py+oy>-80&&py+oy<VH+75;
  drawSea();
