@@ -18,7 +18,7 @@ Ou abra o `index.html` no navegador. Não precisa instalar nada.
 ## O que tem no jogo
 
 - **Pesca em cardumes**: cada cardume tem um tier (T1–T8) e acaba depois de algumas fisgadas.
-- **29 peixes em 4 águas**: Lago Sereno, Costa Dourada, Mar Aberto e Abismo Azul, com 5 raridades e uma lenda em cada água.
+- **32 peixes em 4 águas**: Lago Sereno, Costa Dourada, Mar Aberto e Abismo Azul, com 5 raridades e uma lenda em cada água.
 - **Livro do Destino**: a fama libera os tiers de Pescador (Novato → Ancião), e cada água tem a sua especialização até o nível 100.
 - **Varas T1–T8** com qualidade aleatória: Normal, Boa, Excepcional, Excelente e Obra-prima.
 - **8 pescadores recrutáveis** na Taverna, de Comum a Lendário, cada um com um bônus passivo.

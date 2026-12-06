@@ -246,7 +246,7 @@ function noise2(seed,G=9,N=72){const s=mulberry(seed),g=[];for(let i=0;i<(G+1)*(
 const RAR=[{n:'Comum',c:'#e6e1d6'},{n:'Incomum',c:'#7fe07f'},{n:'Raro',c:'#6cbcff'},{n:'Épico',c:'#d08cff'},{n:'Lendário',c:'#ffcc4a'}];
 const TIERN=['','Novato','Aprendiz','Iniciante','Adepto','Perito','Mestre','Grão-Mestre','Ancião'];
 const TIERC=['','#e6e1d6','#c8b890','#8fd46a','#5aa0f0','#e070e0','#f0a040','#f0e060','#ffffff'];
-const FAME_REQ=[0,0,250,1000,3000,8000,20000,50000,120000];
+const FAME_REQ=[0,0,150,1000,3000,8000,20000,50000,120000];
 const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,1400],RARM=[1,1.8,3.5,7,15];
 const ZINFO={lago:{n:'Lago Sereno',t:[1,3]},costa:{n:'Costa Dourada',t:[1,4]},mar:{n:'Mar Aberto',t:[4,6]},abismo:{n:'Abismo Azul',t:[6,8]}};
 const FISH=[
@@ -259,6 +259,8 @@ const FISH=[
 ['koi','Koi Celestial','lago',3,4,'round','#f4f4f4','#ffffff','#e8462e',2,9],
 ['sardinha','Sardinha','costa',1,0,'long','#7aa6c8','#e4eef6','#4f7aa0',.05,.15],
 ['tainha','Tainha','costa',1,0,'normal','#8d9aa6','#dfe5ea','#5f6c78',.5,3],
+['xareu','Xaréu','costa',2,0,'normal','#5f7f9a','#d4e0ea','#e0b040',.5,4],
+['corvina','Corvina','costa',2,1,'normal','#a89a78','#ece4cc','#7a6a48',.5,5],
 ['robalo','Robalo','costa',3,1,'normal','#9fb3a8','#eef2ee','#4f6b5c',1,9],
 ['pargo','Pargo-Rosa','costa',3,1,'normal','#e07a7a','#f8c9c0','#c04a4a',1,6],
 ['baiacu','Baiacu Espinhoso','costa',3,2,'round','#d9c070','#f6ecc0','#8a7030',.3,2],
@@ -266,14 +268,15 @@ const FISH=[
 ['arraia','Arraia Pintada','costa',4,3,'ray','#5c6b80','#c8d0dc','#3a4558',10,60],
 ['sereia','Peixe-Sereia','costa',4,4,'long','#5ad0c0','#f0c0d0','#e070b0',3,12],
 ['cavala','Cavala','mar',4,0,'long','#3c6e9a','#d8e4ee','#244a6e',.5,2],
+['barracuda','Barracuda','mar',4,2,'long','#6f8496','#e2e8ee','#2e3e4e',3,15],
 ['atum','Atum','mar',5,0,'normal','#2a4a7a','#c8d4e4','#e0c040',20,200],
-['dourado','Dourado-do-Mar','mar',5,1,'normal','#e0c030','#f6e690','#40a060',5,25],
+['dourado','Dourado-do-Mar','mar',4,1,'normal','#e0c030','#f6e690','#40a060',5,25],
 ['espada','Peixe-Espada','mar',5,2,'long','#4a5e8a','#cfd8e8','#2a3a60',50,300],
 ['martelo','Tubarão-Martelo','mar',6,2,'shark','#7a8a98','#e6eaee','#5a6a78',100,500],
 ['marlim','Marlim-Azul','mar',6,3,'long','#2050a0','#d0dcf0','#3070d0',80,600],
 ['leviata','Leviatã Jovem','mar',6,4,'eel','#3a7a8a','#a0e0d0','#ffd040',300,900],
 ['lanterna','Peixe-Lanterna','abismo',6,0,'round','#2a2a40','#4a4a70','#7affe0',.1,.6],
-['enguia','Enguia Abissal','abismo',7,1,'eel','#3a2a5a','#6a5a9a','#a080ff',2,15],
+['enguia','Enguia Abissal','abismo',6,1,'eel','#3a2a5a','#6a5a9a','#a080ff',2,15],
 ['lula','Lula Gigante','abismo',7,2,'squid','#c05050','#f0a0a0','#902020',50,400],
 ['diabo','Peixe-Diabo','abismo',7,3,'round','#3a3030','#6a5050','#ffe060',5,30],
 ['fantasma','Peixe-Fantasma','abismo',8,2,'long','#d8e8f0','#ffffff','#a0c8e0',3,20],
@@ -284,7 +287,7 @@ const JUNK=[{id:'alga',n:'Alga Marinha',shape:'weed',v:3},{id:'bota',n:'Bota Vel
 const SP={};[...FISH,...JUNK].forEach(f=>SP[f.id]=f);
 const QUAL=[{n:'Normal',c:'#d6d0c4'},{n:'Boa',c:'#7fe07f'},{n:'Excepcional',c:'#6cbcff'},{n:'Excelente',c:'#d08cff'},{n:'Obra-prima',c:'#ffcc4a'}];
 const QW=[60,25,10,4,1];
-const RODP=[0,40,250,900,3000,9000,25000,60000,150000];
+const RODP=[0,40,250,900,3000,9000,25000,40000,90000];
 const RODWOOD=['','#a8c060','#b08850','#9a9488','#a0602d','#7a2e22','#7ac8e8','#4a3aa0','#9a7aff'];
 // c: skin hair shirt pants | hat/hatT | long beard mus apron goggles ear
 const CHARS=[
@@ -350,7 +353,7 @@ function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  for(const k of['mus','sfx','voice'])S.opt[k]=clamp(num(S.opt[k],DEF.opt[k]),0,1);if(S.opt.gfx!=='alto'&&S.opt.gfx!=='baixo')S.opt.gfx='alto';S.opt.muted=!!S.opt.muted;
  if(!Array.isArray(S.rods))S.rods=[];S.rods=S.rods.filter(r=>r&&r.t>=1&&r.t<=8&&QUAL[r.q]).map(r=>({t:r.t|0,q:r.q|0}));if(!S.rods.length)S.rods=[{t:1,q:0}];
  S.rodEq=num(S.rodEq,0)|0;if(S.rodEq<0||S.rodEq>=S.rods.length)S.rodEq=0;
- if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg));
+ if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg)).map(b=>{const o={s:b.s,kg:+b.kg};if(Number.isFinite(+b.v)&&+b.v>=0&&b.v!==null&&b.v!=='')o.v=+b.v;return o});
  if(!Array.isArray(S.boats))S.boats=[];S.boats=[...new Set(S.boats.filter(id=>BT[id]))];if(!S.boats.includes(S.boatEq))S.boatEq=S.boats[0]||null;
  if(!isObj(S.chars))S.chars={};for(const k in S.chars){if(!CH[k])delete S.chars[k];else S.chars[k]=clamp(num(S.chars[k],1)|0,1,5)}S.chars.ze=S.chars.ze||1;if(!S.chars[S.charEq])S.charEq='ze';
  if(!isObj(S.dex))S.dex={};for(const k in S.dex){const d=S.dex[k];if(!SP[k]||!isObj(d))delete S.dex[k];else{d.n=Math.max(0,num(d.n,0));d.best=Math.max(0,num(d.best,0))}}
@@ -369,7 +372,7 @@ const level=f=>Math.floor(Math.sqrt(f/6))+1;
 const specLv=x=>Math.min(100,Math.floor(Math.sqrt(x/25)));
 const capWith=(c,b)=>{const c0=S.charEq,b0=S.boatEq;S.charEq=c;S.boatEq=b;const v=bagCap();S.charEq=c0;S.boatEq=b0;return v};
 const bagCap=()=>25+(boat()?boat().bag:0)+Math.round(cb('bag'));
-function fishValue(b){const s=SP[b.s];if(!s)return 0;if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value')))}
+function fishValue(b){const s=SP[b.s];if(!s)return 0;if(Number.isFinite(b.v))return b.v;if(s.junk)return s.v;const wn=(b.kg-s.k0)/(s.k1-s.k0||1);return Math.round(TIERV[s.t]*RARM[s.r]*(.75+.5*wn)*(1+cb('value')))}
 
 // ---------- mapa
 const ICONS={mercado:[['.xxx.x','xxxxxx','.xxx.x'],'#c8d8e0'],varas:[['....x.','..xx..','xx....'],'#e0c060'],taverna:[['wwww.','yyyyy','yyyy.y','yyyy.'],'#ffc940'],estaleiro:[['..x..','.xxx.','..x..','x.x.x','.xxx.'],'#d0d4d8']};
@@ -572,7 +575,7 @@ function mtext(s,x,y,col){for(const pass of[0,1]){ctx.fillStyle=pass?col:'#0a142
 const GW=glow(40,'255,190,100'),GS=glow(10,'255,210,120'),GC=glow(18,'90,240,220'),GF=glow(4,'210,255,120');
 
 // ---------- cardumes
-const spots=[];const QUOTA={lago:3,costa:7,mar:6,abismo:5};
+const spots=[];const QUOTA={lago:5,costa:7,mar:6,abismo:5};
 function spawnSpot(z){const tt={lago:T.LAKE,costa:T.SHAL,mar:T.DEEP,abismo:T.ABYSS}[z];
  for(let k=0;k<400;k++){const x=Math.random()*N|0,y=Math.random()*N|0;if(at(x,y)!==tt)continue;if(x<2||y<2||x>N-3||y>N-3)continue;
   if(z==='lago'&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)!==T.LAKE)&&k<200)continue;
@@ -682,8 +685,8 @@ function startReel(){const s=F.spot;const f=rollFish(s);
  F.fish=f;F.st='reel';F.fl=.5;F.v=0;F.inp=0;F.prog=.25;F.hold=false;F.red=0;F.tug=0;F.tugT=.6;F.zj=-1;$('#rbar').classList.remove('danger');
  // cabo de guerra mais calmo e menos sensível
  // faixa verde no centro (cresce com vara/pescador/especialização), amarela nas beiradas, vermelha nas pontas
- F.zw=clamp(.3+rodStats(rod()).zone+cb('zone')+specLv(S.spec[s.z])*.0012-f.r*.026-f.t*.006,.12,.56);F.yw=clamp(.17-f.r*.012,.1,.17);
- F.tugMax=.55+f.t*.07+f.r*.18;if(!FISH.some(x=>S.dex[x.id]))F.tugMax*=.6;/* só o primeiro peixe da vida é mais fraco */F.gain=Math.max(.16,.34-f.t*.012-f.r*.014);F.loss=.12+f.r*.02;
+ F.zw=clamp(.3+rodStats(rod()).zone+cb('zone')+specLv(S.spec[s.z])*.0012-f.r*.026-f.t*.006,.12,.56);F.yw=clamp(.2-f.r*.01,.1,.2);
+ F.tugMax=.55+f.t*.07+f.r*.18;if(!FISH.some(x=>S.dex[x.id]))F.tugMax*=.6;/* só o primeiro peixe da vida é mais fraco */F.gain=Math.max(f.r>=3?.2:.16,.34-f.t*.012-f.r*.014);F.loss=.12+f.r*.02;
  const g0=50-F.zw*50,y0=Math.max(4,g0-F.yw*100);
  $('#rbar').style.background=`linear-gradient(90deg,#b8322a 0 ${y0}%,#d8a828 ${y0}% ${g0}%,#3f9a4a ${g0}% ${100-g0}%,#d8a828 ${100-g0}% ${100-y0}%,#b8322a ${100-y0}% 100%)`;
  $('#rzone').style.left=g0+'%';$('#rzone').style.width=(100-2*g0)+'%';$('#rredL').style.cssText=`left:0;width:${y0}%`;$('#rredR').style.cssText=`right:0;width:${y0}%`;EL.rfloat.dataset.z=0;
@@ -694,7 +697,7 @@ function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ
 let catchTimer=null,tutT=0;
 function giveCatch(f,kg,z){
  if(S.bag.length>=bagCap()){toast('Bolsa cheia! Venda seus peixes no Mercado.');return}
- kg=Math.round(kg*100)/100;S.bag.push({s:f.id,kg});if(!f.junk&&S.tut<4)tutT=setTimeout(tutDone,1200);
+ kg=Math.round(kg*100)/100;{const it={s:f.id,kg};it.v=fishValue(it);S.bag.push(it)}if(!f.junk&&S.tut<4)tutT=setTimeout(tutDone,1200);
  const d=S.dex[f.id]||(S.dex[f.id]={n:0,best:0});const isNew=d.n===0,rec=d.n>0&&kg>d.best;d.n++;d.best=Math.max(d.best,kg);
  let fame=0;
  if(!f.junk){const prevT=tierOf(S.fame),prevL=level(S.fame);fame=Math.round(TIERF[f.t]*Math.pow(RARM[f.r],.8)*(1+cb('fame')));S.fame+=fame;
@@ -847,7 +850,7 @@ function update(dt){
  else if(F.st==='reel'){
   // entrada suavizada: a boia ganha embalo aos poucos e tem velocidade máxima
   // o peixe dá puxões aleatórios; segurar puxa a boia pra direita, soltar deixa ela voltar
-  F.tugT-=dt;if(F.tugT<=0){F.tug=rnd(-1,1)*F.tugMax;if(F.fish.r>=3&&Math.random()<.3)F.tug*=1.5;F.tug=clamp(F.tug,-1.9,1.9);F.tugT=rnd(.5,1.6)-F.fish.r*.12}
+  F.tugT-=dt;if(F.tugT<=0){F.tug=rnd(-1,1)*F.tugMax;if(F.fish.r>=3&&Math.random()<.3)F.tug*=1.5;F.tug=clamp(F.tug,-1.6,1.6);F.tugT=Math.max(.35,rnd(.5,1.6)-F.fish.r*.12)}
   F.inp=lerp(F.inp,F.hold?1:-1,1-Math.exp(-dt*12));F.v+=(F.inp*2.3+F.tug)*dt;F.v*=Math.pow(.25,dt);F.v=clamp(F.v,-.85,.85);F.fl+=F.v*dt;
   if(F.fl<0){F.fl=0;F.v=Math.max(0,F.v)}if(F.fl>1){F.fl=1;F.v=Math.min(0,F.v)}
   const off=Math.abs(F.fl-.5),zone=off<=F.zw/2?0:off<=Math.min(.46,F.zw/2+F.yw)?1:2;
@@ -1018,7 +1021,7 @@ const PANELS={
   return['Ferreiro de Varas',h+'</div>']},
  taverna:()=>{let h='';if(reveal&&reveal.k==='peekchar'){const c=CH[reveal.id],own=S.chars[c.id];h+=`<div class="reveal peek" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${own?'Na sua tripulação'+(own>1?' · '+'★'.repeat(own):''):'Ainda não recrutado: recrute na Taverna para tê-lo!'}</small><small>${c.d}</small></div></div>`}
   if(reveal&&reveal.k==='char'){const c=CH[reveal.id];h+=`<div class="reveal" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${reveal.dup?`Repetido! Agora com ${S.chars[c.id]} estrelas (+20% bônus cada)`:'Novo pescador na tripulação!'}</small><small>${c.d}</small></div></div>`}
-  h+=`<div class="row"><span>Chances: ${CHW.map((w,i)=>`<span style="color:${RAR[i].c}">${RAR[i].n} ${w}%</span>`).join(' · ')}</span><button class="btn" data-a="recruit" ${S.coins>=RECRUIT?'':'disabled'}>${S.coins>=RECRUIT?'Recrutar · '+RECRUIT:'Faltam '+fmt(RECRUIT-S.coins)}</button></div><div class="grid">`;
+  h+=`<div class="row"><span>Chances: ${CHW.map((w,i)=>`<span style="color:${RAR[i].c}">${RAR[i].n} ${w}%</span>`).join(' · ')}</span>${CHARS.every(c=>(S.chars[c.id]||0)>=5)?'<button class="btn" disabled>Tripulação completa</button>':`<button class="btn" data-a="recruit" ${S.coins>=RECRUIT?'':'disabled'}>${S.coins>=RECRUIT?'Recrutar · '+RECRUIT:'Faltam '+fmt(RECRUIT-S.coins)}</button>`}</div><div class="grid">`;
   for(const c of CHARS){const own=S.chars[c.id];h+=`<div class="card click ${own?'':'unk'}" tabindex="0" role="button" data-a="peekchar" data-v="${c.id}" title="Ver aparência"><img class="pt" src="${portrait(c)}" alt=""><b style="color:${own?RAR[c.r].c:'inherit'}">${own?c.n:'???'}</b>${RAR[c.r].n}${own>1?' · '+'★'.repeat(own):''}<br><small>${own?c.d:'Ainda não recrutado · clique para ver'}</small><br>${own?(S.charEq===c.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqchar" data-v="${c.id}">Usar</button>`):''}</div>`}
   return['Taverna da Sereia',h+'</div>']},
  estaleiro:()=>{let h='<p class="sub">Barcos levam você até os cardumes de mar aberto e aumentam a bolsa. Embarque pelas bordas da ilha ou pelo cais.</p><div class="list">';
@@ -1065,7 +1068,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='sell'){const i=+v;S.coins+=fishValue(S.bag[i]);S.bag.splice(i,1);snd(990,.06,'square',.05)}
  if(a==='sellall'){const tot=S.bag.reduce((s,x)=>s+fishValue(x),0);S.coins+=tot;S.bag=[];toast(`Vendido por ${fmt(tot)} moedas!`);if(AC){const t0=AC.currentTime;[700,900,1200].forEach((n,i)=>tone(n,t0+i*.07,.07,'square',.05,gS,{pl:1}))}}
  if(a==='buyrod'){const t=+v;if(S.coins<RODP[t])return;S.coins-=RODP[t];const r={t,q:wroll(QW)},cur=rod();S.rods.push(r);if(t>cur.t||(t===cur.t&&r.q>cur.q))S.rodEq=S.rods.length-1;else toast('Vara guardada na Bolsa: a que você está usando é melhor.');reveal={k:'rod',r};if(r.q>=3)jingle();else snd(700,.15,'square',.06)}
- if(a==='recruit'){if(S.coins<RECRUIT)return;S.coins-=RECRUIT;const r=wroll(CHW),c=pick(CHARS.filter(c=>c.r===r));const dup=!!S.chars[c.id];S.chars[c.id]=Math.min(5,(S.chars[c.id]||0)+1);reveal={k:'char',id:c.id,dup};if(!dup&&c.r>chr().r&&capWith(c.id,S.boatEq)>=S.bag.length)S.charEq=c.id;else if(!dup)toast(`${c.n} entrou na tripulação! Use quando quiser aqui na Taverna.`);if(r>=3)jingle();else snd(700,.15,'square',.06)}
+ if(a==='recruit'){const pool=CHARS.filter(c=>(S.chars[c.id]||0)<5);if(S.coins<RECRUIT||!pool.length)return;S.coins-=RECRUIT;const r=wroll(CHW.map((w,i)=>pool.some(c=>c.r===i)?w:0)),pr=pool.filter(c=>c.r===r),c=pick(pr.length?pr:pool);const dup=!!S.chars[c.id];S.chars[c.id]=Math.min(5,(S.chars[c.id]||0)+1);reveal={k:'char',id:c.id,dup};if(!dup&&c.r>chr().r&&capWith(c.id,S.boatEq)>=S.bag.length)S.charEq=c.id;else if(!dup)toast(`${c.n} entrou na tripulação! Use quando quiser aqui na Taverna.`);if(r>=3)jingle();else snd(700,.15,'square',.06)}
  if(a==='eqchar'){if(capWith(v,S.boatEq)<S.bag.length){toast('Com esse pescador a bolsa fica pequena demais. Venda alguns peixes antes.');return}S.charEq=v}
  if(a==='peekchar'||a==='peekfish'){if(e.target.closest('button')&&e.target.closest('button')!==b)return;reveal={k:a,id:v};renderPanel();$('#pbody').scrollTop=0;return}
  if(a==='setnick'){const nv=$('#o_nick').value.trim().slice(0,16);S.nick=nv;save();hud();toast(nv?`Agora você é ${nv}!`:'Apelido apagado.')}
