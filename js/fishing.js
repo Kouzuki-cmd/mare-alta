@@ -28,20 +28,24 @@ function landBobber(){const t=at(Math.floor(F.tx),Math.floor(F.ty));
  if(F.spot&&F.spot.tier>rod().t){cancelLine(`Cardume T${F.spot.tier}: sua vara T${rod().t} não aguenta. Compre uma vara melhor!`);return}
  F.st='wait';F.timer=rnd(1.6,4.4)*rodStats(rod()).bite*(1-cb('bite'))}
 function bite(){F.st='bite';F.timer=(1.25+cb('bite')*.5)*(S.opt.easy?2.5:1);duck();if(AC){const t0=AC.currentTime;tone(880,t0,.08,'square',.06,gS,{pl:1});tone(1100,t0+.09,.08,'square',.06,gS,{pl:1})}splash(F.tx,F.ty,6,'#ffffff')}
+/* dificuldade do cabo de guerra. k é o reforço: forte nos peixes comuns de tier baixo e menor nos raros e de tier alto, que já são difíceis.
+   zw = faixa verde, yw = amarela, tug = força dos puxões, gain/loss = quanto a barra sobe e desce por segundo */
+function reelStats(f,z,first){const k=first?0:Math.max(0,1-f.r*.3)*(1-(f.t-1)*.09);
+ return{zw:clamp(.3+rodStats(rod()).zone+cb('zone')+specLv(S.spec[z]||0)*.0012-f.r*.026-f.t*.006-.04*k,.12,.56),yw:clamp(.2-f.r*.01,.1,.2),
+  tug:(.55+f.t*.07+f.r*.18+.28*k)*(first?.6:1),gain:Math.max(f.r>=3?.2:.16,.34-f.t*.012-f.r*.014-.06*k),loss:.12+f.r*.02+.05*k}}
 function startReel(){const s=F.spot;const f=rollFish(s);
  if(f.junk){F.st='idle';giveCatch(f,rnd(f.k0,f.k1),s.z);useSpot(s);return}
  F.fish=f;F.st='reel';F.fl=.5;F.v=0;F.inp=0;F.prog=.25;F.hold=false;F.red=0;F.tug=0;F.tugT=.6;F.zj=-1;$('#rbar').classList.remove('danger');
  // cabo de guerra mais calmo e menos sensível
  // faixa verde no centro (cresce com vara/pescador/especialização), amarela nas beiradas, vermelha nas pontas
- F.zw=clamp(.3+rodStats(rod()).zone+cb('zone')+specLv(S.spec[s.z])*.0012-f.r*.026-f.t*.006,.12,.56);F.yw=clamp(.2-f.r*.01,.1,.2);
- F.tugMax=.55+f.t*.07+f.r*.18;if(!FISH.some(x=>S.dex[x.id]))F.tugMax*=.6;/* só o primeiro peixe da vida é mais fraco */F.gain=Math.max(f.r>=3?.2:.16,.34-f.t*.012-f.r*.014);F.loss=.12+f.r*.02;
+ const q=reelStats(f,s.z,!FISH.some(x=>S.dex[x.id]));/* só o primeiro peixe da vida é mais fraco */F.zw=q.zw;F.yw=q.yw;F.tugMax=q.tug;F.gain=q.gain;F.loss=q.loss;
  const g0=50-F.zw*50,y0=Math.max(4,g0-F.yw*100);
  $('#rbar').style.background=`linear-gradient(90deg,#b8322a 0 ${y0}%,#d8a828 ${y0}% ${g0}%,#3f9a4a ${g0}% ${100-g0}%,#d8a828 ${100-g0}% ${100-y0}%,#b8322a ${100-y0}% 100%)`;
  $('#rzone').style.left=g0+'%';$('#rzone').style.width=(100-2*g0)+'%';$('#rredL').style.cssText=`left:0;width:${y0}%`;$('#rredR').style.cssText=`right:0;width:${y0}%`;EL.rfloat.dataset.z=0;
  $('#rtitle').textContent=f.r>=3?'Algo ENORME fisgou!':f.r>=2?'Sinto algo raro...':'Fisgou!';
  $('#rhint2').textContent='T'+f.t;$('#rhint2').style.color=TIERC[f.t];
  $('#reel').classList.remove('hide');snd(520,.1,'square',.06)}
-function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ.push({z:s.z,t:time+(zoneOpen(s.z)&&fishableIn(s.z)<MIN_FISHABLE?6+Math.random()*4:20+Math.random()*15)})}}
+function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);gone.push({x:s.x,y:s.y});if(gone.length>4)gone.shift();const shore=s.z==='lago'||s.z==='costa';respawnQ.push({z:s.z,t:time+(zoneOpen(s.z)&&fishableIn(s.z)<MIN_FISHABLE?6+Math.random()*4:shore?12+Math.random()*10:20+Math.random()*15)})}}
 function ensureFishable(){const t=rod().t;for(const z in ZC.w){if(!zoneOpen(z)||fishableIn(z)>=MIN_FISHABLE)continue;const[a,b]=zt(z);const c=spots.filter(s=>s.z===z&&s.tier>t&&s!==F.spot).sort((p,q)=>Math.hypot(p.x-P.x,p.y-P.y)-Math.hypot(q.x-P.x,q.y-P.y));const sp=c.find(s=>Math.hypot(s.x-P.x,s.y-P.y)>=20)||c[c.length-1];if(sp)sp.tier=a+Math.floor(Math.random()*(Math.min(b,t)-a+1))}}
 let catchTimer=null,tutT=0;
 function giveCatch(f,kg,z){

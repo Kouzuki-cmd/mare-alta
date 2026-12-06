@@ -3,7 +3,7 @@
 function update(dt){
  time+=dt;S.day=(S.day+dt/420)%1;
  if((time%5)<dt)ensureFishable();
- for(let i=respawnQ.length-1;i>=0;i--)if(time>respawnQ[i].t){if(spawnSpot(respawnQ[i].z))respawnQ.splice(i,1);else respawnQ[i].t=time+5}
+ for(let i=respawnQ.length-1;i>=0;i--)if(time>respawnQ[i].t){if(spawnSpot(respawnQ[i].z,true))respawnQ.splice(i,1);else respawnQ[i].t=time+5}
  let mx=0,my=0;
  if(keys.has('w')||keys.has('arrowup')){mx-=1;my-=1}if(keys.has('s')||keys.has('arrowdown')){mx+=1;my+=1}
  if(keys.has('a')||keys.has('arrowleft')){mx-=1;my+=1}if(keys.has('d')||keys.has('arrowright')){mx+=1;my-=1}
@@ -16,7 +16,7 @@ function update(dt){
   if(!moved)path=null;{const w0=P.walk;P.walk+=dt;if(!P.boat&&AC&&Math.floor(w0*3.5)!==Math.floor(P.walk*3.5))try{noise(AC.currentTime,.04,.02,gS,1800,'bandpass')}catch(e){}}const sdx=vx-vy;if(Math.abs(sdx)>1e-4)P.face=sdx>0?1:-1;P.up=(vx+vy)<-1e-4;
   if(P.boat&&Math.random()<dt*8){const p=iso(P.x,P.y);parts.push({x:p.x-P.face*14,y:p.y,vx:-P.face*8,vy:-5,g:10,l:.5,c:'#cfeaff',s:1})}}
  else{P.walk=0;P.bv=0}
- if(pDown&&F.st==='idle'&&performance.now()-downT>180){startCharge();if(F.st==='charge')F.pow=.18/1.4}
+ if(pDown&&F.st==='idle'&&downWater&&performance.now()-downT>180){startCharge();if(F.st==='charge')F.pow=.18/1.4}
  if(F.st==='charge'){F.pow=Math.min(1,F.pow+dt/1.4);{const q=Math.floor(F.pow*4+1e-9);if(q>F.q){F.q=q;if(q>=4)snd(1320,.08,'square',.04);else snd(330+q*110,.05,'triangle',.035)}}EL.chargef.style.width=F.pow*100+'%';updMouseW();const tg=lastInput==='kb'?kbAim():{x:mouse.wx,y:mouse.wy},sdx=(tg.x-P.x)-(tg.y-P.y);if(Math.abs(sdx)>.05)P.face=sdx>0?1:-1}
  else if(F.st==='fly'){F.t+=dt/.45;if(F.t>=1)landBobber()}
  else if(F.st==='wait'){F.timer-=dt;if(F.timer<=0){if(F.spot)bite();else{if(Math.random()<.4){F.st='idle';giveCatch(SP[F.zone==='lago'?'bota':Math.random()<.65?'alga':'bota'],.4,F.zone)}else cancelLine('Nada beliscou... procure os cardumes borbulhando na água.')}}}

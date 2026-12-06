@@ -1,15 +1,17 @@
 /* Maré Alta · input.js */
 // ---------- entrada
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-let pid=null;
+let pid=null,downWater=false;
+/* o mouse está mirando na água? (segurar o clique em terra não usa a vara: ao soltar, o pescador anda até lá) */
+const aimWater=()=>{updMouseW();return WATER.has(at(Math.floor(mouse.wx),Math.floor(mouse.wy)))};
 cv.addEventListener('pointerdown',e=>{if(!started||traveling||e.button>0||performance.now()-startT<300)return;if(DL.on)closeDialog();if(pid!==null&&pid!==e.pointerId)return;pid=e.pointerId;lastInput='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}mouse.cx=e.clientX;mouse.cy=e.clientY;updMouseW();
  if(F.st==='bite'){startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}if(F.st==='reel'){F.hold=true;pDown=true;return}
  if(F.st==='wait'&&F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}
  if(F.st==='wait'||F.st==='fly'){cancelLine('Você recolheu a linha.');return}
- if(F.st==='idle'){pDown=true;downT=performance.now()}});
+ if(F.st==='idle'){pDown=true;downT=performance.now();downWater=aimWater()}});
 addEventListener('pointermove',e=>{mouse.cx=e.clientX;mouse.cy=e.clientY;if(F.st!=='charge'||e.pointerType!=='mouse'||Math.abs(e.movementX)+Math.abs(e.movementY)>2)lastInput='mouse'});
 addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;if(F.st==='reel'){F.hold=false;pDown=false;return}
- if(F.st==='charge')cast();else if(pDown&&F.st==='idle'){updMouseW();path=findPath(P.x,P.y,mouse.wx,mouse.wy);pendAct=null;
+ if(F.st==='charge'){if(lastInput==='mouse'&&!aimWater())cancelLine('Mire na água para arremessar.');else cast()}else if(pDown&&F.st==='idle'){updMouseW();path=findPath(P.x,P.y,mouse.wx,mouse.wy);pendAct=null;
   if(!P.boat){const id=npcAtScreen(mouse.cx/CSSK,mouse.cy/CSSK);if(id){const n=npcs.find(q=>q.b===id);pendAct=id;path=pathToNpc(n);if(path&&!path.length)path=null}}
   mark=pendAct?null:{x:mouse.wx,y:mouse.wy,t:time,ok:!!path}}pDown=false});
 const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
