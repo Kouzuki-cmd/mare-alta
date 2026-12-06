@@ -56,7 +56,7 @@ function giveCatch(f,kg,z){
   if(tierOf(S.fame)>prevT)toast(`Destino desbloqueado: Pescador ${TIERN[tierOf(S.fame)]} (T${tierOf(S.fame)})! Novas varas na Elara.`)}
  if(f.id==='garrafa')toast('Há um mapa rabiscado dentro... vale uma boa grana no Mercado!');
  const c=$('#catch');const col=f.junk?'#bbb':RAR[f.r].c;
- c.innerHTML=`<img src="${fishIcon(f)}" alt="${f.n}" style="filter:drop-shadow(0 0 4px ${col})"><div><b style="color:${col}">${f.n}</b><small>${f.junk?'Tralha':RAR[f.r].n+' · T'+f.t} · ${kgf(kg)}${rec&&!f.junk?' · recorde!':''}</small><small>${fame?'+'+fmt(fame)+' fama':''}${isNew?' · Novo na coleção!':''}</small></div>`;
+ c.innerHTML=`<img src="${fishIcon(f)}" alt="${f.n}" style="filter:drop-shadow(0 0 4px ${col})"><div><b style="color:${col}">${f.n}</b><small>${f.junk?'Tralha':RAR[f.r].n+' · T'+f.t} · ${kgf(kg)}${rec&&!f.junk?' · recorde!':''}</small><small>${fame?'+'+fmt(fame)+' fama':''}${isNew&&!f.junk?' · Novo na coleção!':''}</small></div>`;
  c.classList.remove('hide');c.style.animation='none';void c.offsetWidth;c.style.animation='';clearTimeout(catchTimer);catchTimer=setTimeout(()=>c.classList.add('hide'),3200);
  if(!f.junk&&f.r>=3){sparkle(P.x,P.y,30,RAR[f.r].c);addShake(2);if(f.r>=4)flash()}catchSfx(f,isNew);
  hud();save()}

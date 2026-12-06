@@ -10,7 +10,7 @@ function drawSea(){const d0=Math.floor((-ox-16)/16)-1,d1=Math.ceil((-ox+VW+16)/1
 function draw(){
  // câmera em sub-pixel (múltiplos de 1/SCALE = 1 pixel físico): rolagem suave e nítida
  {const sh=shk?rnd(-shk,shk):0,sv=shk?rnd(-shk,shk)*.6:0;ox=snap(VW/2-cam.x+sh);oy=snap(VH/2-cam.y+sv)}
- ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false;
+ ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  const night=isNight(),dk=darkness();
  const waterTime=S.opt.calm?0:time;
  const vis=(px,py)=>px+ox>-40&&px+ox<VW+40&&py+oy>-80&&py+oy<VH+75;

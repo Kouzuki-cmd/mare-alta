@@ -7,7 +7,7 @@ let LX0,LY0,LW,LHh,L_WATER,L_FOAM_A,L_FOAM_B,L_LAND,L_WB,WAVES=[];
 function buildLayers(){let i0=N,i1=-1,j0=N,j1=-1;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const t=map[j*N+i];if(t!==T.DEEP&&t!==T.ABYSS){if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j}}
  i0=Math.max(0,i0-2);j0=Math.max(0,j0-2);i1=Math.min(N-1,i1+2);j1=Math.min(N-1,j1+2);
  const minX=(i0-j1)*16-16,maxX=(i1-j0)*16+16,minY=(i0+j0)*8-TH-2,maxY=(i1+j1)*8+16+TH+2;
- LX0=-minX;LY0=-minY;LW=maxX-minX;LHh=maxY-minY;L_WATER=mk(LW,LHh);L_FOAM_A=mk(LW,LHh);L_FOAM_B=mk(LW,LHh);L_LAND=mk(LW,LHh);WAVES=[];
+ LX0=-minX;LY0=-minY;LW=maxX-minX;LHh=maxY-minY;for(const c of[L_WATER,L_LAND,L_WB])if(c)c.width=1;/* libera a ilha anterior */L_WATER=mk(LW,LHh);L_FOAM_A=mk(LW,LHh);L_FOAM_B=mk(LW,LHh);L_LAND=mk(LW,LHh);WAVES=[];
 for(const t of [2,3,6]) terrainTones[t]=[-.13,-.065,0,.06,.12].map(light=>rgb(sh(BASE[t],light)));
 const tops=mk(LW,LHh), gt=tops.getContext('2d');
 const topPixels=gt.createImageData(LW,LHh), pixels=topPixels.data;
@@ -56,6 +56,7 @@ const AZ=ZC.bio==='anzol',TC=AZ?['#3e7a30','#6aac50','#7abc5a']:[sh(BASE[3],-.3)
  gt.putImageData(topPixels,0,0);
  gl.drawImage(tops,0,0);
  gl.drawImage(details,0,0);
+ tops.width=details.width=1;/* libera a memória das telas temporárias */
  // sombras dos objetos assadas no chão
  gl.fillStyle='rgba(41,39,28,.26)';
  const shadow=(x,y,w,h)=>{const[cx,cy]=isoP(x,y);for(let k=-h;k<=h;k++){const ww=Math.round(w*Math.sqrt(1-(k/(h+.5))**2));gl.fillRect(Math.round(cx-ww+4+k),Math.round(cy-TH+k+2),ww*2,1)}};

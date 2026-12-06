@@ -99,7 +99,9 @@ const scrubSpr=[0,1,2].map(v=>sprite(13,8,(x,y)=>{
  return y<4?'#8fa84c':y<6?'#577d42':'#3b5837';
 },'#354c31'));
 function drawPlant(g,img,x,y,phase){
- const sway=hi()&&!S.opt.calm?Math.round(Math.sin(time*1.45+phase)*1.3):0;
+ /* brisa leve: cada planta fica parada a maior parte do tempo (um desenho só) e balança 1 pixel de vez em quando */
+ const sway=hi()&&!S.opt.calm&&Math.sin(time*.8+phase)>.75?1:0;
+ if(!sway){g.drawImage(img,x,y);return}
  const split=img.height-8;
  g.drawImage(img,0,split,img.width,8,x,y+split,img.width,8);
  g.drawImage(img,0,0,img.width,split,x+sway,y,img.width,split);
@@ -147,7 +149,9 @@ function house(wall,roof,id,night){const W=44,H=58;
 // ícones de peixes
 const iconCache={};
 function fishCanvas(f){const W=24,H=12,sh2=f.shape;
- const back=sh(f.b,-.20), shine=sh(f.b,.42), gill=sh(f.b,-.33), fin=sh(f.f,-.14);
+ /* tralha (bota, alga, garrafa) tem cores próprias e não usa as do peixe */
+ const shade=(c,a)=>f.junk?null:sh(c,a);
+ const back=shade(f.b,-.20), shine=shade(f.b,.42), gill=shade(f.b,-.33), fin=shade(f.f,-.14);
  const fn=(x,y)=>{
   if(f.junk){if(sh2==='weed'){const c=6+Math.round(Math.sin(y*.7)*1.5);return(Math.abs(x-c)<=1||Math.abs(x-c-8)<=1&&y>3||Math.abs(x-c+5)<=0&&y>5)?(x%2?'#3a8a3a':'#5ab04a'):null}
    if(sh2==='boot'){if(x>=9&&x<=14&&y>=1&&y<=10)return x===9?'#5a3a1e':'#7a5030';if(x>=9&&x<=20&&y>=7&&y<=10)return y===10?'#3a2412':'#7a5030';return null}

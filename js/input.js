@@ -27,8 +27,10 @@ addEventListener('keydown',e=>{if(!started||traveling)return;const k=CODEK[e.cod
 addEventListener('keyup',e=>{const k=CODEK[e.code]||e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
 let focused=true;
 const wakeAudio=()=>{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{})};addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
-addEventListener('blur',()=>{focused=false;keys.clear();F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
+addEventListener('blur',()=>{if(started)save();focused=false;keys.clear();F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});
 addEventListener('focus',()=>{focused=true});
+/* clicou ou digitou no jogo = está em foco, mesmo se o navegador não avisar */
+for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{focused=true},true);
 let customWasPlaying=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started)save();if(customAudio){customWasPlaying=!customAudio.paused;customAudio.pause()}if(AC)AC.suspend().catch(()=>{})}
  else{if(customAudio&&customWasPlaying)customAudio.play().catch(()=>{});if(AC)AC.resume().then(()=>{mus.next=AC.currentTime+.05}).catch(()=>{})}});
