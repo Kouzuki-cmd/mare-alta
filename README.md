@@ -11,7 +11,8 @@ Ou abra o `index.html` no navegador. Não precisa instalar nada.
 - **WASD** ou clique no chão para andar · **E** para falar e interagir
 - **Segure o clique** mirando um cardume para carregar o arremesso
 - Quando aparecer **!**, clique rápido para fisgar
-- No cabo de guerra: **segure** para puxar, **solte** para dar linha e mantenha a boia na faixa verde
+- No cabo de guerra: **segure** para puxar a boia, **solte** para ela voltar. Fique no **verde**; o amarelo é perigo e o vermelho arrebenta a linha
+- Tem tutorial de pesca na primeira vez, e dá pra escolher seu próprio apelido
 - **I** Bolsa · **K** Livro do Destino · **C** Coleção · **O** Ajustes · **M** liga e desliga a música
 
 ## O que tem no jogo

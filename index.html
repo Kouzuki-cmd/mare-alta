@@ -50,7 +50,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #reel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(460px,94vw);padding:12px 14px;z-index:4}
 #reel .t{display:flex;justify-content:space-between;font-size:16px;margin-bottom:7px;color:var(--gold)}
 #reel .rbar{position:relative;height:30px;background:linear-gradient(#1b4a68,#0f3048);border:2px solid #06121c;border-radius:3px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
-#rzone{position:absolute;top:0;bottom:0;background:rgba(111,220,111,.5);border-left:2px solid #c8ffc8;border-right:2px solid #c8ffc8}
+#rzone{position:absolute;top:0;bottom:0;border-left:2px solid #c8ffc8;border-right:2px solid #c8ffc8;box-shadow:inset 0 0 8px rgba(200,255,200,.35);pointer-events:none}
+#reel .rbar.danger{animation:shk .12s infinite alternate}
+@keyframes shk{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+#rstat{font-weight:700;transition:color .15s}
+#tut{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);width:min(520px,94vw);padding:10px 14px;z-index:5;font-size:15px;line-height:1.45;animation:tin .25s ease-out}
+#tut b{color:var(--gold)}
+#tut .tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px;color:var(--cream2)}
+#tut .tt button{font:inherit;font-size:12px;background:none;border:1px solid var(--edge);color:var(--cream2);border-radius:3px;padding:3px 8px;cursor:pointer}
+#tut .g{color:#7fe07f}#tut .y{color:#ffd84a}#tut .r{color:#ff6a5a}
+#start input,#o_nick{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--edge);border-radius:4px;background:#1a110a;color:var(--cream);width:min(260px,80%);text-align:center}
+#start .nick{margin:0 0 16px;font-size:15px;color:var(--cream2)}
+#start .nick label{display:block;margin-bottom:6px}
+.card.click{cursor:pointer}.card.click:hover{border-color:var(--gold);background:rgba(255,220,160,.12)}
+.reveal img.fishbig{width:144px;height:72px}
+.reveal.peek{border-style:dashed}
 #rfloat{position:absolute;top:3px;width:14px;height:20px;margin-left:-7px;background:linear-gradient(#ff5040 50%,#fff 50%);border:2px solid #200;border-radius:7px 7px 3px 3px}
 #reel .rprog{height:9px;margin-top:7px;background:#0c0603;border:1px solid #000;border-radius:2px;overflow:hidden}
 #rprogf{height:100%;background:linear-gradient(90deg,#d89a20,#ffe27a)}
@@ -143,7 +157,8 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 <div id="toasts"></div>
 <div id="prompt" class="dark hide"></div>
 <div id="charge" class="dark hide"><div class="t">Arremesso — solte para lançar</div><div class="bar2"><i id="chargef"></i></div></div>
-<div id="reel" class="dark hide"><div class="t"><span id="rtitle">Fisgou!</span><span id="rhint2"></span></div><div class="rbar"><div id="rzone"></div><div id="rfloat"></div></div><div class="rprog"><div id="rprogf"></div></div><div class="h">Segure o clique ou Espaço para puxar · solte para dar linha · mantenha a boia na faixa verde</div></div>
+<div id="reel" class="dark hide"><div class="t"><span id="rtitle">Fisgou!</span><span id="rhint2"></span></div><div class="rbar" id="rbar"><div id="rzone"></div><div id="rfloat"></div></div><div class="rprog"><div id="rprogf"></div></div><div class="h"><span id="rstat">No verde!</span> · Segure para puxar a boia → · solte para ela voltar ←</div></div>
+<div id="tut" class="box hide"><div class="tt"><span id="tutn">Tutorial de pesca</span><button id="tutskip">Pular tutorial</button></div><div id="tutt"></div></div>
 <div id="catch" class="box hide"></div>
 <div id="dlg" class="box hide"><img id="dport" alt=""><div><b id="dname"></b><small id="drole"></small><p id="dtext"></p><div id="dch"></div></div><span id="dnext">▼</span></div>
 <div id="bar">
@@ -164,6 +179,7 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
   <li>No cabo de guerra: <b>segure</b> para puxar, <b>solte</b> para dar linha</li>
   <li>Converse com os lojistas da vila, compre varas, recrute pescadores e zarpe de barco</li>
  </ul>
+ <div class="nick"><label for="nick">Como devemos te chamar, pescador?</label><input id="nick" maxlength="16" placeholder="Seu apelido" autocomplete="off"></div>
  <button class="btn" id="play">Zarpar!</button>
 </div></div>
 
@@ -171,6 +187,8 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 {
 'use strict';
 const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nick=()=>S.nick||'Pescador';
 const cv=$('#game'),ctx=cv.getContext('2d');
 // O canvas é desenhado na resolução REAL da tela (pixels físicos). Cada pixel do jogo vira
 // exatamente SCALE pixels físicos, mesmo com o Windows em 125%/150%. Assim a câmera pode
@@ -269,7 +287,7 @@ const RECRUIT=300;
 const NPCS={
  mercado:{id:'barnabe',n:'Seu Barnabé',role:'Peixeiro do Mercado',c:{skin:'#f0b890',hair:'#c8c8c8',shirt:'#8a7a68',pants:'#3a5a8a',hat:'#4a6a34',hatT:'cap',mus:'#e0e0e0',apron:'#3a5a8a'},v:{f:125,type:'square',var:.12,sp:34},
   first:['Ora, ora! Cara nova no cais! Eu sou o Barnabé, peixeiro desta ilha há quarenta marés.','Pescou alguma coisa? Traz pra cá que eu pago bem. Peixe grande e raro vale ouro!','Dica de velho: procure as bolhinhas na água. É ali que os cardumes se escondem.'],
-  greet:['E aí, pescador! O que vai ser hoje?','Chegou cheirando a maresia! O que manda?','Balança calibrada, moedas contadas. Bora negociar?'],
+  greet:['E aí, {nick}! O que vai ser hoje?','Chegou cheirando a maresia! O que manda?','Balança calibrada, moedas contadas. Bora negociar?'],
   talk:()=>[ 'Sabia que peixe pesado vale mais? Um robalo gordo paga meu almoço da semana!','Minha avó dizia que o Koi Celestial só aparece pra quem tem paciência. Ela nunca pescou um.','Garrafa com mensagem? Eu compro! Adoro uma fofoca de outro continente.',
    isNight()&&'A essa hora os peixes raros ficam mais ousados... a lua mexe com eles.',S.bag.length>=bagCap()-2&&'Essa bolsa tá estourando! Despeja tudo aqui no balcão, vai.',tierOf(S.fame)>=4&&`Pescador ${TIERN[tierOf(S.fame)]}! Já pesca mais que eu na sua idade. Quase.`,FISH.some(f=>f.r===4&&S.dex[f.id])&&'Ouvi dizer que você fisgou uma LENDA. A ilha inteira tá falando!'].filter(Boolean)},
  varas:{id:'elara',n:'Elara Brasa',role:'Ferreira de Varas',c:{skin:'#f4c8a8',hair:'#b05a28',shirt:'#7a6a58',pants:'#4a3a2a',hat:'#c03028',hatT:'bandana',long:1,goggles:1,apron:'#6a4428'},v:{f:250,type:'square',var:.2,sp:42},
@@ -279,19 +297,19 @@ const NPCS={
    t<8&&`Uma vara T${t+1} te espera quando você juntar mais ${fmt(FAME_REQ[t+1]-S.fame)} de fama.`,isNight()&&'Trabalho melhor de noite. O fogo da forja fica mais bonito.'].filter(Boolean)}},
  taverna:{id:'mel',n:'Dona Mel',role:'Taverneira da Sereia',c:{skin:'#b07850',hair:'#2a1810',shirt:'#e8dcc8',pants:'#7a2a2a',hat:'#d8a020',hatT:'scarf',long:1,ear:1},v:{f:330,type:'triangle',var:.18,sp:40},
   first:['Bem-vindo à Taverna da Sereia, querido! Eu sou a Mel.','Aqui se reúnem os melhores pescadores do arquipélago. Por algumas moedas, alguém pode entrar pra sua tripulação.','Uns são comuns, outros... lendários. Dizem que até a Iara já sentou naquele banquinho ali.'],
-  greet:['Entra, entra! Tem caldo de peixe quentinho.','Olha quem voltou! Procurando companhia pra pescar?','Senta aí, a casa é sua!'],
+  greet:['Entra, entra! Tem caldo de peixe quentinho.','Olha quem voltou! {nick}, procurando companhia pra pescar?','Senta aí, a casa é sua!'],
   talk:()=>['O Velho Netuno jura que já pescou um Kraken com a mão. Eu sirvo o caldo dele sem perguntar.','Pescador repetido ganha estrela, viu? Experiência conta!','Quer um conselho? O Bento Paciência faz os peixes morderem rapidinho.','A Capitã Coral não sai do mar aberto. Diz que terra firme dá enjoo.',
    isNight()&&'De noite a taverna lota. Todo mundo com uma história de peixe que fugiu.'].filter(Boolean)},
  estaleiro:{id:'silas',n:'Capitão Silas',role:'Mestre do Estaleiro',c:{skin:'#d8a078',hair:'#a8a8a8',shirt:'#5a6a3a',pants:'#3a3028',hat:'#22242c',hatT:'captain',beard:'#b8b8b8'},v:{f:92,type:'sawtooth',var:.1,sp:30},
   first:['Ahoy, marujo! Capitão Silas, mestre do estaleiro.','Da praia você só pega peixe miúdo. Os grandes moram no Mar Aberto, e lá só se chega de barco.','Compre um aqui, vá até a beira d’água e aperte E pra embarcar.'],
-  greet:['Ahoy! Vento bom pra navegar hoje.','Precisa de um casco novo, marujo?','O mar tá chamando. Vai atender?'],
+  greet:['Ahoy! Vento bom pra navegar hoje.','Precisa de um casco novo, {nick}?','O mar tá chamando. Vai atender?'],
   talk:()=>['O Abismo tem ondas bravas. Só Bote a Vela pra cima aguenta aquilo.','Lá no Abismo dizem que mora um Kraken Bebê. Bebê... de vinte metros.','Cada barco aumenta a sua bolsa. Mais espaço, mais peixe, mais moeda!',
    !S.boats.length&&'Uma jangada já te leva longe. Não é bonita, mas boia!',isNight()&&'Mar de noite é traiçoeiro, mas os peixes raros adoram.',S.boats.includes('traineira')&&'Traineira Real! Agora sim, você é dono do mar.'].filter(Boolean)},
 };
 
 // ---------- estado salvo
 const KEY='mareAlta.v1';
-const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto'}};
+const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto'}};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,d.spec),opt:Object.assign({},DEF.opt,d.opt),met:d.met||{}})}catch(e){}
 function save(){try{S.ver=1;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -596,10 +614,14 @@ function landBobber(){const t=at(Math.floor(F.tx),Math.floor(F.ty));
 function bite(){F.st='bite';F.timer=1.25+cb('bite')*.5;snd(880,.08,'square',.06);setTimeout(()=>snd(1100,.08,'square',.06),90);splash(F.tx,F.ty,6,'#ffffff')}
 function startReel(){const s=F.spot;const f=rollFish(s);
  if(f.junk){F.st='idle';giveCatch(f,rnd(f.k0,f.k1),s.z);useSpot(s);return}
- F.fish=f;F.st='reel';F.fl=.5;F.v=0;F.inp=-1;F.prog=.3;F.zc=.5;F.zt=.5;F.zj=0;F.hold=false;
+ F.fish=f;F.st='reel';F.fl=.5;F.v=0;F.inp=0;F.prog=.25;F.hold=false;F.red=0;F.tug=0;F.tugT=.6;F.zj=-1;$('#rbar').classList.remove('danger');
  // cabo de guerra mais calmo e menos sensível
- F.zw=clamp(.3+rodStats(rod()).zone+cb('zone')+specLv(S.spec[s.z])*.0012-f.r*.026-f.t*.006,.11,.58);
- F.zs=.12+f.t*.022+f.r*.065;F.gain=Math.max(.11,.27-f.t*.011-f.r*.011);F.loss=.13+f.r*.025;
+ // faixa verde no centro (cresce com vara/pescador/especialização), amarela nas beiradas, vermelha nas pontas
+ F.zw=clamp(.3+rodStats(rod()).zone+cb('zone')+specLv(S.spec[s.z])*.0012-f.r*.026-f.t*.006,.12,.56);F.yw=clamp(.17-f.r*.012,.1,.17);
+ F.tugMax=.55+f.t*.07+f.r*.18;if(S.tut<4)F.tugMax*=.6;F.gain=Math.max(.16,.34-f.t*.012-f.r*.014);F.loss=.12+f.r*.02;
+ const g0=50-F.zw*50,y0=Math.max(4,g0-F.yw*100);
+ $('#rbar').style.background=`linear-gradient(90deg,#b8322a 0 ${y0}%,#d8a828 ${y0}% ${g0}%,#3f9a4a ${g0}% ${100-g0}%,#d8a828 ${100-g0}% ${100-y0}%,#b8322a ${100-y0}% 100%)`;
+ $('#rzone').style.left=g0+'%';$('#rzone').style.width=(100-2*g0)+'%';
  $('#rtitle').textContent=f.r>=3?'Algo ENORME fisgou!':f.r>=2?'Sinto algo raro...':'Fisgou!';
  $('#rhint2').textContent='T'+f.t;$('#rhint2').style.color=TIERC[f.t];
  $('#reel').classList.remove('hide');snd(520,.1,'square',.06)}
@@ -607,7 +629,7 @@ function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ
 let catchTimer=null;
 function giveCatch(f,kg,z){
  if(S.bag.length>=bagCap()){toast('Bolsa cheia! Venda seus peixes no Mercado.');return}
- kg=Math.round(kg*100)/100;S.bag.push({s:f.id,kg});
+ kg=Math.round(kg*100)/100;S.bag.push({s:f.id,kg});if(!f.junk&&S.tut<4)setTimeout(tutDone,1200);
  const d=S.dex[f.id]||(S.dex[f.id]={n:0,best:0});const isNew=d.n===0;d.n++;d.best=Math.max(d.best,kg);
  let fame=0;
  if(!f.junk){const prevT=tierOf(S.fame),prevL=level(S.fame);fame=Math.round(TIERF[f.t]*Math.pow(RARM[f.r],.8)*(1+cb('fame')));S.fame+=fame;
@@ -679,12 +701,12 @@ function pickTrack(){if(customAudio&&!customAudio.paused)return null;if(P.boat){
 // ---------- diálogo com NPCs
 const DL={on:false,npc:null,lines:[],i:0,shown:0,acc:0,choices:false,bl:0};
 function openDialog(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();path=null;const n=NPCS[id];DL.on=true;DL.npc=id;DL.i=0;DL.choices=false;
- DL.lines=S.met[id]?[pick(n.greet)]:n.first.slice();S.met[id]=1;save();
+ DL.lines=(S.met[id]?[pick(n.greet)]:n.first.slice()).map(l=>l.split('{nick}').join(nick()));S.met[id]=1;save();
  $('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine()}
 function startLine(){DL.shown=0;DL.acc=0;DL.bl=0;DL.choices=false;$('#dch').innerHTML='';$('#dtext').textContent='';$('#dnext').classList.add('hide')}
 function closeDialog(){DL.on=false;$('#dlg').classList.add('hide');hud()}
 function showChoices(){DL.choices=true;$('#dnext').classList.add('hide');$('#dch').innerHTML=`<button class="btn sm" data-d="shop">1 · Ver mercadorias</button><button class="btn sm" data-d="talk">2 · Conversar</button><button class="btn sm" data-d="bye">3 · Tchau</button>`}
-function dlgChoice(c){if(c==='shop'){const id=DL.npc;closeDialog();openPanel(id)}else if(c==='talk'){DL.lines=[pick(NPCS[DL.npc].talk())];DL.i=0;startLine()}else{closeDialog()}}
+function dlgChoice(c){if(c==='shop'){const id=DL.npc;closeDialog();openPanel(id)}else if(c==='talk'){DL.lines=[String(pick(NPCS[DL.npc].talk())).split('{nick}').join(nick())];DL.i=0;startLine()}else{closeDialog()}}
 function dlgAdvance(){if(!DL.on||DL.choices)return;const line=DL.lines[DL.i];if(DL.shown<line.length){DL.shown=line.length;$('#dtext').textContent=line;$('#dnext').classList.remove('hide');return}
  if(DL.i<DL.lines.length-1){DL.i++;startLine()}else showChoices()}
 function dlgTick(dt){if(!DL.on||DL.choices)return;const line=DL.lines[DL.i],v=NPCS[DL.npc].v;if(DL.shown>=line.length)return;
@@ -751,16 +773,17 @@ function update(dt){
  else if(F.st==='bite'){F.timer-=dt;if(F.timer<=0)cancelLine('O peixe soltou a isca! Clique mais rápido no "!".')}
  else if(F.st==='reel'){
   // entrada suavizada: a boia ganha embalo aos poucos e tem velocidade máxima
-  F.inp=lerp(F.inp,F.hold?1:-1,Math.min(1,dt*4));F.v+=F.inp*1.15*dt;F.v*=Math.pow(.18,dt);F.v=clamp(F.v,-.42,.42);F.fl+=F.v*dt;
+  // o peixe dá puxões aleatórios; segurar puxa a boia pra direita, soltar deixa ela voltar
+  F.tugT-=dt;if(F.tugT<=0){F.tug=rnd(-1,1)*F.tugMax;if(F.fish.r>=3&&Math.random()<.3)F.tug*=1.5;F.tug=clamp(F.tug,-1.9,1.9);F.tugT=rnd(.5,1.6)-F.fish.r*.12}
+  F.inp=lerp(F.inp,F.hold?1:-1,Math.min(1,dt*12));F.v+=(F.inp*2.3+F.tug)*dt;F.v*=Math.pow(.25,dt);F.v=clamp(F.v,-.85,.85);F.fl+=F.v*dt;
   if(F.fl<0){F.fl=0;F.v=Math.max(0,F.v)}if(F.fl>1){F.fl=1;F.v=Math.min(0,F.v)}
-  F.zj-=dt;if(F.zj<=0||Math.abs(F.zc-F.zt)<.01){F.zt=rnd(F.zw/2,1-F.zw/2);F.zj=rnd(1,2.3)-F.fish.r*.15}
-  const dash=F.fish.r>=3&&Math.sin(time*1.9)>.88?1.8:1;F.zc+=Math.sign(F.zt-F.zc)*Math.min(Math.abs(F.zt-F.zc),F.zs*dash*dt);
-  const inside=Math.abs(F.fl-F.zc)<F.zw/2;F.prog+=(inside?F.gain:-F.loss)*dt;
-  $('#rzone').style.left=(F.zc-F.zw/2)*100+'%';$('#rzone').style.width=F.zw*100+'%';$('#rzone').style.background=inside?'rgba(111,220,111,.55)':'rgba(220,120,90,.45)';
+  const off=Math.abs(F.fl-.5),zone=off<=F.zw/2?0:off<=Math.min(.46,F.zw/2+F.yw)?1:2;
+  if(zone===0){F.prog+=F.gain*dt;F.red=Math.max(0,F.red-dt*2)}else if(zone===1){F.prog-=F.loss*.6*dt;F.red=Math.max(0,F.red-dt)}else{F.prog-=F.loss*dt;F.red+=dt}
+  if(zone!==F.zj){F.zj=zone;const st=$('#rstat');st.textContent=['No verde! Puxando...','Cuidado! Volte pro verde','VERMELHO! A linha vai arrebentar!'][zone];st.style.color=['#7fe07f','#ffd84a','#ff6a5a'][zone];$('#rbar').classList.toggle('danger',zone===2);if(zone===2)snd(160,.08,'square',.05)}
   $('#rfloat').style.left=F.fl*100+'%';$('#rprogf').style.width=clamp(F.prog,0,1)*100+'%';
   if(Math.random()<dt*6)splash(F.tx+rnd(-.2,.2),F.ty+rnd(-.2,.2),1,'#ffffff');
   if(F.prog>=1){$('#reel').classList.add('hide');const f=F.fish,s=F.spot;F.st='idle';F.hold=false;pDown=false;giveCatch(f,f.k0+(f.k1-f.k0)*Math.random()**2,s.z);if(spots.includes(s))useSpot(s);F.spot=null}
-  else if(F.prog<=0){cancelLine(F.fish.r>=2?`A linha arrebentou... era um peixe ${RAR[F.fish.r].n.toLowerCase()}!`:'A linha arrebentou e o peixe escapou!');snd(120,.25,'sawtooth',.05)}}
+  else if(F.prog<=0||F.red>.6){cancelLine(F.fish.r>=2?`A linha arrebentou... era um peixe ${RAR[F.fish.r].n.toLowerCase()}!`:'A linha arrebentou e o peixe escapou!');snd(120,.25,'sawtooth',.05)}}
  // fumaça das chaminés
  if(hi())for(const b of buildings){if(b.id==='mercado')continue;if(Math.random()<dt*2){const p=iso(b.x+.5,b.y+.5);parts.push({x:p.x+8+rnd(-1,1),y:p.y-TH-39,vx:rnd(2,6),vy:rnd(-9,-5),g:-1,l:rnd(1.5,2.6),c:'#b8b0a6',s:2,a:.45})}}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
@@ -838,8 +861,19 @@ function drawMM(){mg.putImageData(mmBase,0,0);for(const s of spots){mg.fillStyle
  mg.fillStyle='#ffe040';mg.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3)}
 
 // ---------- HUD
+const TUT=[
+ ['1/4 · Ache um cardume','Os <b>círculos brancos borbulhando</b> na água são cardumes. O número em cima (T1, T2...) é o tier: sua vara pesca cardumes até o tier dela. Vá até a beira d\'água perto de um <b>T1</b>.'],
+ ['2/4 · Arremesse','Mire no cardume e <b>SEGURE o clique</b> (ou Espaço) para carregar a força. <b>Solte</b> para lançar a isca bem em cima dos círculos.'],
+ ['3/4 · Fisgue','Agora espere a boia... Quando aparecer um <b>!</b> amarelo sobre sua cabeça, <b>clique rápido</b> para fisgar!'],
+ ['4/4 · Cabo de guerra','<b>Segure</b> para puxar a boia → e <b>solte</b> para ela voltar ←. O peixe dá puxões! Fique no <span class="g">VERDE</span> para encher a barra dourada. <span class="y">Amarelo</span> = perigo, perde progresso. <span class="r">Vermelho</span> = a linha arrebenta!']];
+function tutShow(){const t=$('#tut');if(S.tut>=4||!started||curPanel||DL.on){t.classList.add('hide');return}
+ const i=F.st==='reel'?3:F.st==='wait'||F.st==='bite'||F.st==='fly'?2:F.st==='charge'||nearSpot()?1:0;
+ if(t.dataset.i!==String(i)){t.dataset.i=i;$('#tutn').textContent='Tutorial de pesca · '+TUT[i][0];$('#tutt').innerHTML=TUT[i][1]}t.classList.remove('hide')}
+function nearSpot(){return spots.some(s=>Math.hypot(s.x-P.x,s.y-P.y)<rodStats(rod()).range+.5)}
+function tutDone(){if(S.tut>=4)return;S.tut=4;save();$('#tut').classList.add('hide');toast('Tutorial concluído! Venda seus peixes no Mercado e ganhe fama para varas melhores.')}
+$('#tutskip').onclick=e=>{e.stopPropagation();S.tut=4;save();$('#tut').classList.add('hide')};
 function hud(){const c=chr(),f=S.fame,lv=level(f),tr=tierOf(f);
- $('#hport').src=portrait(c);$('#hname').textContent=c.n;$('#hname').style.color=RAR[c.r].c;
+ $('#hport').src=portrait(c);const hn=$('#hname');hn.textContent=nick();hn.style.color='var(--cream)';const cs=document.createElement('small');cs.textContent='Pescador: '+c.n;cs.style.color=RAR[c.r].c;hn.appendChild(cs);
  $('#hlvl').textContent=`Nv ${lv} · Pescador ${TIERN[tr]} (T${tr})`;
  const a=6*(lv-1)**2,b=6*lv**2;$('#hfame').style.width=clamp((f-a)/(b-a),0,1)*100+'%';
  $('#hcoin').textContent=fmt(S.coins);$('#hbag').textContent=`Bolsa ${S.bag.length}/${bagCap()}`}
@@ -870,9 +904,10 @@ const PANELS={
   h+=`<p class="sub">Toda vara sai da forja da Elara com uma qualidade aleatória: ${QUAL.map(q=>`<span style="color:${q.c}">${q.n}</span>`).join(', ')}.</p><div class="list">`;
   for(let t=1;t<=8;t++){const ok=tr>=t,can=ok&&S.coins>=RODP[t];h+=`<div class="item"><img src="${rodIcon({t,q:0})}" alt=""><div><b style="color:${TIERC[t]}">${rodName({t})} (T${t})</b><small>${ok?`Alcance ${(3.4+t*.45).toFixed(1)} · pesca cardumes até T${t}`:req(t)}</small></div><span class="price">${fmt(RODP[t])}</span><button class="btn sm" data-a="buyrod" data-v="${t}" ${can?'':'disabled'}>Forjar</button></div>`}
   return['Ferreiro de Varas',h+'</div>']},
- taverna:()=>{let h='';if(reveal&&reveal.k==='char'){const c=CH[reveal.id];h+=`<div class="reveal" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${reveal.dup?`Repetido! Agora com ${S.chars[c.id]} estrelas (+20% bônus cada)`:'Novo pescador na tripulação!'}</small><small>${c.d}</small></div></div>`}
+ taverna:()=>{let h='';if(reveal&&reveal.k==='peekchar'){const c=CH[reveal.id],own=S.chars[c.id];h+=`<div class="reveal peek" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${own?'Na sua tripulação'+(own>1?' · '+'★'.repeat(own):''):'Ainda não recrutado: recrute na Taverna para tê-lo!'}</small><small>${c.d}</small></div></div>`}
+  if(reveal&&reveal.k==='char'){const c=CH[reveal.id];h+=`<div class="reveal" style="border-color:${RAR[c.r].c}"><img src="${portrait(c)}" alt=""><div><b style="color:${RAR[c.r].c}">${c.n}</b><small>${RAR[c.r].n} · ${reveal.dup?`Repetido! Agora com ${S.chars[c.id]} estrelas (+20% bônus cada)`:'Novo pescador na tripulação!'}</small><small>${c.d}</small></div></div>`}
   h+=`<div class="row"><span>Chances: ${CHW.map((w,i)=>`<span style="color:${RAR[i].c}">${RAR[i].n} ${w}%</span>`).join(' · ')}</span><button class="btn" data-a="recruit" ${S.coins>=RECRUIT?'':'disabled'}>Recrutar · ${RECRUIT}</button></div><div class="grid">`;
-  for(const c of CHARS){const own=S.chars[c.id];h+=`<div class="card ${own?'':'unk'}"><img class="pt" src="${portrait(c)}" alt=""><b style="color:${own?RAR[c.r].c:'inherit'}">${own?c.n:'???'}</b>${RAR[c.r].n}${own>1?' · '+'★'.repeat(own):''}<br><small>${own?c.d:'Ainda não recrutado'}</small><br>${own?(S.charEq===c.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqchar" data-v="${c.id}">Usar</button>`):''}</div>`}
+  for(const c of CHARS){const own=S.chars[c.id];h+=`<div class="card click ${own?'':'unk'}" data-a="peekchar" data-v="${c.id}" title="Ver aparência"><img class="pt" src="${portrait(c)}" alt=""><b style="color:${own?RAR[c.r].c:'inherit'}">${own?c.n:'???'}</b>${RAR[c.r].n}${own>1?' · '+'★'.repeat(own):''}<br><small>${own?c.d:'Ainda não recrutado · clique para ver'}</small><br>${own?(S.charEq===c.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqchar" data-v="${c.id}">Usar</button>`):''}</div>`}
   return['Taverna da Sereia',h+'</div>']},
  estaleiro:()=>{let h='<p class="sub">Barcos levam você até os cardumes de mar aberto e aumentam a bolsa. Embarque pelas bordas da ilha ou pelo cais.</p><div class="list">';
   for(const b of BOATS){const own=S.boats.includes(b.id);h+=`<div class="item"><img src="${boatIcon(b)}" alt="" style="width:44px;height:38px"><div><b>${b.n} (T${b.t})</b><small>${b.d} Bolsa +${b.bag}.</small></div><span class="price">${own?'':fmt(b.p)}</span>${own?(S.boatEq===b.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqboat" data-v="${b.id}">Usar</button>`):`<button class="btn sm" data-a="buyboat" data-v="${b.id}" ${S.coins>=b.p?'':'disabled'}>Comprar</button>`}</div>`}
@@ -888,11 +923,13 @@ const PANELS={
   for(const z in ZINFO){const x=S.spec[z],lv=specLv(x),a=25*lv*lv,b=25*(lv+1)**2;h+=`<div class="spec"><b>${ZINFO[z].n}</b><span>Nv ${lv}/100</span><div class="meter" style="grid-column:1/-1"><i style="width:${lv>=100?100:clamp((x-a)/(b-a),0,1)*100}%;background:linear-gradient(90deg,#2a7ab0,#6fd0f0)"></i></div><small>+${(lv*.6).toFixed(0)}% sorte · faixa verde +${(lv*.12).toFixed(1)}% · cardumes T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}</small></div>`}
   const r=rod(),st=rodStats(r);h+=`<h3>Bônus atuais</h3><small>Vara: alcance ${st.range.toFixed(1)}, sorte +${pct(st.luck)}%, faixa +${(st.zone*100).toFixed(1)}% · Pescador: ${chr().d}${isNight()?' · Noite: +15% sorte':''}</small>`;
   return['Livro do Destino',h]},
- colecao:()=>{const got=FISH.filter(f=>S.dex[f.id]).length;let h=`<p class="sub">${got}/${FISH.length} espécies descobertas. Cada água guarda uma lenda.</p>`;
-  for(const z in ZINFO){h+=`<h3>${ZINFO[z].n}</h3><div class="grid">`;for(const f of FISH.filter(f=>f.z===z)){const d=S.dex[f.id];h+=`<div class="card ${d?'':'unk'}"><img src="${fishIcon(f)}" alt=""><b style="color:${d?RAR[f.r].c:'inherit'}">${d?f.n:'???'}</b>${RAR[f.r].n} · T${f.t}<br><small>${d?`${d.n}x · recorde ${kgf(d.best)}`:'Não descoberto'}</small></div>`}h+='</div>'}
+ colecao:()=>{const got=FISH.filter(f=>S.dex[f.id]).length;let h=`<p class="sub">${got}/${FISH.length} espécies descobertas. Cada água guarda uma lenda. Clique num peixe para ver como ele é.</p>`;
+  if(reveal&&reveal.k==='peekfish'){const f=SP[reveal.id],d=S.dex[f.id];h+=`<div class="reveal peek" style="border-color:${RAR[f.r].c}"><img class="fishbig" src="${fishIcon(f)}" alt=""><div><b style="color:${RAR[f.r].c}">${f.n}</b><small>${RAR[f.r].n} · T${f.t} · ${ZINFO[f.z].n} · ${kgf(f.k0)} a ${kgf(f.k1)}</small><small>${d?`Pescado ${d.n}x · recorde ${kgf(d.best)}`:`Ainda não pescado. Procure cardumes T${f.t} em ${ZINFO[f.z].n}.`}</small></div></div>`}
+  for(const z in ZINFO){h+=`<h3>${ZINFO[z].n}</h3><div class="grid">`;for(const f of FISH.filter(f=>f.z===z)){const d=S.dex[f.id];h+=`<div class="card click ${d?'':'unk'}" data-a="peekfish" data-v="${f.id}" title="Ver aparência"><img src="${fishIcon(f)}" alt=""><b style="color:${d?RAR[f.r].c:'inherit'}">${d?f.n:'???'}</b>${RAR[f.r].n} · T${f.t}<br><small>${d?`${d.n}x · recorde ${kgf(d.best)}`:'Não descoberto · clique para ver'}</small></div>`}h+='</div>'}
   return['Coleção',h]},
  ajustes:()=>{const o=S.opt,sl=(k,n)=>`<div class="opt"><label for="o_${k}">${n}</label><input type="range" id="o_${k}" min="0" max="100" value="${pct(o[k])}" data-o="${k}"><span>${pct(o[k])}%</span></div>`;
-  return['Ajustes',`<h3>Som</h3>${sl('mus','Música')}${sl('sfx','Efeitos')}${sl('voice','Vozes dos NPCs')}
+  return['Ajustes',`<h3>Perfil</h3><div class="row" style="justify-content:flex-start"><input type="text" id="o_nick" maxlength="16" placeholder="Seu apelido" value="${esc(S.nick||'')}"><button class="btn sm" data-a="setnick">Salvar apelido</button><button class="btn sm" data-a="retut">Rever tutorial</button></div>
+  <h3>Som</h3>${sl('mus','Música')}${sl('sfx','Efeitos')}${sl('voice','Vozes dos NPCs')}
   <h3>Trilha sonora</h3><p class="sub">${customAudio?'Tocando a sua música. Ela só fica nesta aba e não é enviada a lugar nenhum.':'Trilha original do jogo: vila de dia, shanty no mar, calmaria à noite. Atalho: M liga e desliga a música.'}</p>
   <div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="musfile">Tocar minha música</button>${customAudio?'<button class="btn sm" data-a="musgame">Voltar à trilha do jogo</button>':''}</div>
   <h3>Gráficos</h3><p class="sub">Baixo reduz brilhos na água, vagalumes e fumaça das chaminés.</p>
@@ -908,6 +945,9 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='buyrod'){const t=+v;if(S.coins<RODP[t])return;S.coins-=RODP[t];const r={t,q:wroll(QW)};S.rods.push(r);S.rodEq=S.rods.length-1;reveal={k:'rod',r};if(r.q>=3)jingle();else snd(700,.15,'square',.06)}
  if(a==='recruit'){if(S.coins<RECRUIT)return;S.coins-=RECRUIT;const r=wroll(CHW),c=pick(CHARS.filter(c=>c.r===r));const dup=!!S.chars[c.id];S.chars[c.id]=Math.min(5,(S.chars[c.id]||0)+1);reveal={k:'char',id:c.id,dup};if(!dup)S.charEq=c.id;if(r>=3)jingle();else snd(700,.15,'square',.06)}
  if(a==='eqchar')S.charEq=v;
+ if(a==='peekchar'||a==='peekfish'){if(e.target.closest('button')&&e.target.closest('button')!==b)return;reveal={k:a,id:v};renderPanel();$('#pbody').scrollTop=0;return}
+ if(a==='setnick'){const nv=$('#o_nick').value.trim().slice(0,16);S.nick=nv;save();hud();toast(nv?`Agora você é ${nv}!`:'Apelido apagado.')}
+ if(a==='retut'){S.tut=0;save();closePanel();toast('Tutorial de pesca reiniciado!')}
  if(a==='buyboat'){const bt=BT[v];if(S.coins<bt.p)return;S.coins-=bt.p;S.boats.push(v);S.boatEq=v;toast(`${bt.n} atracada no cais! Vá até a beira d’água e aperte E.`)}
  if(a==='eqboat'){if(P.boat&&BT[v].t<2&&zoneAt(P.x,P.y)==='abismo'){toast('Não dá pra trocar de barco no meio do Abismo!');return}S.boatEq=v}
  if(a==='eqrod')S.rodEq=+v;
@@ -921,8 +961,9 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
 let started=false,last=performance.now(),slow=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(started&&!curPanel&&!DL.on)update(dt);else{time+=dt;if(!started){const pi=iso(P.x,P.y);cam.x=pi.x;cam.y=pi.y}}
- dlgTick(dt);draw();slow-=dt;if(slow<=0){slow=.3;hudSlow()}requestAnimationFrame(loop)}
-$('#play').onclick=()=>{$('#play').blur();started=true;$('#start').classList.add('hide');audioInit();setTrack(pickTrack());
+ dlgTick(dt);draw();slow-=dt;if(slow<=0){slow=.3;hudSlow();tutShow()}requestAnimationFrame(loop)}
+$('#nick').value=S.nick||'';$('#nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#play').click()});
+$('#play').onclick=()=>{const nv=$('#nick').value.trim().slice(0,16);if(nv)S.nick=nv;save();hud();$('#play').blur();started=true;$('#start').classList.add('hide');audioInit();setTrack(pickTrack());
  if(!Object.keys(S.dex).length)toast('Fale com os lojistas da vila (E) e procure os cardumes borbulhando!')};
 hud();requestAnimationFrame(loop);
 setInterval(save,5000);
