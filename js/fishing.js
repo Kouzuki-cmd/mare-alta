@@ -8,11 +8,12 @@ function cancelLine(msg){if(msg)toast(msg);F.st='idle';F.hold=false;pDown=false;
 function luckFor(z){let L=rodStats(rod()).luck+cb('luck')+specLv(S.spec[z]||0)*.006+(boat()&&P.boat?boat().luck||0:0);if(z==='mar'||z==='abismo')L+=cb('luckSea');if(isNight())L+=.15;return L}
 function rollFish(spot){
  if(Math.random()<.1)return SP[Math.random()<.08?'garrafa':spot.z==='lago'?'bota':(Math.random()<.6?'alga':'bota')];
+ /* no Mar Aberto, cardume T4+ não dá os peixes miúdos dos cardumes T1–T3 */const dp=ZC.w[spot.z].deep,lo=dp&&spot.tier>=dp?Math.max(dp,spot.tier-2):spot.tier-2;
  const L=luckFor(spot.z),w=[60,25*(1+L*.5),10*(1+L),4*(1+L*1.5),1*(1+L*2)];
  let sum=w.reduce((a,b)=>a+b),r=Math.random()*sum,rar=0;for(;rar<4;rar++){r-=w[rar];if(r<0)break}
- for(let rr=rar;rr>=0;rr--){const c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.r===rr&&f.t<=spot.tier&&f.t>=spot.tier-2);if(c.length)return pick(c)}
+ for(let rr=rar;rr>=0;rr--){const c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.r===rr&&f.t<=spot.tier&&f.t>=lo);if(c.length)return pick(c)}
  // se a raridade sorteada não existe nesse tier, cai para o peixe MAIS COMUM disponível (nunca para um aleatório)
- let c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier&&f.t>=spot.tier-2);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z);if(!c.length)c=FISH.filter(f=>f.z===spot.z);
+ let c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier&&f.t>=lo);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z);if(!c.length)c=FISH.filter(f=>f.z===spot.z);
  const m=Math.min(...c.map(f=>f.r));return pick(c.filter(f=>f.r===m))}
 const fullMsg=()=>ZC.id==='anzol'?'Bolsa cheia! Venda seus peixes no Mercado.':'Bolsa cheia! No cais, aperte M e volte à Ilha do Anzol para vender.';
 function startCharge(){if(F.st!=='idle')return;if(S.bag.length>=bagCap()){pDown=false;if(time-lastWarn>2){errSfx();toast(fullMsg());lastWarn=time}return}F.st='charge';F.pow=0;F.q=0;path=null;$('#charge').classList.remove('hide')}

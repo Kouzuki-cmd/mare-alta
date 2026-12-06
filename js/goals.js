@@ -14,7 +14,7 @@ const GOALS=[
  rodGoal(3,'Iniciante','Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele.'),
  {t:'Fale com o Capitão Silas no Estaleiro',d:'Você completou as missões iniciais! O Capitão Silas (Estaleiro, perto do cais) tem uma surpresa pra você. Com ela você já pode viajar até a Ilha Brasa (aperte M no cais), que tem cardumes T1–T3 e peixes que valem mais.',ok:()=>S.boats.length>0},
  {t:'Recrute um pescador na Taverna',u:'moedas',d:'Dona Mel recruta por '+fmt(RECRUIT)+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT]},
- rodGoal(4,'Adepto','A Costa Dourada tem cardumes até T4. A vara T4 é obrigatória pro Mar Aberto.'),
+ rodGoal(4,'Adepto','A Costa Dourada tem cardumes até T4. No Mar Aberto, ela já pega os peixes graúdos.'),
  {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes '+tr('mar')+'.',ok:()=>caught('mar')},
  rodGoal(6,'Mestre','A vara T6 é obrigatória pro Abismo Azul.'),
  {t:'Compre o '+boatCls(ABYSS_CLS).n,u:'moedas',d:fmt(boatCls(ABYSS_CLS).p)+' moedas no Estaleiro. Só ele aguenta as ondas bravas do Abismo.',ok:()=>S.boats.some(b=>canAbyss(BT[b])),pr:()=>[Math.min(S.coins,boatCls(ABYSS_CLS).p),boatCls(ABYSS_CLS).p]},

@@ -19,15 +19,15 @@ function nextTier(z){const w=ZC.w[z],[a,b]=w.t,t=rod().t;let best=0,bl=0;
 const gone=[],GONE_D={lago:6,costa:14},HOME_R=32;
 /* sorteia alguns lugares possíveis e fica com o mais afastado dos cardumes do mesmo tier, pra espalhar pela ilha.
    old = cardume que acabou (renascimento): evita o lugar antigo e não brota em cima do jogador */
-function spawnSpot(z,old){if(!ZC.w[z]||!TL[z]||!TL[z].length)return false;
- const L=Math.random()<.85?TL[z]:TF[z],tier=nextTier(z),sep={lago:2.5,costa:3.5}[z]||5,far=GONE_D[z]||14,same=spots.filter(s=>s.z===z&&s.tier===tier);
+function spawnSpot(z,old,t0){if(!ZC.w[z]||!TL[z]||!TL[z].length)return false;
+ const L=Math.random()<.85?TL[z]:TF[z],tier=t0||nextTier(z),sep={lago:2.5,costa:3.5}[z]||5,far=GONE_D[z]||14,same=spots.filter(s=>s.z===z&&s.tier===tier);
  /* metade dos T2 da ilha inicial fica a uma caminhada curta da vila */
- const home=ZC.id==='anzol'&&tier===2&&Math.random()<.5;let best=null,bs=-1,n=0;
+ const home=ZC.id==='anzol'&&z!=='mar'&&tier===2&&Math.random()<.5,dp=ZC.w[z].deep,coast=dp&&tier<dp;/* tiers baixos do mar ficam perto da ilha */let best=null,bs=-1,n=0;
  for(let k=0;k<400&&n<6;k++){if(best&&(k===130||k===250||k===360))break;/* só afrouxa as regras se ainda não achou lugar */
   const id=L[Math.random()*L.length|0],x=id%N,y=id/N|0;if(x<2||y<2||x>N-3||y>N-3)continue;
   if(z==='lago'&&k<250&&DIR4.some(([a,b])=>at(x+a,y+b)!==T.LAKE))continue;
   if(Math.abs(y-DY)<2&&x>=dockX0-1&&x<=dockEnd+2)continue;
-  const px=x+.5,py=y+.5;if(home&&k<130&&Math.hypot(px-VX-3,py-CY)>HOME_R)continue;
+  const px=x+.5,py=y+.5;if(coast&&k<250&&Math.hypot(px-CX,py-CY)>ZC.isle+20)continue;if(home&&k<130&&Math.hypot(px-VX-3,py-CY)>HOME_R)continue;
   if(old&&k<360&&(Math.hypot(px-P.x,py-P.y)<5||gone.some(g=>Math.hypot(g.x-px,g.y-py)<far)))continue;
   if(spots.some(s=>Math.hypot(s.x-px,s.y-py)<sep))continue;
   n++;let d=24;for(const s of same)d=Math.min(d,Math.hypot(s.x-px,s.y-py));d+=Math.random()*5;if(d>bs){bs=d;best={x:px,y:py}}}
@@ -35,5 +35,7 @@ function spawnSpot(z,old){if(!ZC.w[z]||!TL[z]||!TL[z].length)return false;
 /* tier do cardume por raridade: o tier mais baixo é o comum, cada tier acima é rar vezes mais raro */
 function rollTier(a,b,rar,tw){let tot=0;const w=[];for(let t=a;t<=b;t++){const x=tw?tw[t-a]:rar**(t-a);w.push(x);tot+=x}let r=Math.random()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return a+i}return b}
 const respawnQ=[];
-function respawnAll(){listTiles();spots.length=0;respawnQ.length=0;gone.length=0;for(const z in ZC.w)for(let i=0;i<ZC.w[z].q;i++)spawnSpot(z)}
+/* ao chegar na ilha, as águas com mínimo garantido já nascem na proporção exata dos pesos (tw): i-ésimo cardume de q */
+function evenTier(w,i){if(!w.min)return 0;let r=(i+.5)/w.q*w.tw.reduce((a,b)=>a+b),t=0;while(r>w.tw[t]&&t<w.tw.length-1)r-=w.tw[t++];return w.t[0]+t}
+function respawnAll(){listTiles();spots.length=0;respawnQ.length=0;gone.length=0;for(const z in ZC.w)for(let i=0;i<ZC.w[z].q;i++)spawnSpot(z,false,evenTier(ZC.w[z],i))}
 respawnAll();

@@ -8,7 +8,7 @@ const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,140
 const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
 /* zonas (mapas). w = águas da zona: nome, tiers dos cardumes, quantos cardumes (q) e raridade (rar: cada tier acima aparece rar vezes menos; padrão .5; ou tw: peso de cada tier). r = raio onde nasce a maioria dos cardumes (alguns ainda nascem no mar todo). isle = raio da ilha, abyss = distância do centro onde começa o abismo. cls = classe de barco pra chegar. soon = ainda não construída */
 const ZONES={
- anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:420,isle:45,abyss:82,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:18,tw:[42,42,16],min:{1:6,2:7,3:2}},costa:{n:'Costa Dourada',t:[1,4],q:42,tw:[38,41,15,6],min:{1:12,2:16,3:5}},mar:{n:'Mar Aberto',t:[4,6],q:110,rar:.32},abismo:{n:'Abismo Azul',t:[6,8],q:205,tw:[80,16,4]}}},
+ anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:420,isle:45,abyss:82,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:18,tw:[42,42,16],min:{1:6,2:7,3:2}},costa:{n:'Costa Dourada',t:[1,4],q:42,tw:[38,41,15,6],min:{1:12,2:16,3:5}},mar:{n:'Mar Aberto',t:[1,6],q:172,tw:[15,25,22,77,25,8],min:{1:10,2:18,3:15},deep:4},abismo:{n:'Abismo Azul',t:[6,8],q:205,tw:[80,16,4]}}},
  fogo1:{n:'Ilha Brasa',bio:'fogo',tier:1,N:420,isle:58,cls:1,seed:101,w:{lago:{n:'Lagoa Termal',t:[1,3],q:16},costa:{n:'Costa de Cinzas',t:[1,3],q:34},mar:{n:'Mar Fumegante',t:[2,3],q:200,rar:.32}}},
  fogo2:{n:'Caldeira Rubra',bio:'fogo',tier:2,cls:2,ft:[3,6],soon:1},fogo3:{n:'Coração do Vulcão',bio:'fogo',tier:3,cls:3,ft:[6,8],soon:1},
  gelo1:{n:'Ilha Geada',bio:'gelo',tier:1,cls:1,ft:[1,3],soon:1},gelo2:{n:'Fiorde Cristal',bio:'gelo',tier:2,cls:2,ft:[3,6],soon:1},gelo3:{n:'Trono Glacial',bio:'gelo',tier:3,cls:3,ft:[6,8],soon:1},
@@ -35,6 +35,11 @@ const FISH=[
 ['linguado','Linguado','costa',4,2,'ray','#9b8460','#d8c8a8','#6b5430',1,7],
 ['arraia','Arraia Pintada','costa',4,3,'ray','#5c6b80','#c8d0dc','#3a4558',10,60],
 ['sereia','Peixe-Sereia','costa',4,4,'long','#5ad0c0','#f0c0d0','#e070b0',3,12],
+['manjuba','Manjubinha','mar',1,0,'long','#a8c4d0','#f2f6f4','#6f93a8',.03,.12],
+['xixarro','Xixarro','mar',2,0,'normal','#6f9a8c','#e6efe4','#d8b048',.2,1.2],
+['voador','Peixe-Voador','mar',2,1,'long','#4a7ac0','#dfeaf8','#8fd0f0',.2,.9],
+['bonito','Bonito','mar',3,0,'normal','#35608c','#d6dfe8','#1f3f60',2,9],
+['olhoboi','Olho-de-Boi','mar',3,2,'normal','#8a9a70','#f0ead0','#e0b83a',5,35],
 ['cavala','Cavala','mar',4,0,'long','#3c6e9a','#d8e4ee','#244a6e',.5,2],
 ['barracuda','Barracuda','mar',4,2,'long','#6f8496','#e2e8ee','#2e3e4e',3,15],
 ['atum','Atum','mar',5,0,'normal','#2a4a7a','#c8d4e4','#e0c040',20,200],
