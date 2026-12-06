@@ -4,12 +4,16 @@ const fishTotal=()=>FISH.reduce((a,f)=>a+(S.dex[f.id]?S.dex[f.id].n:0),0);
 const speciesN=()=>FISH.filter(f=>S.dex[f.id]).length,rarN=r=>FISH.filter(f=>f.r===r&&S.dex[f.id]).length;
 const specMax=()=>Math.max(...Object.values(S.spec).map(specLv)),crewN=()=>Object.keys(S.chars).length,starMax=()=>Math.max(...Object.values(S.chars));
 const rodMax=()=>Math.max(...S.rods.map(r=>r.t)),yes=b=>b?1:0;
+/* peixes do Mar Aberto: todos e só os miúdos (T1–T3), contados pelos dados */
+const SEAF=AFISH.filter(f=>f.z==='mar'),SEAS=SEAF.filter(f=>f.t<ZINFO.mar.deep),gotN=L=>L.filter(f=>S.dex[f.id]).length;
 const LEGN=FISH.filter(f=>f.r===4).length;
 const ACHG=[
  ['🎖️ Fama',[2,3,4,5,6,7,8].map(t=>({id:'fama'+t,n:'Pescador '+TIERN[t],d:`Chegue ao tier T${t}`,v:()=>S.fame,m:FAME_REQ[t]}))],
  ['🎣 Varas',[[2,'Primeira forja'],[4,'Vara de respeito'],[6,'Pronta pro Abismo'],[8,'O ápice da forja']].map(([t,n])=>({id:'vara'+t,n,d:`Tenha uma vara T${t} ou melhor`,v:rodMax,m:t}))],
  ['🐟 Capturas',[[1,'O primeiro de muitos'],[50,'Mão firme'],[250,'Rede? Que rede?'],[750,'Terror dos cardumes'],[2000,'Mil histórias de pescador']].map(([m,n])=>({id:'peixe'+m,n,d:m>1?`Pesque ${fmt(m)} peixes`:'Pesque seu primeiro peixe',v:fishTotal,m}))],
- ['📖 Coleção',[[10,'Curioso'],[20,'Estudioso das águas'],[32,'Naturalista'],[FISH.length,'Enciclopédia viva']].map(([m,n],i)=>({id:'especie'+(i+1),n,d:m===FISH.length?`Descubra todas as ${m} espécies`:`Descubra ${m} espécies`,v:speciesN,m}))],
+ ['📖 Coleção',[[10,'Curioso'],[20,'Estudioso das águas'],[35,'Naturalista'],[FISH.length,'Enciclopédia viva']].map(([m,n],i)=>({id:'especie'+(i+1),n,d:m===FISH.length?`Descubra todas as ${m} espécies`:`Descubra ${m} espécies`,v:speciesN,m})).concat([
+  {id:'marmiudo',n:'Miudezas do mar',d:`Descubra os ${SEAS.length} peixes T1 a T3 do Mar Aberto`,v:()=>gotN(SEAS),m:SEAS.length},
+  {id:'martodo',n:'Senhor do Mar Aberto',d:`Descubra todas as ${SEAF.length} espécies do Mar Aberto`,v:()=>gotN(SEAF),m:SEAF.length}])],
  ['💎 Raridade',[
   {id:'raro',n:'Brilho na água',d:'Pesque um peixe Raro',v:()=>rarN(2),m:1},
   {id:'epico',n:'Digno de canção',d:'Pesque um peixe Épico',v:()=>rarN(3),m:1},
