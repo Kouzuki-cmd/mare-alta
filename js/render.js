@@ -66,7 +66,13 @@ function drawLine(){if(F.st==='idle'||F.st==='charge')return;const t=F.st==='fly
  for(let k=0;k<=40;k++){const u=k/40,x=lerp(s0.x,ex,u),y=lerp(s0.y,ey+dip,u)+Math.sin(u*Math.PI)*sag;ctx.fillRect(snap(x),snap(y),1,1)}
  bob={x:snap(ex),y:snap(ey)+dip}}
 function spotLabel(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);if(cx+ox<-30||cx+ox>VW+30||cy+oy<-30||cy+oy>VH+30)return;const ok=s.tier<=rod().t;
- mtext('T'+s.tier+(ok?'':'X'),cx-(ok?3:5),cy-14,ok?TIERC[s.tier]:'#ff6a5a')}
+ const txt='T'+s.tier+(ok?'':'X'),x=cx-(ok?3:5),y=cy-14;
+ if(s.tier<8){mtext(txt,x,y,SPOTC[s.tier]);return}
+ /* T8: metade branco, metade preto */
+ const mid=x+txt.length*2;ctx.save();ctx.beginPath();ctx.rect(x-2,y-2,mid-x+2,10);ctx.clip();mtext(txt,x,y,'#ffffff');ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(mid,y-2,txt.length*4+2,10);ctx.clip();mtext(txt,x,y,'#111111','#f0f0f0');ctx.restore()}
+/* cor do aviso de tier dos cardumes (o X indica que sua vara ainda não alcança) */
+const SPOTC=['','#b4b4b4','#b4b4b4','#5ad83e','#4aa0ff','#ff4a4a','#ff9a2a','#ffe040'];
 function drawSpot(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);if(cx+ox<-30||cx+ox>VW+30||cy+oy<-30||cy+oy>VH+30)return;
  for(const k of[0,.5]){const ph=(time*.55+k+s.ph)%1,r=2+ph*9;ctx.globalAlpha=(1-ph)*.75;ctx.fillStyle='#e8f8ff';for(let a=0;a<28;a++){const an=a/28*6.283;ctx.fillRect(Math.round(cx+Math.cos(an)*r*2),Math.round(cy+Math.sin(an)*r),1,1)}}
  ctx.globalAlpha=.5;ctx.fillStyle='#0a2a40';for(let i=0;i<3;i++){const an=time*(1.2+i*.3)+i*2.1+s.ph*6;ctx.fillRect(Math.round(cx+Math.cos(an)*7)-1,Math.round(cy+Math.sin(an)*3),3,1)}

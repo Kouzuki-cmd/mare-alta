@@ -164,6 +164,6 @@ function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=6;/* na água o casco afun
  return tip}
 // mini fonte 3x5
 const MF={T:'111010010010010','0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','!':'010010010000010','?':'111001011000010',X:'101101010101101'};
-function mtext(s,x,y,col){for(const pass of[0,1]){ctx.fillStyle=pass?col:'#0a1420';[...s].forEach((ch,i)=>{const m=MF[ch];if(!m)return;for(let k=0;k<15;k++)if(m[k]==='1'){const px=x+i*4+k%3,py=y+(k/3|0);if(pass)ctx.fillRect(px,py,1,1);else{ctx.fillRect(px+1,py,1,1);ctx.fillRect(px,py+1,1,1);ctx.fillRect(px+1,py+1,1,1)}}})}}
+function mtext(s,x,y,col,ol){for(const pass of[0,1]){ctx.fillStyle=pass?col:(ol||'#0a1420');[...s].forEach((ch,i)=>{const m=MF[ch];if(!m)return;for(let k=0;k<15;k++)if(m[k]==='1'){const px=x+i*4+k%3,py=y+(k/3|0);if(pass)ctx.fillRect(px,py,1,1);else{ctx.fillRect(px+1,py,1,1);ctx.fillRect(px,py+1,1,1);ctx.fillRect(px+1,py+1,1,1)}}})}}
 const GW=glow(40,'255,190,100'),GS=glow(10,'255,210,120'),GC=glow(18,'90,240,220'),GF=glow(4,'210,255,120');
 
