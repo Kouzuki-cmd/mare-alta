@@ -107,7 +107,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='doimport'){const ta=$('#savecode'),code=ta?ta.value:'';if(!code.trim()){toast('Cole o código na caixa primeiro.');return}importSave(code);return}
  if(a==='savefile'){const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`mare-alta-save-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,txt=JSON.stringify({...S,ver:VER},null,1);if(DLNS){DLNS.save({filename:name,data:txt}).then(()=>toast('Save baixado: '+name),()=>toast('Download cancelado.'));return}const url=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Save baixado: '+name);return}
  if(a==='loadfile'){$('#savefileIn').value='';$('#savefileIn').click();return}
- if(a==='reset'){if(!confirm('Apagar TODO o progresso e começar do zero? Isso não pode ser desfeito.'))return;noSave=true;try{localStorage.removeItem(KEY)}catch(err){}location.reload();return}
+ if(a==='reset'){if(!confirm('Apagar TODO o progresso e começar do zero? Isso não pode ser desfeito. Só o seu tempo total de jogo continua.'))return;noSave=true;try{localStorage.setItem(KEY+'.play',S.play);localStorage.removeItem(KEY)}catch(err){}location.reload();return}
  if(a==='tab')tab=v;
  if(a==='gfx'){S.opt.gfx=v;PXCAP=v==='alto'?2560*1440:1600*900;resize()}
  if(a==='musfile'){$('#musfile').click();return}

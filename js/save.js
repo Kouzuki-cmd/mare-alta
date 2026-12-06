@@ -12,7 +12,9 @@ let loadFailed=false,saveWarned=false,noSave=false;
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 {let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
  if(raw)try{const d=JSON.parse(raw);if(!isObj(d))throw 0;migrate(d);S=Object.assign(S,d,{spec:Object.assign({},DEF.spec,isObj(d.spec)?d.spec:{}),opt:Object.assign({},DEF.opt,isObj(d.opt)?d.opt:{}),met:isObj(d.met)?d.met:{}})}
- catch(e){loadFailed=true;try{localStorage.setItem(KEY+'.bak',raw)}catch(_){}}}
+ catch(e){loadFailed=true;try{localStorage.setItem(KEY+'.bak',raw)}catch(_){}}
+ /* jogo novo depois de apagar o progresso: o tempo total da pessoa continua */
+ else try{S.play=+localStorage.getItem(KEY+'.play')||0}catch(e){}}
 // conserta qualquer campo estragado (save antigo, editado ou corrompido)
 function migrate(d){let v=d.ver|0;while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
 function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
