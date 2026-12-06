@@ -9,9 +9,10 @@ const cv=$('#game'),ctx=cv.getContext('2d');
 // andar de 1 em 1 pixel físico (rolagem suave) sem nunca borrar ou distorcer a pixel art.
 let SCALE=3,CSSK=3,VW=480,VH=270,PXCAP=2560*1440;
 const snap=v=>Math.round(v*SCALE)/SCALE;
-function resize(){const dpr0=window.devicePixelRatio||1,k=Math.min(1,Math.sqrt(PXCAP/(innerWidth*dpr0*innerHeight*dpr0))),dpr=dpr0*k,w=innerWidth*dpr,h=innerHeight*dpr;/* telas 4K/tablets: limita os pixels desenhados por frame */SCALE=Math.max(2,Math.round(Math.min(w/440,h/270)));VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
+function isFull(){return !!document.fullscreenElement||(innerWidth>=screen.width-2&&innerHeight>=screen.height-2)}
+function resize(){const dpr0=window.devicePixelRatio||1,k=Math.min(1,Math.sqrt(PXCAP/(innerWidth*dpr0*innerHeight*dpr0))),dpr=dpr0*k,w=innerWidth*dpr,h=innerHeight*dpr;/* telas 4K/tablets: limita os pixels desenhados por frame *//* tela cheia: câmera mais distante (vê ~33% mais do mundo) */const fs=isFull(),bw=fs?560:440,bh=fs?340:270;SCALE=Math.max(2,Math.round(Math.min(w/bw,h/bh)));VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
  cv.width=VW*SCALE;cv.height=VH*SCALE;CSSK=SCALE/dpr;cv.style.width=VW*CSSK+'px';cv.style.height=VH*CSSK+'px';ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize);resize();
 
 // ---------- utilidades
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
