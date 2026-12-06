@@ -54,6 +54,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #reel .rbar.danger{animation:shk .12s infinite alternate}
 @keyframes shk{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 #rstat{font-weight:700;transition:color .15s}
+#goal{position:fixed;left:10px;top:104px;max-width:min(300px,60vw);padding:7px 11px;font-size:13px;line-height:1.35;cursor:pointer}
+#goal b{color:var(--gold);display:block;font-size:14px}
+#goal .fbar{width:100%;margin-top:5px}
+.journey{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+.jq{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;padding:6px 8px;border:1px solid rgba(255,220,160,.14);border-radius:3px;background:rgba(255,220,160,.04);font-size:13px;color:var(--cream2)}
+.jq.done{opacity:.55}.jq.now{background:rgba(242,195,91,.13);border-color:var(--gold);color:var(--cream)}
+.jq i{font-style:normal;text-align:center;font-weight:700;color:var(--gold)}
+.jq b{display:block;color:var(--cream);font-size:14px}
+.water{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px;border:1px solid rgba(255,220,160,.14);border-radius:3px;margin-bottom:6px;background:rgba(255,220,160,.06)}
+.water.lock{opacity:.75;border-style:dashed}
+.water small{grid-column:1/-1;font-size:13px;color:var(--cream2)}
+.water .ok{color:#7fe07f}.water .no{color:#ff9a6a}
+@media(max-width:600px){#goal{top:82px;font-size:12px}}
 #tut{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);width:min(520px,94vw);padding:10px 14px;z-index:5;font-size:15px;line-height:1.45;animation:tin .25s ease-out}
 #tut b{color:var(--gold)}
 #tut .tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px;color:var(--cream2)}
@@ -153,6 +166,7 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 
 <div id="hudL" class="dark"><img id="hport" alt=""><div><div class="nm" id="hname">Zé do Anzol</div><small id="hlvl">Nv 1 · Pescador Novato</small><div class="fbar"><i id="hfame" style="width:0"></i></div><small id="hbag">Bolsa 0/25</small></div></div>
 <div id="hudR"><div class="dark"><span class="coin" id="hcoin">0</span><span id="hclock">06:00</span></div><div class="dark" id="mm"><canvas id="mmc" width="72" height="72"></canvas></div></div>
+<div id="goal" class="dark hide" title="Abrir o Livro do Destino"></div>
 <div id="zone" class="dark">Vila do Anzol</div>
 <div id="toasts"></div>
 <div id="prompt" class="dark hide"></div>
@@ -878,7 +892,32 @@ function hud(){const c=chr(),f=S.fame,lv=level(f),tr=tierOf(f);
  const a=6*(lv-1)**2,b=6*lv**2;$('#hfame').style.width=clamp((f-a)/(b-a),0,1)*100+'%';
  $('#hcoin').textContent=fmt(S.coins);$('#hbag').textContent=`Bolsa ${S.bag.length}/${bagCap()}`}
 let zoneTxt='';
-function hudSlow(){const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite +sorte':''}`;
+// ---------- jornada: objetivos em ordem
+const legOf=z=>FISH.find(f=>f.z===z&&f.r===4);
+const hasRod=t=>S.rods.some(r=>r.t>=t),caught=z=>FISH.some(f=>f.z===z&&S.dex[f.id]);
+const famePr=t=>[Math.min(S.fame,FAME_REQ[t]),FAME_REQ[t]];
+const GOALS=[
+ {t:'Pesque seu primeiro peixe',d:'Vá até a beira do Lago Sereno ou da praia, mire num cardume T1 e segure o clique.',ok:()=>FISH.some(f=>S.dex[f.id])},
+ {t:'Venda peixes no Mercado',d:'Fale com o Seu Barnabé (Mercado, na vila) e venda o que pescou. Moedas compram varas, pescadores e barcos.',ok:()=>S.sold||S.rods.length>1||S.boats.length>0},
+ {t:'Chegue a Pescador Aprendiz (T2)',d:'Cada peixe dá fama. Peixes raros e de tier alto dão muito mais.',ok:()=>S.fame>=FAME_REQ[2],pr:()=>famePr(2)},
+ {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+RODP[2]+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],m:1},
+ {t:'Chegue a Iniciante (T3) e forje uma vara T3',d:'Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele. Vara: '+RODP[3]+' moedas.',ok:()=>hasRod(3),pr:()=>S.fame<FAME_REQ[3]?famePr(3):[Math.min(S.coins,RODP[3]),RODP[3]],m:()=>S.fame>=FAME_REQ[3]},
+ {t:'Recrute um pescador na Taverna',d:'Dona Mel recruta por '+RECRUIT+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT],m:1},
+ {t:'Chegue a Adepto (T4) e forje uma vara T4',d:'A Costa Dourada tem cardumes até T4. A vara T4 é obrigatória pro Mar Aberto. Vara: '+RODP[4]+' moedas.',ok:()=>hasRod(4),pr:()=>S.fame<FAME_REQ[4]?famePr(4):[Math.min(S.coins,RODP[4]),RODP[4]],m:()=>S.fame>=FAME_REQ[4]},
+ {t:'Compre a Jangada',d:'Com o Capitão Silas (Estaleiro, perto do cais): 600 moedas. Embarque na beira d\'água com E.',ok:()=>S.boats.length>0,pr:()=>[Math.min(S.coins,600),600],m:1},
+ {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes T4–T6.',ok:()=>caught('mar')},
+ {t:'Chegue a Mestre (T6) e forje uma vara T6',d:'Precisa de '+FAME_REQ[6].toLocaleString('pt-BR')+' de fama. Vara: '+RODP[6].toLocaleString('pt-BR')+' moedas.',ok:()=>hasRod(6),pr:()=>S.fame<FAME_REQ[6]?famePr(6):[Math.min(S.coins,RODP[6]),RODP[6]],m:()=>S.fame>=FAME_REQ[6]},
+ {t:'Compre o Bote a Vela',d:'5.000 moedas no Estaleiro. Só ele aguenta as ondas bravas do Abismo.',ok:()=>S.boats.some(b=>BT[b].t>=2),pr:()=>[Math.min(S.coins,5000),5000],m:1},
+ {t:'Pesque no Abismo Azul',d:'A água quase preta, bem longe da ilha. Cardumes T6–T8.',ok:()=>caught('abismo')},
+ {t:'Pesque as 4 lendas',d:'Cada água guarda um peixe Lendário. Pesque à noite (+sorte) e use pescadores de sorte.',ok:()=>Object.keys(ZINFO).every(z=>S.dex[legOf(z).id]),pr:()=>[Object.keys(ZINFO).filter(z=>S.dex[legOf(z).id]).length,4]},
+ {t:'Torne-se Pescador Ancião (T8)',d:'O topo do Livro do Destino.',ok:()=>S.fame>=FAME_REQ[8],pr:()=>famePr(8)},
+ {t:'Complete a Coleção',d:'Todas as espécies das 4 águas.',ok:()=>FISH.every(f=>S.dex[f.id]),pr:()=>[FISH.filter(f=>S.dex[f.id]).length,FISH.length]}];
+function curGoal(){return GOALS.findIndex(g=>!g.ok())}
+let goalTxt='';
+function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');return}const i=curGoal();
+ let h;if(i<0)h='<b>Lenda dos mares!</b>Você completou toda a jornada.';else{const g=GOALS[i],p=g.pr&&g.pr();h=`<b>Objetivo: ${g.t}</b>${p?`${fmt(p[0])} / ${fmt(p[1])} ${(typeof g.m==='function'?g.m():g.m)?'moedas':g.t.includes('lendas')?'lendas':g.t.includes('Coleção')?'espécies':'fama'}<div class="fbar"><i style="width:${p[0]/p[1]*100}%"></i></div>`:'<small>Clique para ver como fazer</small>'}`}
+ if(h!==goalTxt){goalTxt=h;el.innerHTML=h}el.classList.toggle('hide',S.tut<4&&F.st!=='idle')}
+function hudSlow(){updGoal();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite +sorte':''}`;
  const z=zoneAt(P.x,P.y);let t;
  if(P.boat&&z)t=`${ZINFO[z].n} · cardumes T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}`;
  else{const lake=Math.hypot(P.x-LX,P.y-LY)<7;t=Math.hypot(P.x-CX-3,P.y-CY)<5?'Vila do Anzol':lake?'Margem do Lago Sereno':Math.hypot(P.x-LH0.x,P.y-LH0.y)<5?'Farol do Anzol':'Ilha do Anzol · Costa Dourada à vista'}
@@ -890,6 +929,7 @@ let curPanel=null,tab='peixes',reveal=null;
 function openPanel(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();curPanel=id;reveal=null;if(id==='bolsa')tab='peixes';$('#panel').classList.remove('hide');renderPanel()}
 function closePanel(){curPanel=null;$('#panel').classList.add('hide');hud()}
 $('#pclose').onclick=closePanel;$('#panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePanel()});
+$('#goal').onclick=()=>{if(!DL.on&&F.st!=='reel')openPanel('destino')};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{b.blur();if(!DL.on)openPanel(b.dataset.open)});
 const req=t=>`Requer Pescador ${TIERN[t]} · ${fmt(FAME_REQ[t])} fama`;
 const fishRow=(b,i,btn)=>{const f=SP[b.s],v=fishValue(b);return`<div class="item"><img src="${fishIcon(f)}" alt=""><div><b style="color:${f.junk?'#a8a090':RAR[f.r].c}">${f.n}</b><small>${f.junk?'Tralha':RAR[f.r].n+' · T'+f.t+' · '+ZINFO[f.z].n} · ${kgf(b.kg)}</small></div><span class="price">${fmt(v)}</span>${btn?`<button class="btn sm" data-a="sell" data-v="${i}">Vender</button>`:'<span></span>'}</div>`};
@@ -917,10 +957,14 @@ const PANELS={
   if(tab==='varas'){h+='<div class="list">'+S.rods.map((r,i)=>`<div class="item"><img src="${rodIcon(r)}" alt=""><div><b style="color:${QUAL[r.q].c}">${rodName(r)} (T${r.t}) · ${QUAL[r.q].n}</b>${statTxt(r)}</div><span></span>${S.rodEq===i?'<b>Em uso</b>':`<button class="btn sm" data-a="eqrod" data-v="${i}">Usar</button>`}</div>`).join('')+'</div>'}
   if(tab==='barcos'){h+=S.boats.length?'<div class="list">'+S.boats.map(id=>{const b=BT[id];return`<div class="item"><img src="${boatIcon(b)}" alt="" style="width:44px;height:38px"><div><b>${b.n}</b><small>${b.d}</small></div><span></span>${S.boatEq===id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqboat" data-v="${id}">Usar</button>`}</div>`}).join('')+'</div>':'<div class="empty">Nenhum barco. Fale com o Capitão Silas, perto do cais.</div>'}
   return['Bolsa',h]},
- destino:()=>{const f=S.fame,tr=tierOf(f);let h=`<p class="sub">Toda captura rende fama. A fama desbloqueia os tiers de Pescador (e as varas desse tier); pescar em cada água sobe a especialização dela.</p><div class="row"><b>Nível ${level(f)} · ${fmt(f)} fama</b><span>${tr<8?`Próximo: T${tr+1} em ${fmt(FAME_REQ[tr+1]-f)} fama`:'Ápice: Pescador Ancião!'}</span></div><div class="tiers">`;
+ destino:()=>{const f=S.fame,tr=tierOf(f),gi=curGoal();let h='<h3 style="margin-top:0">Sua jornada</h3><p class="sub">Siga os objetivos em ordem. O objetivo atual também aparece no canto da tela.</p><div class="journey">';
+  GOALS.forEach((g,i)=>{if(gi>=0&&i>gi+2)return;const done=gi<0||i<gi;h+=`<div class="jq ${done?'done':i===gi?'now':''}"><i>${done?'✓':i+1}</i><div><b>${g.t}</b>${i===gi?g.d:''}</div></div>`});
+  if(gi>=0&&GOALS.length>gi+3)h+=`<small class="sub">...e mais ${GOALS.length-gi-3} objetivos depois desses.</small>`;
+  h+=`</div><h3>Fama e tiers</h3><p class="sub">Toda captura rende fama. Cada tier de Pescador libera as varas daquele tier na Elara, e a vara define até qual tier de cardume você consegue pescar.</p><div class="row"><b>Nível ${level(f)} · ${fmt(f)} fama</b><span>${tr<8?`Próximo: T${tr+1} em ${fmt(FAME_REQ[tr+1]-f)} fama`:'Ápice: Pescador Ancião!'}</span></div><div class="tiers">`;
   for(let t=1;t<=8;t++)h+=`<div class="tier ${tr>=t?'ok':''}"><b style="color:${tr>=t?TIERC[t]:'inherit'}">T${t}</b>${TIERN[t]}<br><small>${fmt(FAME_REQ[t])}</small></div>`;
-  h+='</div><h3>Especializações</h3>';
-  for(const z in ZINFO){const x=S.spec[z],lv=specLv(x),a=25*lv*lv,b=25*(lv+1)**2;h+=`<div class="spec"><b>${ZINFO[z].n}</b><span>Nv ${lv}/100</span><div class="meter" style="grid-column:1/-1"><i style="width:${lv>=100?100:clamp((x-a)/(b-a),0,1)*100}%;background:linear-gradient(90deg,#2a7ab0,#6fd0f0)"></i></div><small>+${(lv*.6).toFixed(0)}% sorte · faixa verde +${(lv*.12).toFixed(1)}% · cardumes T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}</small></div>`}
+  h+='</div><h3>As 4 águas e suas especializações</h3><p class="sub">O <b>Lago Sereno</b> e a <b>Costa Dourada</b> ficam na ilha inicial e dá pra pescar a pé. As outras duas precisam de barco. Pescar numa água sobe a especialização dela: mais sorte e faixa verde maior ali.</p>';
+  const WI={lago:['Lago no meio da ilha, perto da vila','A pé',()=>true,''],costa:['Água rasa em volta da ilha, pela praia e pelo cais','A pé',()=>true,''],mar:['Água azul escura, longe da ilha','Jangada (600) + vara T4',()=>S.boats.length>0&&hasRod(4),()=>[S.boats.length?'':'falta a Jangada',hasRod(4)?'':'falta vara T4'].filter(Boolean).join(' e ')],abismo:['Água quase preta, nas bordas do mapa','Bote a Vela (5.000) + vara T6',()=>S.boats.some(b=>BT[b].t>=2)&&hasRod(6),()=>[S.boats.some(b=>BT[b].t>=2)?'':'falta o Bote a Vela',hasRod(6)?'':'falta vara T6'].filter(Boolean).join(' e ')]};
+  for(const z in ZINFO){const x=S.spec[z],lv=specLv(x),a=25*lv*lv,b=25*(lv+1)**2,w=WI[z],open=w[2]();h+=`<div class="water ${open?'':'lock'}"><b>${ZINFO[z].n} · T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}</b><span>Nv ${lv}/100</span><small>${w[0]} · Acesso: ${w[1]} · ${open?'<span class="ok">liberado</span>':`<span class="no">${w[3]()}</span>`}</small><div class="meter" style="grid-column:1/-1"><i style="width:${lv>=100?100:clamp((x-a)/(b-a),0,1)*100}%;background:linear-gradient(90deg,#2a7ab0,#6fd0f0)"></i></div><small>Bônus aqui: +${(lv*.6).toFixed(0)}% sorte · faixa verde +${(lv*.12).toFixed(1)}%</small></div>`}
   const r=rod(),st=rodStats(r);h+=`<h3>Bônus atuais</h3><small>Vara: alcance ${st.range.toFixed(1)}, sorte +${pct(st.luck)}%, faixa +${(st.zone*100).toFixed(1)}% · Pescador: ${chr().d}${isNight()?' · Noite: +15% sorte':''}</small>`;
   return['Livro do Destino',h]},
  colecao:()=>{const got=FISH.filter(f=>S.dex[f.id]).length;let h=`<p class="sub">${got}/${FISH.length} espécies descobertas. Cada água guarda uma lenda. Clique num peixe para ver como ele é.</p>`;
@@ -940,6 +984,7 @@ function wroll(w){let s=w.reduce((a,b)=>a+b),r=Math.random()*s;for(let i=0;i<w.l
 $('#pbody').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;S.opt[k]=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';applyVol();save()});
 $('#musfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(customAudio){customAudio.pause();URL.revokeObjectURL(customAudio.src)}customAudio=new Audio(URL.createObjectURL(f));customAudio.loop=true;customAudio.volume=S.opt.mus;customAudio.play().catch(()=>toast('Não consegui tocar esse arquivo.'));setTrack(null);toast('Tocando: '+f.name);if(curPanel)renderPanel()});
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='sell'||a==='sellall')S.sold=1;
  if(a==='sell'){const i=+v;S.coins+=fishValue(S.bag[i]);S.bag.splice(i,1);snd(990,.06,'square',.05)}
  if(a==='sellall'){const tot=S.bag.reduce((s,x)=>s+fishValue(x),0);S.coins+=tot;S.bag=[];toast(`Vendido por ${fmt(tot)} moedas!`);[700,900,1200].forEach((n,i)=>setTimeout(()=>snd(n,.07,'square',.05),i*70))}
  if(a==='buyrod'){const t=+v;if(S.coins<RODP[t])return;S.coins-=RODP[t];const r={t,q:wroll(QW)};S.rods.push(r);S.rodEq=S.rods.length-1;reveal={k:'rod',r};if(r.q>=3)jingle();else snd(700,.15,'square',.06)}
