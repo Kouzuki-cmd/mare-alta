@@ -1,7 +1,7 @@
 /* Maré Alta · main.js */
 // ---------- loop
 let started=false,last=performance.now(),slow=0,drawAcc=0,startT=0;
-function loop(now){const el=(now-last)/1000,dt=Math.min(.05,el);last=now;if(started&&focused&&el<1)S.play+=el;shk*=Math.exp(-dt*12);if(shk<.05)shk=0;
+function loop(now){const el=(now-last)/1000,dt=Math.min(.05,el);last=now;if(started&&focused)S.play+=Math.min(el,2);shk*=Math.exp(-dt*12);if(shk<.05)shk=0;
  if(hitStop>0)hitStop-=dt;else if(started&&!curPanel&&!DL.on&&!traveling&&(focused||F.st==='idle'))update(dt);else{time+=dt;if(!started){const pi=iso(P.x,P.y);cam.x=pi.x;cam.y=pi.y}}
  dlgTick(dt);if(!curPanel||(drawAcc+=dt)>=.1){drawAcc=0;draw()}slow-=dt;if(slow<=0){slow=.3;hudSlow();tutShow()}requestAnimationFrame(loop)}
 if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)$('#pcnote').classList.remove('hide');

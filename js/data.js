@@ -3,7 +3,7 @@
 const RAR=[{n:'Comum',c:'#e6e1d6'},{n:'Incomum',c:'#7fe07f'},{n:'Raro',c:'#6cbcff'},{n:'Épico',c:'#d08cff'},{n:'Lendário',c:'#ffcc4a'}];
 const TIERN=['','Novato','Aprendiz','Iniciante','Adepto','Perito','Mestre','Grão-Mestre','Ancião'];
 const TIERC=['','#e6e1d6','#c8b890','#8fd46a','#5aa0f0','#e070e0','#f0a040','#f0e060','#ffffff'];
-const FAME_REQ=[0,0,80,400,3000,8000,20000,50000,120000];
+const FAME_REQ=[0,0,80,400,2500,9000,27000,80000,200000];
 const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,1400],RARM=[1,1.8,3.5,7,15];
 const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
 /* zonas (mapas). w = águas da zona: nome, tiers dos cardumes, quantos cardumes (q) e raridade (rar: cada tier acima aparece rar vezes menos; padrão .5; ou tw: peso de cada tier). r = raio onde nasce a maioria dos cardumes (alguns ainda nascem no mar todo). cls = classe de barco pra chegar. soon = ainda não construída */
@@ -76,7 +76,7 @@ const fishWater=f=>{const z=Object.values(ZONES).find(q=>q.bio===f.bio&&q.w&&q.w
 const DEXG=[];{const seen=new Set();for(const k in ZONES){const Z=ZONES[k];if(!Z.w)continue;for(const z in Z.w){const key=Z.bio+z;if(seen.has(key)||!FISH.some(f=>f.bio===Z.bio&&f.z===z))continue;seen.add(key);DEXG.push({bio:Z.bio,z,h:Z.bio==='anzol'?Z.w[z].n:BIOMES[Z.bio].ic+' '+BIOMES[Z.bio].n+' · '+Z.w[z].n})}}}
 const QUAL=[{n:'Normal',c:'#d6d0c4'},{n:'Boa',c:'#7fe07f'},{n:'Excepcional',c:'#6cbcff'},{n:'Excelente',c:'#d08cff'},{n:'Obra-prima',c:'#ffcc4a'}];
 const QW=[60,25,10,4,1];
-const RODP=[0,40,100,350,3000,9000,25000,40000,90000];
+const RODP=[0,40,100,350,1700,6000,16000,42000,105000];
 const RODWOOD=['','#a8c060','#b08850','#9a9488','#a0602d','#7a2e22','#7ac8e8','#4a3aa0','#9a7aff'];
 // c: skin hair shirt pants | hat/hatT | long beard mus apron goggles ear
 const CHARS=[
@@ -93,8 +93,8 @@ const CHW=[55,28,12,4,1];
 const CH={};CHARS.forEach(c=>CH[c.id]=c);
 const BOATS=[
 {id:'jangada',n:'Jangada',p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto e às ilhas T1 (como a Ilha Brasa).'},
-{id:'bote',n:'Bote a Vela',p:5000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo Azul.'},
-{id:'traineira',n:'Traineira Real',p:30000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
+{id:'bote',n:'Bote a Vela',p:6000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo Azul.'},
+{id:'traineira',n:'Traineira Real',p:50000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
 ];
 const BT={};BOATS.forEach(b=>BT[b.id]=b);
 const ABYSS_CLS=2,boatCls=c=>BOATS.find(b=>b.t===c),canAbyss=b=>!!b&&b.t>=ABYSS_CLS;// regra do Abismo num lugar só

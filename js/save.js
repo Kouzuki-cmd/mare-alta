@@ -3,9 +3,11 @@
 const KEY='mareAlta.v1';
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,play:0,earned:0,ach:{},zone:'anzol',opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'lisa',shake:RMQ?0:1,calm:false,easy:false}};
 let S=JSON.parse(JSON.stringify(DEF));
-const VER=3,MIG={1:d=>{d.zone='anzol'},
+const VER=4,MIG={1:d=>{d.zone='anzol'},
  /* moedas já ganhas: o mínimo que dá pra saber pelo que o save tem */
- 2:d=>{const L=x=>Array.isArray(x)?x:[];d.earned=Math.max(0,(+d.coins||0)-DEF.coins)+L(d.rods).slice(1).reduce((a,r)=>a+(r&&RODP[r.t]||0),0)+L(d.boats).reduce((a,b)=>a+(BT[b]?BT[b].p:0),0)}/* 3:d=>{...} na próxima mudança de formato */};
+ 2:d=>{const L=x=>Array.isArray(x)?x:[];d.earned=Math.max(0,(+d.coins||0)-DEF.coins)+L(d.rods).slice(1).reduce((a,r)=>a+(r&&RODP[r.t]||0),0)+L(d.boats).reduce((a,b)=>a+(BT[b]?BT[b].p:0),0)},
+ /* fama exigida mudou: leva cada save pro mesmo ponto do mesmo tier, sem nunca tirar fama */
+ 3:d=>{const O=[0,0,150,1000,3000,8000,20000,50000,120000],f=+d.fame||0;let t=1;while(t<8&&f>=O[t+1])t++;d.fame=Math.max(f,Math.round(t>7?f*FAME_REQ[8]/O[8]:FAME_REQ[t]+(f-O[t])/(O[t+1]-O[t])*(FAME_REQ[t+1]-FAME_REQ[t])))}/* 4:d=>{...} na próxima mudança de formato */};
 let loadFailed=false,saveWarned=false,noSave=false;
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 {let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
