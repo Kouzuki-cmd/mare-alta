@@ -27,7 +27,13 @@ for(const t of[2,3,5,6])tileSpr[t]=[0,1,2,3].map(v=>{const s=mulberry(t*91+v*13+
   if(inDia(x,y)){const r=s();
    if(t===3){if(r<.05)return sh(b,-.18);if(r<.09)return sh(b,.14);if(((x+v)%7===0)&&((y+x)%5===0))return sh(b,-.25);return((x>>2)+(y>>1)+v)%3===0?sh(b,-.05):b}
    if(t===2){if(r<.06)return sh(b,-.12);if(r<.1)return sh(b,.15);return((x+y*2)%9===0)?sh(b,-.05):b}
-   if(t===5){const p=(Math.floor(x/2)+y)%5;if(p===0)return sh(b,-.38);if(p===1&&(x%9===3))return '#2a1a10';return Math.floor((x/2+y)/5)%2?sh(b,.1):b}
+   if(t===5){
+    const board=Math.floor((x+y*2)/8), seam=(x+y*2)%8, across=x-y*2;
+    if(seam===0)return sh(b,-.46);
+    if(seam===1)return sh(b,.27);
+    if((across+32)%16===2&&seam===6)return '#483326';
+    return sh(b,(board%3-1)*.09+((hash(x+v,y)&15)===3?.1:0));
+   }
    if(t===6){const m=((x>>2)+(y>>1))%3===0||(x+y*2)%8===0;return m?sh(b,-.2):r<.15?sh(b,.1):b}}
   if(y>8&&y<=yb(x)+TH){const top=y<=yb(x)+1&&t===3;const c=top?sh(b,-.12):side;const strata=(y-Math.floor(yb(x)))===3;return x<16?(strata?sh(c,-.1):c):sh(strata?sh(c,-.1):c,-.24)}
   return null})})}
@@ -76,28 +82,32 @@ function drawPlant(g,img,x,y,phase){
  g.drawImage(img,0,split,img.width,8,x,y+split,img.width,8);
  g.drawImage(img,0,0,img.width,split,x+sway,y,img.width,split);
 }
-const barrelSpr=sprite(10,13,(x,y)=>{if(y<=1&&x>=2&&x<=7)return y===0?'#b07a48':'#8a5a30';if(x>=1&&x<=8&&y>=1&&y<=12){if(y===3||y===10)return '#4a4448';return x<3?'#a06a3a':x>6?'#5e3a1e':'#7a4e2a'}return null},'#1e120a');
-const crateSpr=sprite(11,11,(x,y)=>{if(y<=1)return '#c8945a';if(x===0||x===10||y===2||y===10||x===y-1||x===11-y)return '#6a4424';return x<5?'#a87a48':'#8a6038'},'#1e120a');
+const barrelSpr=sprite(10,13,(x,y)=>{if(y<=1&&x>=2&&x<=7)return y===0?'#b07a48':'#8a5a30';if(x>=1&&x<=8&&y>=1&&y<=12){if(y===3||y===10)return x<4?'#8f8c72':'#4d514b';if(y===4||y===11)return '#48382d';return x===2?'#ca975d':x>=6?'#66412f':x%2?'#a47149':'#95613e'}return null},'#1e120a');
+const crateSpr=sprite(11,11,(x,y)=>{if(y===0)return '#e4b780';if(y===1)return '#b88958';if(x===0||x===10||y===2||y===10)return '#60412d';if(x===y-1||x===11-y)return '#c89660';return y===5||y===8?'#805339':x<5?'#ac7950':'#976543'},'#1e120a');
 function lampSpr(on){return sprite(9,27,(x,y)=>{if(x>=4&&x<=4&&y>=9&&y<=25)return '#2a2a30';if(y>=24&&x>=2&&x<=6)return '#1e1e24';if(y>=1&&y<=8&&x>=1&&x<=7){if(x===1||x===7||y===1||y===8)return '#24242a';return on?(y<5?'#fff0b0':'#ffc860'):'#a8b0a8'}if(y===0&&x>=3&&x<=5)return '#24242a';return null},'#0e0e12')}
 const lampOn=lampSpr(1),lampOff=lampSpr(0);
 function lighthouse(on){return sprite(24,66,(x,y)=>{const cx=12;
  if(y>=58){const hw=7.5;if(Math.abs(x+.5-cx)<=hw)return((x+(y>>1)*3)%5===0||y===61)?'#6a665c':'#8a8478';return null}
- if(y>=22){const hw=3.5+(y-22)/36*2.8;const dx=x+.5-cx;if(Math.abs(dx)<=hw){if((y===34||y===47)&&Math.abs(dx)<1.2)return '#ffd27a';const red=Math.floor((y-22)/7)%2===0;const c=red?'#c0483a':'#ece2d0';return dx>hw-2?sh(c,-.25):dx<-hw+1.5?sh(c,.15):c}return null}
- if(y>=19){if(x>=5&&x<=18)return y===19&&x%2?null:'#3a2e2a';return null}
+ if(y>=22){const hw=3.5+(y-22)/36*2.8;const dx=x+.5-cx;if(Math.abs(dx)<=hw){if((y===34||y===47)&&Math.abs(dx)<1.2)return on?'#ffd981':'#45575e';
+  if((y===35||y===48)&&Math.abs(dx)<2)return dx<0?'#d5c1a0':'#806c61';const red=Math.floor((y-22)/7)%2===0;const c=red?'#c0483a':'#ece2d0';return dx>hw-2?sh(c,-.25):dx<-hw+1.5?sh(c,.15):(x+y*2)%11===2?sh(c,-.09):c}return null}
+ if(y>=19){if(x>=4&&x<=19)return y===20?'#ab8860':y===19&&x%3?'#73665c':'#3a302a';return null}
  if(y>=11){if(x>=8&&x<=15){if(x===8||x===15||y===11)return '#2a2420';return on?(x<12?'#fff4c0':'#ffd870'):(x<11?'#d0e4ec':'#90b4c4')}return null}
  if(y>=5){const hw=(y-4)*.95;if(Math.abs(x+.5-cx)<=Math.min(hw,5.5))return x<cx?'#c04434':'#8a2a22';return null}
  if(y>=3&&x>=11&&x<=12)return '#2a2420';return null},'#1a1210')}
 const lhDay=lighthouse(0),lhNight=lighthouse(1);
 // casas em enxaimel
 function house(wall,roof,id,night){const W=44,H=58;
+ const wl=sh(wall,.05),wr=sh(wall,-.19),beam='#543723';
+ const lit=night?'#ffbd59':'#4c747c',lit2=night?'#fff2ae':'#a4d3ce';
+ const plaster=(c,x,y)=>((hash(x,y)&15)===2)?sh(c,-.1):c;
  return sprite(W,H,(x,y)=>{const px=x+.5,py=y+.5;
   const L=[4,33],Bm=[22,42],R=[40,33],apex=[22,11];
   const inT=(p,a,b,c)=>{const s=(p1,p2,p3)=>(p1[0]-p3[0])*(p2[1]-p3[1])-(p2[0]-p3[0])*(p1[1]-p3[1]);const d1=s(p,a,b),d2=s(p,b,c),d3=s(p,c,a);return!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))};
   // chaminé
   if(x>=28&&x<=31&&y>=12&&y<=26&&id!=='mercado'){if(y<=13)return '#3a3430';return(y+(x>29?1:0))%3===0?'#6a625a':x>29?'#7a7268':'#948a7e'}
   const p=[px,py];
-  if(inT(p,apex,L,Bm)){const row=Math.floor((py-11)/2.2);const c=id==='mercado'?(Math.floor((px+py)/4)%2?'#e8e4dc':roof):roof;const base=row%2?sh(c,.08):c;if(((px*1.3+row*3)|0)%6===0)return sh(base,-.18);return Math.abs((px-22)-(py-11)*-.6)<.8?sh(base,.25):base}
-  if(inT(p,apex,Bm,R)){const row=Math.floor((py-11)/2.2);const c=id==='mercado'?(Math.floor((px-py)/4)%2?'#c8c4bc':sh(roof,-.1)):sh(roof,-.22);const base=row%2?sh(c,.06):c;if(((px*1.3+row*3)|0)%6===0)return sh(base,-.2);return base}
+  if(inT(p,apex,L,Bm)){const row=Math.floor((py-11)/2.2);const c=id==='mercado'?(Math.floor((px+py)/4)%2?'#e8e4dc':roof):roof;const base=row%2?sh(c,.17):sh(c,.04);if(((px*1.3+row*3)|0)%6===0)return sh(base,-.18);return Math.abs((px-22)-(py-11)*-.6)<.8?sh(base,.25):base}
+  if(inT(p,apex,Bm,R)){const row=Math.floor((py-11)/2.2);const c=id==='mercado'?(Math.floor((px-py)/4)%2?'#c8c4bc':sh(roof,-.1)):sh(roof,-.22);const base=row%2?sh(c,.1):c;if(((px*1.3+row*3)|0)%6===0)return sh(base,-.2);return base}
   const wl=sh(wall,-.02),wr=sh(wall,-.2),beam='#4a2c18',lit=night?'#ffcf6a':'#4a6a82',lit2=night?'#fff0b0':'#9ac0d8';
   if(x>=6&&x<22){const yB=46+(x-6)/2,top=yB-17;if(y<=yB&&y>top){
     if(y>yB-3)return((x+(y*3))%4===0)?'#5a564e':'#7a766c';
@@ -105,12 +115,12 @@ function house(wall,roof,id,night){const W=44,H=58;
     if(id==='mercado'&&x>=8&&x<=15&&y>yB-14&&y<=yB-11)return(x>>1)%2?'#3a6aa8':'#f0ece4';
     const ic=ICONS[id];if(ic&&x>=15&&x<=21&&y>=Math.floor(yB-15)&&y<=Math.floor(yB-15)+ic[0].length+1){const ry=y-Math.floor(yB-15)-1,rx=x-16;if(ry<0||ry>=ic[0].length||rx<0||rx>=ic[0][0].length||x===21)return '#5a3820';const ch=ic[0][ry][rx];return ch==='x'?ic[1]:ch==='y'?'#ffc940':ch==='w'?'#ffffff':'#6b4528'}
     if(x===6||x===14||x===21||y<=top+1||Math.abs(y-(yB-9))<.6)return beam;
-    return(y%5===0&&x%3===0)?sh(wl,-.06):wl}}
+    return plaster(wl,x,y)}}
   if(x>=22&&x<=38){const yB=54-(x-22)/2,top=yB-17;if(y<=yB&&y>top){
     if(y>yB-3)return((x+(y*3))%4===1)?'#4a463e':'#625e56';
     if(x>=26&&x<=32&&y>yB-13&&y<yB-6){if(x===26||x===32||y<=yB-12||y>=yB-7)return beam;if(x===29||Math.abs(y-(yB-9.5))<.6)return beam;return(x===27&&y<=yB-10)?lit2:lit}
     if(x===22||x===30&&y>yB-6||x===38||y<=top+1||Math.abs(y-(yB-9))<.6&&(x<26||x>32))return sh(beam,-.15);
-    return(y%5===0&&x%3===1)?sh(wr,-.06):wr}}
+    return plaster(wr,x,y)}}
   return null},'#1a0f08')}
 // ícones de peixes
 const iconCache={};
