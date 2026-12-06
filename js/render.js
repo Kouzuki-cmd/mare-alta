@@ -2,15 +2,17 @@
 // ---------- desenho
 /* mar fundo e abismo: só os tiles visíveis, com ondinhas tiradas do hash do tile. Fora do mapa o mar continua */
 function drawSea(){const d0=Math.floor((-ox-16)/16)-1,d1=Math.ceil((-ox+VW+16)/16)+1,s0=Math.floor((-oy-16)/8)-1,s1=Math.ceil((-oy+VH+8)/8);
+ const waveTime=S.opt.calm?0:time;
  let lc='';const off=ZC.w.abismo?T.ABYSS:T.DEEP,wc={0:sh(BASE[0],.3),7:sh(BASE[7],.2)},hq=hi();
  for(let s=s0;s<=s1;s++)for(let d=d0;d<=d1;d++){if((s+d)&1)continue;const i=(s+d)/2,j=(s-d)/2,t=(i<0||j<0||i>=N||j>=N)?off:map[j*N+i];if(t!==T.DEEP&&t!==T.ABYSS)continue;
   const h=hash(i,j),WX=d*16,WY=s*8;ctx.drawImage(tileSpr[t][h&3],WX-16+ox,WY+oy);
-  if((h>>>4&3)&&(hq||(h&64))){const p=(h>>>8&255)/40.6,a=Math.sin(time*(.6+(h>>>16&15)/14)+p);if(a>0){const u=(h>>>20&255)/127.5-1,v=((h>>>28&15)/7.5-1)*(1-Math.abs(u));ctx.globalAlpha=a*.85;if(lc!==wc[t])ctx.fillStyle=lc=wc[t];ctx.fillRect(Math.round(WX+u*11+Math.sin(time*.7+p)*3)+ox,Math.round(WY+8+v*5+Math.sin(time*.45+p*1.7)*.8)+oy,2+(h>>>6&1)+(h>>>7&1),1);ctx.globalAlpha=1}}}}
+  if((h>>>4&3)&&(hq||(h&64))){const p=(h>>>8&255)/40.6,a=Math.sin(waveTime*(.6+(h>>>16&15)/14)+p);if(a>0){const u=(h>>>20&255)/127.5-1,v=((h>>>28&15)/7.5-1)*(1-Math.abs(u));ctx.globalAlpha=a*.85;if(lc!==wc[t])ctx.fillStyle=lc=wc[t];ctx.fillRect(Math.round(WX+u*11+Math.sin(waveTime*.7+p)*3)+ox,Math.round(WY+8+v*5+Math.sin(waveTime*.45+p*1.7)*.8)+oy,2+(h>>>6&1)+(h>>>7&1),1);ctx.globalAlpha=1}}}}
 function draw(){
  // câmera em sub-pixel (múltiplos de 1/SCALE = 1 pixel físico): rolagem suave e nítida
  {const sh=shk?rnd(-shk,shk):0,sv=shk?rnd(-shk,shk)*.6:0;ox=snap(VW/2-cam.x+sh);oy=snap(VH/2-cam.y+sv)}
  ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=false;
  const night=isNight(),dk=darkness();
+ const waterTime=S.opt.calm?0:time;
  const vis=(px,py)=>px+ox>-40&&px+ox<VW+40&&py+oy>-80&&py+oy<VH+75;
  drawSea();
  const sx0=Math.floor(LX0-ox),sy0=Math.floor(LY0-oy),fx=sx0-(LX0-ox),fy=sy0-(LY0-oy);
@@ -21,7 +23,7 @@ function draw(){
  ctx.save();ctx.translate(ox,oy);
  let lc='';const x0=-ox-8,x1=-ox+VW+8,y0=-oy-4,y1=-oy+VH+4,stp=hi()?1:2;
  for(let i=0;i<WAVES.length;i+=stp){const w=WAVES[i];if(w.x<x0||w.x>x1||w.y<y0||w.y>y1)continue;const a=Math.sin((S.opt.calm?0:time)*w.s+w.p);if(a<=0)continue;
-  if(w.c!==lc){ctx.fillStyle=lc=w.c}ctx.globalAlpha=a*.85;ctx.fillRect(Math.round(w.x+Math.sin(time*.7+w.p)*3),Math.round(w.y+Math.sin(time*.45+w.p*1.7)*.8),w.l,1)}
+  if(w.c!==lc){ctx.fillStyle=lc=w.c}ctx.globalAlpha=a*.85;ctx.fillRect(Math.round(w.x+Math.sin(waterTime*.7+w.p)*3),Math.round(w.y+Math.sin(waterTime*.45+w.p*1.7)*.8),w.l,1)}
  ctx.globalAlpha=1;
  for(const s of spots)drawSpot(s);
  ctx.restore();
@@ -38,9 +40,18 @@ function draw(){
  L.push({d:P.x+P.y,f:drawPlayer});bob=null;L.push({d:P.x+P.y+.01,f:drawLine});
  L.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
  for(const p of parts){ctx.globalAlpha=clamp(p.l*2,0,1)*(p.a||1);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x)+ox,Math.round(p.y)+oy,p.s,p.s)}ctx.globalAlpha=1;drawMark();
- // noite aconchegante
- if(dk>0){const h=hour(),dusk=h>16&&h<21?Math.max(0,1-Math.abs(h-18.5)/1.5):0;
-  ctx.globalCompositeOperation='multiply';const nk=(dk*200|0)+','+(dusk*100|0);if(nk!==nightKey){nightKey=nk;nightCol=`rgb(${255-dk*235+dusk*50|0},${255-dk*200|0},${255-dk*95-dusk*40|0})`}ctx.fillStyle=nightCol;ctx.fillRect(0,0,VW,VH);
+ // Luz quente do fim de tarde, no alto à esquerda.
+ const h=hour(),dusk=Math.max(0,1-Math.abs(h-18.05)/1.75);
+ if(hi()&&dusk>0){
+  const sunset=ctx.createLinearGradient(0,0,VW,VH);
+  const sky=ZC.bio==='fogo'?'255,129,94':'255,182,99';
+  sunset.addColorStop(0,'rgba('+sky+','+(dusk*.27)+')');
+  sunset.addColorStop(.67,'rgba(231,112,65,'+(dusk*.075)+')');
+  sunset.addColorStop(1,'rgba(137,79,109,0)');
+  ctx.fillStyle=sunset;ctx.fillRect(0,0,VW,VH);
+ }
+ if(dk>0){
+  ctx.globalCompositeOperation='multiply';const nk=(dk*200|0)+','+(dusk*100|0);if(nk!==nightKey){nightKey=nk;nightCol=`rgb(${255-dk*203+dusk*23|0},${255-dk*169-dusk*16|0},${255-dk*92-dusk*48|0})`}ctx.fillStyle=nightCol;ctx.fillRect(0,0,VW,VH);
   ctx.globalCompositeOperation='lighter';
   const G=(img,x,y,a)=>{if(x<-60||x>VW+60||y<-60||y>VH+60)return;ctx.globalAlpha=a;ctx.drawImage(img,snap(x-img.width/2),snap(y-img.height/2))};
   const pp=iso(P.x,P.y);G(GW,pp.x+ox,pp.y+oy-10,dk*.55);
@@ -49,7 +60,7 @@ function draw(){
   if(LH0.x){const p=iso(LH0.x,LH0.y),X=p.x+ox,Y=p.y+oy-TH-49;G(GW,X,Y,dk*.9);
    const a=S.opt.calm?.6:time*.7;ctx.globalAlpha=dk*.16;ctx.fillStyle='#ffe0a0';for(const s of[0,Math.PI]){const dx=Math.cos(a+s),dy=Math.sin(a+s)*.5,nx=-dy,ny=dx;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+dx*170+nx*22,Y+dy*170+ny*22);ctx.lineTo(X+dx*170-nx*22,Y+dy*170-ny*22);ctx.closePath();ctx.fill()}}
   for(const s of spots){const q=iso(s.x,s.y);G(GC,q.x+ox,q.y+oy,dk*.55)}
-  if(hi()){const lc2=iso(LX,LY);for(const f of flies){const fx=lc2.x+ox+Math.cos(f.a+time*f.s)*f.r*16+Math.sin(time*1.3+f.p)*6,fy=lc2.y+oy+Math.sin(f.a+time*f.s)*f.r*8-6+Math.cos(time*.9+f.p)*4,b=.5+.5*Math.sin(time*3+f.p);G(GF,fx,fy,dk*b*1.2)}}
+  if(hi()&&!S.opt.calm){const lc2=iso(LX,LY);for(const f of flies){const fx=lc2.x+ox+Math.cos(f.a+time*f.s)*f.r*16+Math.sin(time*1.3+f.p)*6,fy=lc2.y+oy+Math.sin(f.a+time*f.s)*f.r*8-6+Math.cos(time*.9+f.p)*4,b=.5+.5*Math.sin(time*3+f.p);G(GF,fx,fy,dk*b*1.2)}}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
  // por cima da noite: rótulos dos cardumes, boia e "!" sempre legíveis
  ctx.save();ctx.translate(ox,oy);for(const s of spots)spotLabel(s);ctx.restore();
@@ -72,8 +83,8 @@ function spotLabel(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y)
 /* cor do aviso de tier dos cardumes (o X indica que sua vara ainda não alcança) */
 const SPOTC=['','#b4b4b4','#c89a6a','#5ad83e','#4aa0ff','#ff4a4a','#ff9a2a','#ffe040','#ffffff'];
 function drawSpot(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);if(cx+ox<-30||cx+ox>VW+30||cy+oy<-30||cy+oy>VH+30)return;
- for(const k of[0,.5]){const ph=(time*.55+k+s.ph)%1,r=2+ph*9;ctx.globalAlpha=(1-ph)*.75;ctx.fillStyle='#e8f8ff';for(let a=0;a<28;a++){const an=a/28*6.283;ctx.fillRect(Math.round(cx+Math.cos(an)*r*2),Math.round(cy+Math.sin(an)*r),1,1)}}
- ctx.globalAlpha=.5;ctx.fillStyle='#0a2a40';for(let i=0;i<3;i++){const an=time*(1.2+i*.3)+i*2.1+s.ph*6;ctx.fillRect(Math.round(cx+Math.cos(an)*7)-1,Math.round(cy+Math.sin(an)*3),3,1)}
+ for(const k of[0,.5]){const ph=(time*.55+k+s.ph)%1,r=2+ph*9;ctx.globalAlpha=(1-ph)*.75;ctx.fillStyle=s.tier===8?'#ffffff':'#e8f8ff';for(let a=0;a<28;a++){const an=a/28*6.283;ctx.fillRect(Math.round(cx+Math.cos(an)*r*2),Math.round(cy+Math.sin(an)*r),1,1)}}
+ ctx.globalAlpha=.5;ctx.fillStyle=s.tier===8?'#ffffff':'#0a2a40';for(let i=0;i<3;i++){const an=time*(1.2+i*.3)+i*2.1+s.ph*6;ctx.fillRect(Math.round(cx+Math.cos(an)*7)-1,Math.round(cy+Math.sin(an)*3),3,1)}
  ctx.globalAlpha=1;ctx.fillStyle='#ffffff';for(let i=0;i<3;i++){const tt=time*.9+i*.37+s.ph,ph=tt%1,b=hash(i,Math.floor(tt))%13-6;ctx.globalAlpha=1-ph;ctx.fillRect(cx+b,Math.round(cy-ph*5),1,1)}ctx.globalAlpha=1;
 }
 function drawPlayer(){const p=iso(P.x,P.y);const X=snap(p.x)+ox,fishing=F.st!=='idle';

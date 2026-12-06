@@ -56,8 +56,8 @@ const AZ=ZC.bio==='anzol',TC=AZ?['#3e7a30','#6aac50','#7abc5a']:[sh(BASE[3],-.3)
  gl.drawImage(tops,0,0);
  gl.drawImage(details,0,0);
  // sombras dos objetos assadas no chão
- gl.fillStyle='rgba(10,20,10,.25)';
- const shadow=(x,y,w,h)=>{const[cx,cy]=isoP(x,y);for(let k=-h;k<=h;k++){const ww=Math.round(w*Math.sqrt(1-(k/(h+.5))**2));gl.fillRect(Math.round(cx-ww+3),Math.round(cy-TH+k+1),ww*2,1)}};
+ gl.fillStyle='rgba(41,39,28,.26)';
+ const shadow=(x,y,w,h)=>{const[cx,cy]=isoP(x,y);for(let k=-h;k<=h;k++){const ww=Math.round(w*Math.sqrt(1-(k/(h+.5))**2));gl.fillRect(Math.round(cx-ww+4+k),Math.round(cy-TH+k+2),ww*2,1)}};
  for(const o of objs)shadow(o.x+.5,o.y+.5,o.k==='rock'||o.k==='lrock'||o.k==='barrel'||o.k==='crate'?6:o.k==='farol'?10:8,2);
  for(const b of buildings)shadow(b.x+.5,b.y+.5,16,4);
  for(const l of lamps)shadow(l.x,l.y,3,1);
