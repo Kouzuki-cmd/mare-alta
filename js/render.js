@@ -22,7 +22,7 @@ function draw(){
  const L=[];
  for(const o of objs){const p=iso(o.x+.5,o.y+.5);if(!vis(p.x,p.y))continue;L.push({d:o.x+o.y+1,f:()=>{const X=p.x+ox,Y=p.y+oy-TH;
   if(o.k==='tree')ctx.drawImage(treeSpr[o.v],X-11,Y-28);else if(o.k==='pine')ctx.drawImage(pineSpr[o.v],X-9,Y-32);else if(o.k==='palm')ctx.drawImage(palmSpr[o.v],X-11,Y-30);
-  else if(o.k==='barrel')ctx.drawImage(barrelSpr,X-5,Y-12);else if(o.k==='crate')ctx.drawImage(crateSpr,X-5,Y-10);else if(o.k==='farol')ctx.drawImage(night?lhNight:lhDay,X-12,Y-63);else ctx.drawImage(rockSpr,X-7,Y-8)}})}
+  else if(o.k==='barrel')ctx.drawImage(barrelSpr,X-5,Y-12);else if(o.k==='crate')ctx.drawImage(crateSpr,X-5,Y-10);else if(o.k==='farol')ctx.drawImage(night?lhNight:lhDay,X-12,Y-63);else if(o.k==='dead')ctx.drawImage(deadSpr[o.v],X-9,Y-26);else if(o.k==='lrock')ctx.drawImage(lrockSpr,X-8,Y-9);else ctx.drawImage(rockSpr,X-7,Y-8)}})}
  for(const b of buildings){const p=iso(b.x+.5,b.y+.5);if(!vis(p.x,p.y))continue;L.push({d:b.x+b.y+1,f:()=>ctx.drawImage(night?b.sprN:b.spr,p.x+ox-22,p.y+oy-TH-49)})}
  for(const l of lamps){const p=iso(l.x,l.y);if(!vis(p.x,p.y))continue;L.push({d:l.x+l.y,f:()=>ctx.drawImage(night?lampOn:lampOff,p.x+ox-4,p.y+oy-TH-25)})}
  for(const n of npcs){const p=iso(n.x,n.y);if(!vis(p.x,p.y))continue;L.push({d:n.x+n.y,f:()=>{const br=Math.sin(time*2+n.ph)>.6?1:0;blitChar(ctx,charFrame({id:'npc_'+n.b,c:NPCS[n.b].c},false,0,false),p.x+ox,p.y+oy-TH-br,n.face)}})}

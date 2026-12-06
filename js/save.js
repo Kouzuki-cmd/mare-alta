@@ -1,9 +1,9 @@
 /* Maré Alta · save.js */
 // ---------- estado salvo
 const KEY='mareAlta.v1';
-const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'lisa',shake:RMQ?0:1,calm:false,easy:false}};
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,zone:'anzol',opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'lisa',shake:RMQ?0:1,calm:false,easy:false}};
 let S=JSON.parse(JSON.stringify(DEF));
-const VER=1,MIG={/* 1:d=>{...;d.ver=2} quando mudar o formato */};
+const VER=2,MIG={1:d=>{d.zone='anzol'}/* 2:d=>{...} na próxima mudança de formato */};
 let loadFailed=false,saveWarned=false,noSave=false;
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 {let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
@@ -21,6 +21,7 @@ function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  if(!Array.isArray(S.boats))S.boats=[];S.boats=[...new Set(S.boats.filter(id=>BT[id]))];if(!S.boats.includes(S.boatEq))S.boatEq=S.boats[0]||null;
  if(!isObj(S.chars))S.chars={};for(const k in S.chars){if(!CH[k])delete S.chars[k];else S.chars[k]=clamp(num(S.chars[k],1)|0,1,5)}S.chars.ze=S.chars.ze||1;if(!S.chars[S.charEq])S.charEq='ze';
  if(!isObj(S.dex))S.dex={};for(const k in S.dex){const d=S.dex[k];if(!SP[k]||!isObj(d))delete S.dex[k];else{d.n=Math.max(0,num(d.n,0));d.best=Math.max(0,num(d.best,0))}}
+ if(!ZONES[S.zone]||ZONES[S.zone].soon)S.zone='anzol';
  if(typeof S.nick!=='string')S.nick='';S.nick=S.nick.slice(0,16)}
 sanitize();
 function save(){if(noSave)return;try{S.ver=VER;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Não foi possível salvar o progresso neste navegador.'),0)}}}

@@ -19,6 +19,7 @@ addEventListener('keydown',e=>{if(!started)return;const k=CODEK[e.code]||e.key.t
  if(DL.on){if(DL.choices&&['1','2','3'].includes(k))dlgChoice(['shop','talk','bye'][+k-1]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
  if(k==='escape'){if(curPanel)closePanel();else if(F.st!=='idle')cancelLine();return}
  if(curPanel)return;
+ if(k==='m'&&!e.repeat){openWorld();return}
  if(k===' '){if(e.repeat)return;if(F.st==='bite'){startReel();if(F.st==='reel')F.hold=true}else if(F.st==='reel')F.hold=true;else if(F.st==='idle')startCharge();else if(F.st==='wait'){if(F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel')F.hold=true}else cancelLine('Você recolheu a linha.')}return}
  if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='o')openPanel('ajustes');
  if(k==='m'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
@@ -43,7 +44,8 @@ function npcAtScreen(ix,iy){let best=null,bd=1e9;
  if(best)return best;
  for(const b of buildings){if(!npcs.some(q=>q.b===b.id))continue;const p=iso(b.x+.5,b.y+.5),X=p.x+ox,Y=p.y+oy-TH;if(ix>=X-22&&ix<=X+22&&iy>=Y-50&&iy<=Y+6){const d=Math.hypot(ix-X,iy-(Y-22));if(d<bd){bd=d;best=b.id}}}
  return best}
-function findAct(){
+function findAct(){const r=findAct0();if(!atDock())return r;const m='<span class="pk" data-k="m"><b>M</b> · Viajar</span>';if(!r)return{t:m,act:1,f:openWorld};return{...r,t:r.t+' · '+m}}
+function findAct0(){
  if(!P.boat)for(const b of buildings){const n=npcs.find(q=>q.b===b.id);if(Math.hypot(n.x-P.x,n.y-P.y)<1.4||Math.hypot(b.x+.5-P.x,b.y+.5-P.y)<1.7)return{t:`<b>E</b> · Falar com ${NPCS[b.id].n}`,act:1,f:()=>openDialog(b.id)}}
  const tx=Math.floor(P.x),ty=Math.floor(P.y);let best=null,bd=9;
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=tx+dx,Y=ty+dy,d=Math.hypot(X+.5-P.x,Y+.5-P.y);if(d>1.6||d>=bd)continue;
@@ -53,5 +55,5 @@ function findAct(){
  if(best&&P.boat)return{t:'<b>E</b> · Desembarcar',act:1,f:()=>{P.x=best.X+.5;P.y=best.Y+.5;P.boat=false;P.bv=0;path=null;cancelLine();snd(200,.12,'sine',.05)}};
  return null}
 function interact(){if(curAct&&F.st==='idle'&&!DL.on&&!curPanel)curAct.f()}
-$('#prompt').addEventListener('click',interact);
+$('#prompt').addEventListener('click',e=>{if(e.target.closest('[data-k="m"]'))openWorld();else interact()});
 

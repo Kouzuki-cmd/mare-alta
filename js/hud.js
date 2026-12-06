@@ -1,8 +1,10 @@
 /* Maré Alta · hud.js */
 // ---------- minimapa
-const mmc=$('#mmc'),mg=mmc.getContext('2d'),mmBase=mg.createImageData(72,72);
-for(let i=0;i<N*N;i++)mmBase.data.set([...rgb(BASE[map[i]]),255],i*4);
-for(const b of buildings)mmBase.data.set([220,90,50,255],(b.y*N+b.x)*4);
+const mmc=$('#mmc'),mg=mmc.getContext('2d');let mmBase;
+function buildMM(){mmc.width=mmc.height=N;mmBase=mg.createImageData(N,N);
+ for(let i=0;i<N*N;i++)mmBase.data.set([...rgb(BASE[map[i]]),255],i*4);
+ for(const b of buildings)mmBase.data.set([220,90,50,255],(b.y*N+b.x)*4)}
+buildMM();
 function drawMM(){mg.putImageData(mmBase,0,0);for(const s of spots){const X0=Math.floor(s.x),Y0=Math.floor(s.y);if(s.tier<=rod().t){mg.fillStyle='#ffffff';mg.fillRect(X0-1,Y0,3,1);mg.fillRect(X0,Y0-1,1,3)}else{mg.fillStyle='#ff6a5a';mg.fillRect(X0-1,Y0-1,1,1);mg.fillRect(X0+1,Y0-1,1,1);mg.fillRect(X0,Y0,1,1);mg.fillRect(X0-1,Y0+1,1,1);mg.fillRect(X0+1,Y0+1,1,1)}}
  mg.fillStyle='#ffe040';mg.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3)}
 

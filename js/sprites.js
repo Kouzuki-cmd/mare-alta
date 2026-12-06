@@ -1,17 +1,21 @@
 /* Maré Alta · sprites.js */
 // ---------- sprites: paleta aconchegante
-const BASE={0:'#1d5a80',1:'#2e8fb0',4:'#2f8c84',7:'#123659',2:'#e0b872',3:'#5a9444',5:'#7a4e2a',6:'#9a9284'};
+/* paleta de cada bioma: números = tiles; s2..s6 = cor da lateral do bloco de terra */
+const PAL={anzol:{0:'#1d5a80',1:'#2e8fb0',4:'#2f8c84',7:'#123659',2:'#e0b872',3:'#5a9444',5:'#7a4e2a',6:'#9a9284',s2:'#b08a50',s3:'#6a4a30',s5:'#4a2e16',s6:'#6a6458'},
+ fogo:{0:'#26445c',1:'#2f6f88',4:'#3a9a8c',7:'#152a3e',2:'#4e4240',3:'#6e6436',5:'#5a3a22',6:'#5a5250',s2:'#2e2624',s3:'#3e2c22',s5:'#3a2414',s6:'#3a3432'}};
+const BASE=Object.assign({},PAL.anzol);
 const inDia=(x,y)=>Math.abs(x+.5-16)/16+Math.abs(y+.5-8)/8<=1;
 const yb=x=>8+8*(1-Math.abs(x+.5-16)/16)-.5;
 const tileSpr={};
-for(const t of[0,1,4,7])tileSpr[t]=[0,1,2,3].map(f=>{const s=mulberry(t*31+f*7+1),b=BASE[t];return sprite(32,16,(x,y)=>{if(!inDia(x,y))return null;const r=s();if(((x*3+y+f*5)%23===0)&&r<.4)return sh(b,.1);return r<.12?sh(b,-.06):b})});
 // espuma por borda: 0=i-1 1=j-1 2=i+1 3=j+1
 const foamE=[0,1,2,3].map(e=>[0,1].map(v=>{const s=mulberry(900+e*7+v*3);return sprite(32,16,(x,y)=>{if(!inDia(x,y))return null;
  const A=(x+.5-16)/16,B=(y+.5)/8,lx=(A+B)/2,ly=(B-A)/2,d=e===0?lx:e===1?ly:e===2?1-lx:1-ly;
  const lo=e<2?.2:0,hi=e<2?.42:.24,r=s();if(d<lo||d>hi)return null;
  const band=(d-lo)/(hi-lo);return r<(v?.55:.4)*(1-band*.6)?(r<.12?'#ffffff':'#d6f0ff'):null})}));
+function buildTiles(bio){Object.assign(BASE,PAL[bio]||PAL.anzol);
+for(const t of[0,1,4,7])tileSpr[t]=[0,1,2,3].map(f=>{const s=mulberry(t*31+f*7+1),b=BASE[t];return sprite(32,16,(x,y)=>{if(!inDia(x,y))return null;const r=s();if(((x*3+y+f*5)%23===0)&&r<.4)return sh(b,.1);return r<.12?sh(b,-.06):b})});
 for(const t of[2,3,5,6])tileSpr[t]=[0,1,2,3].map(v=>{const s=mulberry(t*91+v*13+5),b=BASE[t];
- const side=t===3?'#6a4a30':t===5?'#4a2e16':t===6?'#6a6458':'#b08a50';
+ const side=BASE['s'+t];
  return sprite(32,16+TH,(x,y)=>{
   if(inDia(x,y)){const r=s();
    if(t===3){if(r<.05)return sh(b,-.18);if(r<.09)return sh(b,.14);if(((x+v)%7===0)&&((y+x)%5===0))return sh(b,-.25);return((x>>2)+(y>>1)+v)%3===0?sh(b,-.05):b}
@@ -19,7 +23,8 @@ for(const t of[2,3,5,6])tileSpr[t]=[0,1,2,3].map(v=>{const s=mulberry(t*91+v*13+
    if(t===5){const p=(Math.floor(x/2)+y)%5;if(p===0)return sh(b,-.38);if(p===1&&(x%9===3))return '#2a1a10';return Math.floor((x/2+y)/5)%2?sh(b,.1):b}
    if(t===6){const m=((x>>2)+(y>>1))%3===0||(x+y*2)%8===0;return m?sh(b,-.2):r<.15?sh(b,.1):b}}
   if(y>8&&y<=yb(x)+TH){const top=y<=yb(x)+1&&t===3;const c=top?sh(b,-.12):side;const strata=(y-Math.floor(yb(x)))===3;return x<16?(strata?sh(c,-.1):c):sh(strata?sh(c,-.1):c,-.24)}
-  return null})});
+  return null})})}
+buildTiles('anzol');
 const treeSpr=[0,1,2].map(v=>{const s=mulberry(50+v),g1=['#3f8034','#4a8c3c','#36763c'][v];return sprite(22,30,(x,y)=>{
  if(x>=10&&x<=11&&y>=21&&y<=29)return x===10?'#6a4424':'#4a2c14';
  const bl=[[11,9,7],[6,14,5],[16,14,5],[11,17,6]];for(const[cx,cy,r]of bl){const d=Math.hypot(x-cx,(y-cy)*1.1);if(d<r){const r2=s(),lit=(x-cx)+(y-cy)<-r*.4;return lit?sh(g1,.2):(x-cx)+(y-cy)>r*.5?sh(g1,-.22):r2<.12?sh(g1,-.12):g1}}return null},'#16301a')});
@@ -28,6 +33,10 @@ const pineSpr=[0,1,2].map(v=>{const g1=['#2e6a3e','#2a6038','#34724a'][v];return
  for(let k=2;k>=0;k--){const top=1+k*8,h=13;if(y>=top&&y<top+h){const hw=(y-top)*.6+1;if(Math.abs(x+.5-9)<=hw){if(y===top+h-1)return sh(g1,-.3);return x<9?(x<9-hw+2?sh(g1,.18):g1):sh(g1,-.2)}}}return null},'#122818')});
 const palmSpr=[0,1].map(v=>sprite(22,32,(x,y)=>{const tx=11+Math.round(Math.sin(y*.18+v)*1.5)-((28-y)/9|0)*(v?1:-1);if(y>=10&&y<=30&&(x===tx||x===tx+1))return(y%3===0)?'#7a5028':'#a07038';
  const cx=11+(v?-2:2),cy=9;if(Math.abs(x-cx)<=1&&y>=10&&y<=11)return '#6a4a1a';for(const[dx,dy]of[[-1,0],[1,0],[-.7,.6],[.7,.6],[0,-1]]){for(let k=1;k<9;k++){const px=Math.round(cx+dx*k),py=Math.round(cy+dy*k*.6+(k*k)*.06);if(x===px&&(y===py||y===py+1))return k<4?'#3a8a3a':y===py?'#5aa848':'#2e7030'}}if(Math.hypot(x-cx,y-cy)<2)return '#5a3a18';return null},'#122818'));
+/* bioma Fogo: árvore queimada com brasa na ponta e rocha de lava */
+const deadSpr=[0,1].map(v=>sprite(18,28,(x,y)=>{const c=x<9?'#4a3a34':'#2e2420';if((x===8||x===9)&&y>=6&&y<=27)return c;
+ for(const[sx,sy,d,L]of[[8,14,-1,7],[9,10,1,6],[8,8,-1,4],[9,18,1,5]])for(let k=1;k<=L;k++){const px=sx+d*k,py=sy-Math.round(k*(.6+v*.15));if(x===px&&y===py)return k===L&&(x+y+v)%3===0?'#ff7a30':c}return null},'#140e0c'));
+const lrockSpr=sprite(16,11,(x,y)=>{const d=Math.hypot((x-8)/7,(y-6)/4.5);if(d>=1)return null;if(Math.abs((x-8)*.5-(y-6))<.6&&d<.75)return '#ff8a2a';return(x+y<11)?'#5a504c':y>8?'#2a2422':'#403836'},'#141010');
 const rockSpr=sprite(14,10,(x,y)=>{const d=Math.hypot((x-7)/6,(y-6)/4);if(d<1)return(x+y<10)?'#a8a49c':y>7?'#6a6862':'#8a8780';return null},'#2a2826');
 const barrelSpr=sprite(10,13,(x,y)=>{if(y<=1&&x>=2&&x<=7)return y===0?'#b07a48':'#8a5a30';if(x>=1&&x<=8&&y>=1&&y<=12){if(y===3||y===10)return '#4a4448';return x<3?'#a06a3a':x>6?'#5e3a1e':'#7a4e2a'}return null},'#1e120a');
 const crateSpr=sprite(11,11,(x,y)=>{if(y<=1)return '#c8945a';if(x===0||x===10||y===2||y===10||x===y-1||x===11-y)return '#6a4424';return x<5?'#a87a48':'#8a6038'},'#1e120a');

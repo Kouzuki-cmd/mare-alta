@@ -5,7 +5,18 @@ const TIERN=['','Novato','Aprendiz','Iniciante','Adepto','Perito','Mestre','Grã
 const TIERC=['','#e6e1d6','#c8b890','#8fd46a','#5aa0f0','#e070e0','#f0a040','#f0e060','#ffffff'];
 const FAME_REQ=[0,0,150,1000,3000,8000,20000,50000,120000];
 const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,1400],RARM=[1,1.8,3.5,7,15];
-const ZINFO={lago:{n:'Lago Sereno',t:[1,3]},costa:{n:'Costa Dourada',t:[1,4]},mar:{n:'Mar Aberto',t:[4,6]},abismo:{n:'Abismo Azul',t:[6,8]}};
+const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
+/* zonas (mapas). w = águas da zona: nome, tiers dos cardumes e quantos cardumes. cls = classe de barco pra chegar. soon = ainda não construída */
+const ZONES={
+ anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:72,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:5},costa:{n:'Costa Dourada',t:[1,4],q:7},mar:{n:'Mar Aberto',t:[4,6],q:6},abismo:{n:'Abismo Azul',t:[6,8],q:5}}},
+ fogo1:{n:'Ilha Brasa',bio:'fogo',tier:1,N:88,cls:1,seed:101,w:{lago:{n:'Lagoa Termal',t:[1,3],q:6},costa:{n:'Costa de Cinzas',t:[1,3],q:8},mar:{n:'Mar Fumegante',t:[2,3],q:7}}},
+ fogo2:{n:'Caldeira Rubra',bio:'fogo',tier:2,cls:2,ft:[3,6],soon:1},fogo3:{n:'Coração do Vulcão',bio:'fogo',tier:3,cls:3,ft:[6,8],soon:1},
+ gelo1:{n:'Ilha Geada',bio:'gelo',tier:1,cls:1,ft:[1,3],soon:1},gelo2:{n:'Fiorde Cristal',bio:'gelo',tier:2,cls:2,ft:[3,6],soon:1},gelo3:{n:'Trono Glacial',bio:'gelo',tier:3,cls:3,ft:[6,8],soon:1},
+ floresta1:{n:'Bosque Ribeirinho',bio:'floresta',tier:1,cls:1,ft:[1,3],soon:1},floresta2:{n:'Mata Profunda',bio:'floresta',tier:2,cls:2,ft:[3,6],soon:1},floresta3:{n:'Selva Ancestral',bio:'floresta',tier:3,cls:3,ft:[6,8],soon:1},
+ pantano1:{n:'Brejo Manso',bio:'pantano',tier:1,cls:1,ft:[1,3],soon:1},pantano2:{n:'Charco Sombrio',bio:'pantano',tier:2,cls:2,ft:[3,6],soon:1},pantano3:{n:'Pântano Abissal',bio:'pantano',tier:3,cls:3,ft:[6,8],soon:1}};
+for(const k in ZONES)ZONES[k].id=k;
+const ZINFO=ZONES.anzol.w;
+const HAB={lago:'Lago',costa:'Costa',mar:'Alto mar',abismo:'Abismo'};
 const FISH=[
 ['lambari','Lambari','lago',1,0,'normal','#b9c4c9','#eef3f5','#e0a040',.05,.2],
 ['tilapia','Tilápia','lago',1,0,'round','#7c8f8a','#c9d6cf','#56665f',.4,2],
@@ -39,9 +50,25 @@ const FISH=[
 ['fantasma','Peixe-Fantasma','abismo',8,2,'long','#d8e8f0','#ffffff','#a0c8e0',3,20],
 ['celacanto','Celacanto','abismo',8,3,'normal','#3a4a6a','#8a9aba','#5a6a8a',40,90],
 ['kraken','Kraken Bebê','abismo',8,4,'squid','#8a3ab0','#d0a0f0','#ff60c0',200,1000],
-].map(([id,n,z,t,r,shape,b,be,f,k0,k1])=>({id,n,z,t,r,shape,b,be,f,k0,k1}));
+].map(([id,n,z,t,r,shape,b,be,f,k0,k1])=>({id,n,z,t,r,shape,b,be,f,k0,k1,bio:'anzol'}));
+/* peixes do bioma Fogo (Ilha Brasa, T1–T3) */
+FISH.push(...[
+['brasinha','Brasinha','lago',1,0,'normal','#d05a30','#f8b070','#f0d040',.05,.3],
+['carpa_cinza','Carpa-Cinza','lago',2,0,'round','#6a6260','#b8aca4','#e05a2a',1,5],
+['salamandra','Peixe-Salamandra','lago',3,2,'eel','#c03a20','#f09040','#ffd040',.5,3],
+['tainha_rubra','Tainha-Rubra','costa',1,0,'normal','#b04a3a','#f0c0a8','#7a2a20',.5,3],
+['obsidiana','Peixe-Obsidiana','costa',2,1,'normal','#2a2228','#5a4a58','#ff7040',.5,4],
+['baiacu_lava','Baiacu-de-Lava','costa',3,2,'round','#e06020','#ffd080','#a02010',.3,2],
+['cavala_fogo','Cavala-de-Fogo','mar',2,1,'long','#c04030','#f8d0b0','#ff9030',.5,3],
+['dourado_brasa','Dourado-Brasa','mar',3,1,'normal','#f0a020','#fff0a0','#d04020',4,20],
+['fenix','Peixe-Fênix','mar',3,4,'long','#ff6020','#ffe060','#ff2050',2,12],
+].map(([id,n,z,t,r,shape,b,be,f,k0,k1])=>({id,n,z,t,r,shape,b,be,f,k0,k1,bio:'fogo'})));
+const AFISH=FISH.filter(f=>f.bio==='anzol');
 const JUNK=[{id:'alga',n:'Alga Marinha',shape:'weed',v:3},{id:'bota',n:'Bota Velha',shape:'boot',v:1},{id:'garrafa',n:'Garrafa com Mensagem',shape:'bottle',v:150}].map(j=>({...j,z:'*',t:1,r:-1,k0:.3,k1:.6,junk:true}));
 const SP={};[...FISH,...JUNK].forEach(f=>SP[f.id]=f);
+const fishWater=f=>{const z=Object.values(ZONES).find(q=>q.bio===f.bio&&q.w&&q.w[f.z]);return z?z.w[f.z].n:(HAB[f.z]||'')};
+/* grupos da Coleção: um por bioma + água */
+const DEXG=[];{const seen=new Set();for(const k in ZONES){const Z=ZONES[k];if(!Z.w)continue;for(const z in Z.w){const key=Z.bio+z;if(seen.has(key)||!FISH.some(f=>f.bio===Z.bio&&f.z===z))continue;seen.add(key);DEXG.push({bio:Z.bio,z,h:Z.bio==='anzol'?Z.w[z].n:BIOMES[Z.bio].ic+' '+BIOMES[Z.bio].n+' · '+Z.w[z].n})}}}
 const QUAL=[{n:'Normal',c:'#d6d0c4'},{n:'Boa',c:'#7fe07f'},{n:'Excepcional',c:'#6cbcff'},{n:'Excelente',c:'#d08cff'},{n:'Obra-prima',c:'#ffcc4a'}];
 const QW=[60,25,10,4,1];
 const RODP=[0,40,250,900,3000,9000,25000,40000,90000];

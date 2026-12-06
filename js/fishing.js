@@ -10,9 +10,9 @@ function rollFish(spot){
  if(Math.random()<.1)return SP[Math.random()<.08?'garrafa':spot.z==='lago'?'bota':(Math.random()<.6?'alga':'bota')];
  const L=luckFor(spot.z),w=[60,25*(1+L*.5),10*(1+L),4*(1+L*1.5),1*(1+L*2)];
  let sum=w.reduce((a,b)=>a+b),r=Math.random()*sum,rar=0;for(;rar<4;rar++){r-=w[rar];if(r<0)break}
- for(let rr=rar;rr>=0;rr--){const c=FISH.filter(f=>f.z===spot.z&&f.r===rr&&f.t<=spot.tier&&f.t>=spot.tier-2);if(c.length)return pick(c)}
+ for(let rr=rar;rr>=0;rr--){const c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.r===rr&&f.t<=spot.tier&&f.t>=spot.tier-2);if(c.length)return pick(c)}
  // se a raridade sorteada não existe nesse tier, cai para o peixe MAIS COMUM disponível (nunca para um aleatório)
- let c=FISH.filter(f=>f.z===spot.z&&f.t<=spot.tier&&f.t>=spot.tier-2);if(!c.length)c=FISH.filter(f=>f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.z===spot.z);
+ let c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier&&f.t>=spot.tier-2);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z&&f.t<=spot.tier);if(!c.length)c=FISH.filter(f=>f.bio===ZC.bio&&f.z===spot.z);
  const m=Math.min(...c.map(f=>f.r));return pick(c.filter(f=>f.r===m))}
 function startCharge(){if(F.st!=='idle')return;if(S.bag.length>=bagCap()){pDown=false;if(time-lastWarn>2){errSfx();toast('Bolsa cheia! Venda seus peixes no Mercado antes de pescar.');lastWarn=time}return}F.st='charge';F.pow=0;F.q=0;path=null;$('#charge').classList.remove('hide')}
 function cast(){$('#charge').classList.add('hide');updMouseW();const st=rodStats(rod()),tg=lastInput==='kb'?kbAim():{x:mouse.wx,y:mouse.wy};let dx=tg.x-P.x,dy=tg.y-P.y;const L=Math.hypot(dx,dy)||1;
@@ -41,7 +41,7 @@ function startReel(){const s=F.spot;const f=rollFish(s);
  $('#rhint2').textContent='T'+f.t;$('#rhint2').style.color=TIERC[f.t];
  $('#reel').classList.remove('hide');snd(520,.1,'square',.06)}
 function useSpot(s){s.ch--;if(s.ch<=0){spots.splice(spots.indexOf(s),1);respawnQ.push({z:s.z,t:time+(zoneOpen(s.z)&&fishableIn(s.z)<MIN_FISHABLE?6+Math.random()*4:20+Math.random()*15)})}}
-function ensureFishable(){const t=rod().t;for(const z in ZINFO){if(!zoneOpen(z)||fishableIn(z)>=MIN_FISHABLE)continue;const[a,b]=ZINFO[z].t;const c=spots.filter(s=>s.z===z&&s.tier>t&&s!==F.spot).sort((p,q)=>Math.hypot(p.x-P.x,p.y-P.y)-Math.hypot(q.x-P.x,q.y-P.y));const sp=c[c.length-1];if(sp)sp.tier=a+Math.floor(Math.random()*(Math.min(b,t)-a+1))}}
+function ensureFishable(){const t=rod().t;for(const z in ZC.w){if(!zoneOpen(z)||fishableIn(z)>=MIN_FISHABLE)continue;const[a,b]=zt(z);const c=spots.filter(s=>s.z===z&&s.tier>t&&s!==F.spot).sort((p,q)=>Math.hypot(p.x-P.x,p.y-P.y)-Math.hypot(q.x-P.x,q.y-P.y));const sp=c[c.length-1];if(sp)sp.tier=a+Math.floor(Math.random()*(Math.min(b,t)-a+1))}}
 let catchTimer=null,tutT=0;
 function giveCatch(f,kg,z){
  if(S.bag.length>=bagCap()){toast('Bolsa cheia! Venda seus peixes no Mercado.');return}

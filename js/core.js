@@ -36,5 +36,5 @@ function noise2(seed,G=9,N=72){const s=mulberry(seed),g=[];for(let i=0;i<(G+1)*(
 
 // constantes do mapa (usadas pelos sprites e pelo mundo)
 const ICONS={mercado:[['.xxx.x','xxxxxx','.xxx.x'],'#c8d8e0'],varas:[['....x.','..xx..','xx....'],'#e0c060'],taverna:[['wwww.','yyyyy','yyyy.y','yyyy.'],'#ffc940'],estaleiro:[['..x..','.xxx.','..x..','x.x.x','.xxx.'],'#d0d4d8']};
-const N=72,CX=36,CY=36,TH=4;
+let N=72,CX=36,CY=36;const TH=4;
 const T={DEEP:0,SHAL:1,SAND:2,GRASS:3,LAKE:4,DOCK:5,ROAD:6,ABYSS:7};

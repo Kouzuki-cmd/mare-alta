@@ -55,7 +55,10 @@ Cada peixe tem bioma, tier e **habitat**: lago, rio, mangue, costa, recife, alto
 Clima e iscas, missões dos lojistas, recompensas da jornada, torneios de pesca e o app de PC (Tauri).
 
 ## Fases
-1. 🔨 **Fundação:** dividir o código, tirar o suporte a celular, criar o sistema de mapas por zona (viagem e carregamento) e habitats, preparar o save pra crescer (versão 2).
+1. ✅ **Fundação:** dividir o código, tirar o suporte a celular, criar o sistema de mapas por zona (viagem e carregamento) e habitats, preparar o save pra crescer (versão 2).
+   - Feito: código em `css/` e `js/`; só PC; câmera mais distante em tela cheia; zonas em `ZONES` (`js/data.js`) com águas, tiers e cardumes por mapa; cada peixe tem `bio` (bioma) e `z` (habitat); mapa-múndi no cais (tecla **M**) com tela de viagem; save versão 2 lembra a ilha atual (`S.zone`).
+   - Ilha de teste: **Ilha Brasa** (Fogo T1) com 9 peixes de fogo. Os outros 11 mapas aparecem como "Em breve".
+   - Pendente pra decidir: a Ilha do Anzol ainda tem peixes T1–T8 (pra não tirar conteúdo de quem já joga). Quando os biomas estiverem prontos, ela passa a ser só T1–T3.
 2. ⬜ **Peso, porão, descarregar e armazém** + frescor e gelo (com picareta).
 3. ⬜ **Primeiro bioma completo** (3 mapas) com peixes novos, pra testar o ciclo inteiro.
 4. ⬜ **Caça + artesão de couro + bolsas sob encomenda.**
