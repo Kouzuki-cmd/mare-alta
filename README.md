@@ -4,7 +4,9 @@ Um jogo de pesca em pixel art com câmera isométrica, feito num único arquivo 
 
 ## Como jogar
 
-Abra o `index.html` no navegador. Não precisa instalar nada.
+**Jogue online:** https://kouzuki-cmd.github.io/mare-alta/
+
+Ou abra o `index.html` no navegador. Não precisa instalar nada.
 
 - **WASD** ou clique no chão para andar · **E** para falar e interagir
 - **Segure o clique** mirando um cardume para carregar o arremesso
