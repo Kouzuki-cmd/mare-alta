@@ -165,3 +165,4 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 .acv{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:8px;border:1px solid rgba(255,220,160,.14);border-radius:3px;background:rgba(255,220,160,.04);font-size:13px}
 .acv>i{font-style:normal;font-size:18px;opacity:.5}.acv b{display:block;font-size:14px;color:var(--cream2)}.acv small{display:block;color:var(--cream2)}
 .acv.ok{border-color:var(--gold);background:rgba(242,195,91,.12)}.acv.ok>i{opacity:1}.acv.ok b{color:var(--gold)}
+.reveal.peek{position:sticky;top:-14px;z-index:2;background:var(--panel2);box-shadow:0 6px 10px rgba(0,0,0,.5)}
