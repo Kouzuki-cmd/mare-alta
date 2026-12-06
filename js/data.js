@@ -96,8 +96,9 @@ const CHARS=[
 ];
 const CHW=[55,28,12,4,1];
 const CH={};CHARS.forEach(c=>CH[c.id]=c);
+/* gift: não se vende, é prêmio das missões iniciais (p fica só pra conversão de saves antigos) */
 const BOATS=[
-{id:'jangada',n:'Jangada',p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto e às ilhas T1 (como a Ilha Brasa).'},
+{id:'jangada',n:'Jangada',gift:1,p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto e às ilhas T1 (como a Ilha Brasa).'},
 {id:'bote',n:'Bote a Vela',p:6000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo Azul.'},
 {id:'traineira',n:'Traineira Real',p:50000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
 ];
