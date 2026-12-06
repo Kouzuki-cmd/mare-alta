@@ -32,8 +32,8 @@ function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');ret
 function hudSlow(){updGoal();checkAch();$('#hplay').textContent='⏱ '+playTxt();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite +sorte':''}`;
  const z=zoneAt(P.x,P.y);let t;
  if(P.boat&&z&&ZC.w[z])t=`${ZC.w[z].n} · cardumes T${zt(z)[0]}–T${zt(z)[1]}`;
- else if(ZC.id!=='anzol')t=atDock()?`Cais · ${ZC.n}`:ZC.w.lago&&Math.hypot(P.x-LX,P.y-LY)<7?`Margem da ${ZC.w.lago.n}`:ZC.n;
- else{const lake=Math.hypot(P.x-LX,P.y-LY)<7;t=Math.hypot(P.x-CX-3,P.y-CY)<5?'Vila do Anzol':lake?'Margem do Lago Sereno':Math.hypot(P.x-LH0.x,P.y-LH0.y)<5?'Farol do Anzol':'Ilha do Anzol · Costa Dourada à vista'}
+ else if(ZC.id!=='anzol')t=atDock()?`Cais · ${ZC.n}`:ZC.w.lago&&Math.hypot(P.x-LX,P.y-LY)<LR+4?`Margem da ${ZC.w.lago.n}`:ZC.n;
+ else{const lake=Math.hypot(P.x-LX,P.y-LY)<LR+4;t=Math.hypot(P.x-VX-3,P.y-CY)<6?'Vila do Anzol':lake?'Margem do Lago Sereno':Math.hypot(P.x-LH0.x,P.y-LH0.y)<5?'Farol do Anzol':'Ilha do Anzol · Costa Dourada à vista'}
  if(t!==zoneTxt){zoneTxt=t;$('#zone').textContent=t}if(started){const w=pickTrack();if(w!==mus.cand){mus.cand=w;mus.candT=time}if(time-mus.candT>=2)setTrack(w)}}// só troca a trilha se a zona ficar estável por 2s
 function toast(m){const d=document.createElement('div');d.className='toast dark';d.textContent=m;$('#toasts').appendChild(d);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>d.classList.add('out'),3050);setTimeout(()=>d.remove(),3400)}
 

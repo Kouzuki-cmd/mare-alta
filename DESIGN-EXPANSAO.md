@@ -10,6 +10,7 @@ Documento vivo: o que a gente decidiu junto, e o que já foi feito. ✅ = pronto
 - **Cardumes de tier alto são raros**, quase como no Albion (sem exagero, porque é solo). Ficam espalhados pelo mar inteiro: você está navegando e de repente acha um T8. Cada água tem uma raridade (`rar`): cada tier acima aparece `rar` vezes o anterior, ou pesos fixos (`tw`). Abismo: T6 80%, T7 16%, T8 4%.
 - **Começo do jogo leve:** T2 pede 80 de fama e vara de 100 moedas; T3 pede 400 de fama e vara de 350. A Jangada é presente do Silas, com diálogo próprio, ao completar as 5 primeiras missões (até a vara T3). Lago: T1 50%, T2 35%, T3 15%. Costa: T1 45%, T2 33%, T3 16%, T4 6%.
 - **Ritmo Equilibrado:** fama e moedas chegam quase juntas em cada tier. Fama T4–T8: 2.500, 9.000, 27.000, 80.000, 200.000. Varas T4–T8: 1.700, 6.000, 16.000, 42.000, 105.000. Bote 6.000 e Traineira 50.000. Na simulação, do zero até ter tudo leva umas 4 horas.
+- **Ilhas grandes:** raio de ~45 tiles no Anzol e ~58 na Brasa (`isle` em `ZONES`), em mapas de 420×420, com vila e lago perto do cais, trilhas, matas, clareiras e lagoas. As próximas ilhas usam o mesmo gerador (`genIsle`). As clareiras são espaço para povoados, casa, caça e missões.
 - **Conquistas** (tecla J, `js/achievements.js`): todas medem evolução e ficam em `S.ach`. **Tempo de jogo** em `S.play` e moedas ganhas com vendas em `S.earned`, já pensando nos rankings.
 
 ## Mundo: biomas e tiers (estilo Albion)

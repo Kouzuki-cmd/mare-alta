@@ -42,7 +42,7 @@ const PANELS={
   h+=`</div><h3>Fama e tiers</h3><p class="sub">Toda captura rende fama. Cada tier de Pescador libera as varas daquele tier na Elara, e a vara define até qual tier de cardume você consegue pescar.</p><div class="row"><b>Nível ${level(f)} · ${fmt(f)} fama</b><span>Tempo de jogo: ${playTxt()}</span><span>${tr<8?`Próximo: T${tr+1} em ${fmt(FAME_REQ[tr+1]-f)} fama`:'Ápice: Pescador Ancião!'}</span></div><div class="tiers">`;
   for(let t=1;t<=8;t++)h+=`<div class="tier ${tr>=t?'ok':''}"><b style="color:${tr>=t?TIERC[t]:'inherit'}">T${t}</b>${TIERN[t]}<br><small>${fmt(FAME_REQ[t])}</small></div>`;
   h+='</div><h3>As 4 águas e suas especializações</h3><p class="sub">O <b>Lago Sereno</b> e a <b>Costa Dourada</b> ficam na ilha inicial e dá pra pescar a pé. As outras duas precisam de barco. Pescar numa água sobe a especialização dela: mais sorte e faixa verde maior ali.</p>';
-  const WD={lago:'Lago no meio da ilha, perto da vila',costa:'Água rasa em volta da ilha, pela praia e pelo cais',mar:'Água azul escura, longe da ilha',abismo:'Água quase preta, nas bordas do mapa'};
+  const WD={lago:'Lago grande ao lado da vila e lagoas espalhadas pela ilha',costa:'Água rasa em volta da ilha, pela praia e pelo cais',mar:'Água azul escura, longe da ilha',abismo:'Água quase preta, nas bordas do mapa'};
   /* acesso de cada água a partir dos dados: barco necessário + vara mínima (equipada) */
   const access=z=>{const bc=z==='mar'?1:z==='abismo'?ABYSS_CLS:0,bt=bc?boatCls(bc):null,need=minRod(z),haveB=!bc||S.boats.some(b=>BT[b].t>=bc),haveR=hasRod(need),eqR=rod().t>=need,miss=[];
    if(!haveB)miss.push((bc===1?'falta a ':'falta o ')+bt.n);if(!haveR)miss.push('falta vara T'+need);else if(!eqR&&need>1)miss.push('equipe a vara T'+need+' na Bolsa');

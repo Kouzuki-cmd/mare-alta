@@ -1,6 +1,6 @@
 /* Maré Alta · player.js */
 // ---------- jogador e câmera
-const P={x:ZC.id==='anzol'?CX+3.5:dockX0+1.5,y:ZC.id==='anzol'?CY+.5:DY+.5,face:1,up:false,walk:0,boat:false};
+const P={x:ZC.id==='anzol'?VX+3.5:dockX0+1.5,y:ZC.id==='anzol'?CY+.5:DY+.5,face:1,up:false,walk:0,boat:false};
 const cam={x:0,y:0},CAM_LERP=7;let camLead=0;
 const CAM_CAST_LEAD=.35,BITE_BUF=.15,HITSTOP=.06,BOAT_ACCEL=3;let shk=0,hitStop=0,mark=null;const MOTION=()=>S.opt.calm?0:S.opt.shake;function addShake(a){shk=Math.max(shk,a*MOTION())}
 function camTarget(pi){if(F.st==='idle'||F.st==='charge')return pi;const b=iso(F.tx,F.ty);return{x:pi.x+(b.x-pi.x)*CAM_CAST_LEAD,y:pi.y+(b.y-pi.y)*CAM_CAST_LEAD}}const iso=(x,y)=>({x:(x-y)*16,y:(x+y)*8});

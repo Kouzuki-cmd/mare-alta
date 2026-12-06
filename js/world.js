@@ -5,7 +5,7 @@ let map=new Uint8Array(N*N);
 const at=(x,y)=>(x<0||y<0||x>=N||y>=N)?T.ABYSS:map[y*N+x];
 const set=(x,y,t)=>{if(x>=0&&y>=0&&x<N&&y<N)map[y*N+x]=t};
 const solid=new Set(),objs=[],buildings=[],lamps=[],npcs=[];
-let DY,dockX0,dockEnd,LH0={x:0,y:0},LX=CX-6,LY=CY-4.5;
+let DY,dockX0,dockEnd,LH0={x:0,y:0},LX=CX,LY=CY,LR=9,VX=CX;/* LX,LY,LR: lago principal · VX: canto da vila */
 let ZC=ZONES.anzol;
 
 /* limpa tudo e prepara um mapa novo de n×n */
@@ -22,51 +22,61 @@ function shoreAndDepth(abyssR){
 function makeDock(x0){DY=CY+1;let x=x0;while(FOOT.has(at(x,DY))){set(x,DY,T.ROAD);x++}
  dockX0=x;for(let k=0;k<5;k++)set(x+k,DY,T.DOCK);dockEnd=x+4}
 
+/* ---------- formas do terreno (usadas por todas as ilhas) */
+/* ilha: raio médio R0, litoral irregular em duas escalas, faixa de areia de largura sand */
+function landShape(seed,R0,amp,sand){const D=R0*3.4,o=(N-D)/2,A=noise2(seed,7,D),B=noise2(seed+31,22,D);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-CX,y+.5-CY);if(d>R0*1.6){map[y*N+x]=T.DEEP;continue}const b=B(x-o,y-o),r=Math.max(R0*.65,R0+(A(x-o,y-o)-.5)*amp+(b-.5)*amp*.35);map[y*N+x]=d<r-sand*(.7+b*.6)?T.GRASS:d<r?T.SAND:T.DEEP}}
+/* lago arredondado com borda irregular (só em cima de capim) */
+function pond(seed,px,py,r){const B=noise2(seed,9,40);for(let y=Math.floor(py-r*1.5);y<=py+r*1.5;y++)for(let x=Math.floor(px-r*1.5);x<=px+r*1.5;x++)if(at(x,y)===T.GRASS&&Math.hypot(x+.5-px,(y+.5-py)*1.1)<r+(B(x-px+20,y-py+20)-.5)*r*.7)set(x,y,T.LAKE)}
+/* trilha curva de a até b passando perto de c; só pinta onde dá pra andar */
+function trail(a,c,b){for(let k=0;k<=400;k++){const t=k/400,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0]+Math.sin(t*19)*.8,y=u*u*a[1]+2*u*t*c[1]+t*t*b[1]+Math.cos(t*15)*.8;for(const[i,j]of[[0,0],[1,0],[0,1]]){const X=Math.floor(x+i),Y=Math.floor(y+j);if(at(X,Y)===T.GRASS)set(X,Y,T.ROAD)}}}
+/* mata por ruído: trechos fechados, trechos ralos e clareiras. kinds = [[tipo, chance acumulada]...] */
+function scatter(R,seed,tile,kinds,lo,hi,free){const D=N,F=noise2(seed,Math.round(N/11),D);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(at(x,y)!==tile||!free(x,y))continue;const f=clamp((F(x,y)-.42)*3.2,0,1);if(R()>=lo+(hi-lo)*f)continue;const r=R(),k=kinds.find(e=>r<=e[1])[0];solid.add(y*N+x);objs.push({x,y,k,v:R()*(k==='tree'||k==='pine'?3:2)|0})}}
+const nearT=(x,y,t)=>[[1,0],[0,1],[-1,0],[0,-1]].some(([a,b])=>at(x+a,y+b)===t);
+
 function genAnzol(){
- LX=CX-6;LY=CY-4.5;
- const o=(N-72)/2,A0=noise2(11),B0=noise2(23),nA=(x,y)=>A0(x-o,y-o),nB=(x,y)=>B0(x-o,y-o),R=mulberry(4242),RN=()=>(R()*72|0)+o;/* o: desloca tudo pro centro do mapa maior, a ilha fica igual */
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),r=Math.max(9,13.5+(nA(x,y)-.5)*10);map[y*N+x]=d<r-2.2?T.GRASS:d<r?T.SAND:T.DEEP}
- for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-LX,(y+.5-LY)*1.1)<3.3+(nB(x,y)-.5)*2.4)map[y*N+x]=T.LAKE;
- shoreAndDepth(38);
- for(let y=CY-2;y<=CY+3;y++)for(let x=CX+1;x<=CX+5;x++)set(x,y,T.ROAD);
- makeDock(CX+6);
+ const R=mulberry(4242);landShape(11,ZC.isle,24,4);DY=CY+1;
+ /* a vila fica perto do litoral leste, a poucos passos do cais */
+ let sx=CX;while(FOOT.has(at(sx,DY)))sx++;VX=sx-14;LX=VX-15;LY=CY-8;LR=9;
+ pond(23,LX,LY,LR);pond(37,CX-21,CY-7,5.5);pond(41,CX-7,CY+27,4.5);
+ shoreAndDepth(ZC.abyss);
+ for(let y=CY-2;y<=CY+3;y++)for(let x=VX+1;x<=VX+5;x++)set(x,y,T.ROAD);
+ makeDock(VX+6);
  const B=(id,n,bx,by,wall,roof,nx,ny)=>{if(!FOOT.has(at(bx,by)))set(bx,by,T.SAND);buildings.push({id,n,x:bx,y:by,spr:house(wall,roof,id,0),sprN:house(wall,roof,id,1)});solid.add(by*N+bx);
   /* se o lugar pedido fica atrás da casa (escondido), tenta um chão livre na frente */
   if(nx+ny<0)for(const[a,b2]of[[.1,1.15],[1.15,.1],[1.15,1.15]]){const X=Math.floor(bx+.5+a),Y=Math.floor(by+.5+b2);if(FOOT.has(at(X,Y))&&!solid.has(Y*N+X)){nx=a;ny=b2;break}}
   npcs.push({b:id,x:bx+.5+nx,y:by+.5+ny,face:1,ph:Math.random()*6})};
- B('mercado','Mercado de Peixes',CX+1,CY-2,'#e8dcc0','#3a6aa8',.1,1.15);
- B('varas','Ferreiro de Varas',CX+4,CY-2,'#dccfb0','#5a4a44',.1,1.15);
- B('taverna','Taverna da Sereia',CX+1,CY+3,'#e4d4b4','#a8452e',1.1,-.2);
+ B('mercado','Mercado de Peixes',VX+1,CY-2,'#e8dcc0','#3a6aa8',.1,1.15);
+ B('varas','Ferreiro de Varas',VX+4,CY-2,'#dccfb0','#5a4a44',.1,1.15);
+ B('taverna','Taverna da Sereia',VX+1,CY+3,'#e4d4b4','#a8452e',1.1,-.2);
  B('estaleiro','Estaleiro do Porto',dockX0-1,DY+1,'#d4c4a0','#6a4a2a',-.1,-.95);
- const nearVillage=(x,y)=>x>=CX-1&&x<=CX+7&&y>=CY-4&&y<=CY+5;
+ const nearVillage=(x,y)=>x>=VX-1&&x<=VX+7&&y>=CY-4&&y<=CY+5;
  /* farol: ponto de terra mais ao "norte" da tela, beirando a água */
  let best=null;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!FOOT.has(at(x,y))||solid.has(y*N+x)||nearVillage(x,y))continue;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>SEA.has(at(x+a,y+b))))continue;const s=x+y+Math.abs(x-y)*.3;if(!best||s<best.s)best={x,y,s}}
  if(best){solid.add(best.y*N+best.x);LH0={x:best.x+.5,y:best.y+.5};objs.push({x:best.x,y:best.y,k:'farol'})}
+ /* trilhas: da vila até o farol e até a praia do oeste */
+ trail([VX+2,CY-2],[VX-2,CY-34],[LH0.x+2,LH0.y+2]);trail([VX+1,CY+2],[CX,CY+20],[CX-ZC.isle,CY+4]);
  /* lampiões */
- for(const[lx,ly]of[[CX+5.5,CY-1.5],[CX+5.5,CY+3.5],[CX+2.6,CY-1.4],[CX+.6,CY+.6],[dockX0+1.5,DY+.15],[dockEnd+.5,DY+.15]])lamps.push({x:lx,y:ly});
+ for(const[lx,ly]of[[VX+5.5,CY-1.5],[VX+5.5,CY+3.5],[VX+2.6,CY-1.4],[VX+.6,CY+.6],[dockX0+1.5,DY+.15],[dockEnd+.5,DY+.15]])lamps.push({x:lx,y:ly});
  /* barris e caixotes */
- for(const[px,py,k]of[[CX,CY-2,'barrel'],[CX,CY-1,'crate'],[CX+6,CY-2,'barrel'],[CX+6,CY+3,'crate'],[CX,CY+3,'barrel'],[dockX0-2,DY+1,'crate'],[dockX0-2,DY-1,'barrel'],[dockX0-1,DY-1,'crate']]){if(FOOT.has(at(px,py))&&!solid.has(py*N+px)&&py!==DY){solid.add(py*N+px);objs.push({x:px,y:py,k})}}
- const free=(x,y)=>!solid.has(y*N+x)&&!nearVillage(x,y)&&Math.abs(y-DY)>1;
- let n=0;for(let k=0;k<1200&&n<70;k++){const x=RN(),y=RN();if(at(x,y)===T.GRASS&&free(x,y)&&at(x+1,y)!==T.LAKE&&at(x,y+1)!==T.LAKE){solid.add(y*N+x);const r=R();objs.push({x,y,k:r<.5?'pine':r<.9?'tree':'rock',v:R()*3|0});n++}}
- n=0;for(let k=0;k<900&&n<16;k++){const x=RN(),y=RN();if(at(x,y)===T.SAND&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:'palm',v:R()*2|0});n++}}
+ for(const[px,py,k]of[[VX,CY-2,'barrel'],[VX,CY-1,'crate'],[VX+6,CY-2,'barrel'],[VX+6,CY+3,'crate'],[VX,CY+3,'barrel'],[dockX0-2,DY+1,'crate'],[dockX0-2,DY-1,'barrel'],[dockX0-1,DY-1,'crate']]){if(FOOT.has(at(px,py))&&!solid.has(py*N+px)&&py!==DY){solid.add(py*N+px);objs.push({x:px,y:py,k})}}
+ const free=(x,y)=>!solid.has(y*N+x)&&!nearVillage(x,y)&&!(Math.abs(y-DY)<2&&x>VX)&&!nearT(x,y,T.LAKE)&&!nearT(x,y,T.ROAD);
+ scatter(R,77,T.GRASS,[['pine',.5],['tree',.92],['rock',1]],.03,.3,free);
+ scatter(R,91,T.SAND,[['palm',.9],['rock',1]],.03,.09,(x,y)=>free(x,y)&&!nearT(x,y,T.SHAL));
 }
 
 /* objetos de cada bioma: [no capim, na areia] */
-const BIO_OBJ={fogo:{grass:[['dead',.55],['lrock',.85],['rock',1]],sand:[['lrock',.7],['rock',1]],nG:120,nS:30}};
+const BIO_OBJ={fogo:{grass:[['dead',.55],['lrock',.85],['rock',1]],sand:[['lrock',.7],['rock',1]]}};
 
-/* ilha grande genérica: forma por ruído, um lago, cais a leste */
+/* ilha grande genérica: litoral por ruído, lagos, cais a leste e uma estrada do centro até ele */
 function genIsle(Z){
- const o=(N-88)/2,A0=noise2(Z.seed,9,88),B0=noise2(Z.seed+7,9,88),nA=(x,y)=>A0(x-o,y-o),nB=(x,y)=>B0(x-o,y-o),R=mulberry(Z.seed*13),R0=Z.isle||24;
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-CX,y+.5-CY),r=Math.max(12,R0+(nA(x,y)-.5)*14);map[y*N+x]=d<r-2.5?T.GRASS:d<r?T.SAND:T.DEEP}
- LX=CX-8;LY=CY-5;
- if(Z.w.lago)for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-LX,(y+.5-LY)*1.1)<4.2+(nB(x,y)-.5)*3)map[y*N+x]=T.LAKE;
- shoreAndDepth(Z.w.abismo?(Z.isle||24)+14:0);
- makeDock(CX+2);
+ const R=mulberry(Z.seed*13);landShape(Z.seed,Z.isle,Z.isle*.5,4.5);DY=CY+1;VX=CX;LX=CX+29;LY=CY-14;LR=10;
+ if(Z.w.lago){pond(Z.seed+7,LX,LY,LR);pond(Z.seed+8,CX-16,CY-12,7);pond(Z.seed+9,CX+4,CY+25,6)}
+ shoreAndDepth(Z.abyss||0);
+ makeDock(CX+2);trail([CX+2,DY],[CX-12,CY+16],[CX-Z.isle,CY+6]);
  lamps.push({x:dockX0+1.5,y:DY+.15},{x:dockEnd+.5,y:DY+.15});
- const O=BIO_OBJ[Z.bio]||BIO_OBJ.fogo,free=(x,y)=>!solid.has(y*N+x)&&Math.abs(y-DY)>1&&at(x+1,y)!==T.LAKE&&at(x,y+1)!==T.LAKE;
- const pickK=(L,r)=>L.find(e=>r<=e[1])[0];
- let n=0;for(let k=0;k<5000&&n<O.nG;k++){const x=(R()*88|0)+o,y=(R()*88|0)+o;if(at(x,y)===T.GRASS&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:pickK(O.grass,R()),v:R()*2|0});n++}}
- n=0;for(let k=0;k<4000&&n<O.nS;k++){const x=(R()*88|0)+o,y=(R()*88|0)+o;if(at(x,y)===T.SAND&&free(x,y)){solid.add(y*N+x);objs.push({x,y,k:pickK(O.sand,R()),v:R()*2|0});n++}}
+ const O=BIO_OBJ[Z.bio]||BIO_OBJ.fogo,free=(x,y)=>!solid.has(y*N+x)&&!(Math.abs(y-DY)<2&&x>CX)&&!nearT(x,y,T.LAKE)&&!nearT(x,y,T.ROAD);
+ scatter(R,Z.seed+3,T.GRASS,O.grass,.02,.2,free);scatter(R,Z.seed+4,T.SAND,O.sand,.02,.08,(x,y)=>free(x,y)&&!nearT(x,y,T.SHAL));
 }
 
 /* gera a zona id (só o mapa; quem chama depois refaz camadas, minimapa e cardumes) */

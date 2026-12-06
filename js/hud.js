@@ -1,6 +1,6 @@
 /* Maré Alta · hud.js */
 // ---------- minimapa (liso, na mesma direção da tela: cima no minimapa = cima no jogo)
-const mmc=$('#mmc'),mg=mmc.getContext('2d'),MMR=48,MMQ=5;let mmBase=null,mmW=0,mmH=0,mmA=Math.PI/2,mmX=0,mmY=0,mmV=62;
+const mmc=$('#mmc'),mg=mmc.getContext('2d'),MMR=86,MMQ=4;let mmBase=null,mmW=0,mmH=0,mmA=Math.PI/2,mmX=0,mmY=0,mmV=84;
 /* desenha a ilha (MMR tiles em volta do centro) com contorno suave: cada ponto mistura os tiles vizinhos */
 function buildMM(){const S0=MMR*2*MMQ,im=mg.createImageData(S0,S0),d=im.data,C=[];for(let t=0;t<8;t++)C[t]=rgb(BASE[t]);
  const cls=(x,y)=>{const t=at(x,y);return t===T.DOCK?T.SHAL:t===T.ROAD?T.GRASS:t},w=new Float32Array(8);
@@ -14,14 +14,12 @@ buildMM();
 function sizeMM(){const r=Math.min(2,window.devicePixelRatio||1);mmW=mmc.clientWidth;mmH=mmc.clientHeight;mmc.width=Math.round(mmW*r);mmc.height=Math.round(mmH*r)}
 new ResizeObserver(sizeMM).observe(mmc);sizeMM();
 function mmDot(x,y,r,s,ok){mg.beginPath();mg.arc(x,y,r,0,6.284);
- if(!ok){mg.globalAlpha=.75;mg.lineWidth=3;mg.strokeStyle='#0c1420';mg.stroke();mg.lineWidth=1.6;mg.strokeStyle=s.tier>7?'#fff':SPOTC[s.tier];mg.stroke();mg.globalAlpha=1;return}
- mg.fillStyle=s.tier>7?'#fff':SPOTC[s.tier];mg.fill();if(s.tier>7){mg.beginPath();mg.arc(x,y,r,-Math.PI/2,Math.PI/2);mg.fillStyle='#111';mg.fill();mg.beginPath();mg.arc(x,y,r,0,6.284)}
- mg.lineWidth=1.5;mg.strokeStyle=s.tier>7?'#ffcc4a':'#0c1420';mg.stroke();
- if(s.tier<8){mg.fillStyle='#10161e';mg.fillText(s.tier,x,y+.5)}}
+ if(!ok){mg.globalAlpha=.75;mg.lineWidth=3;mg.strokeStyle='#0c1420';mg.stroke();mg.lineWidth=1.6;mg.strokeStyle=SPOTC[s.tier];mg.stroke();mg.globalAlpha=1;return}
+ mg.fillStyle=SPOTC[s.tier];mg.fill();mg.lineWidth=1.5;mg.strokeStyle='#0c1420';mg.stroke();mg.fillStyle='#10161e';mg.fillText(s.tier,x,y+.5)}
 /* placa do cais: disco dourado com uma âncora */
 function mmDock(x,y,r){mg.beginPath();mg.arc(x,y,r,0,6.284);mg.fillStyle='#f2c35b';mg.fill();mg.lineWidth=1.5;mg.strokeStyle='#2a160a';mg.stroke();const q=r*.58;mg.beginPath();mg.moveTo(x,y-q);mg.lineTo(x,y+q);mg.moveTo(x-q*.6,y-q*.4);mg.lineTo(x+q*.6,y-q*.4);mg.moveTo(x+q,y+q*.1);mg.arc(x,y+q*.1,q,0,Math.PI);mg.stroke()}
 function drawMM(){if(!mmW||!mmBase)return;/* a pé mostra a ilha de perto; de barco abre a visão do mar */
- mmV+=((P.boat?120:62)-mmV)*.12;const r=mmc.width/mmW,k=mmW/mmV,X=(x,y)=>mmW/2+((x-P.x)-(y-P.y))*k,Y=(x,y)=>mmH/2+((x-P.x)+(y-P.y))*k/2;
+ mmV+=((P.boat?140:84)-mmV)*.12;const r=mmc.width/mmW,k=mmW/mmV,X=(x,y)=>mmW/2+((x-P.x)-(y-P.y))*k,Y=(x,y)=>mmH/2+((x-P.x)+(y-P.y))*k/2;
  mg.setTransform(r,0,0,r,0,0);mg.fillStyle='#0b1522';mg.fillRect(0,0,mmW,mmH);
  mg.setTransform(r*k,r*k/2,-r*k,r*k/2,r*X(0,0),r*Y(0,0));mg.imageSmoothingEnabled=true;mg.imageSmoothingQuality='high';
  mg.fillStyle=BASE[ZC.w.abismo?T.ABYSS:T.DEEP];mg.fillRect(0,0,N,N);mg.drawImage(mmBase,CX-MMR,CY-MMR,MMR*2,MMR*2);mg.setTransform(r,0,0,r,0,0);
