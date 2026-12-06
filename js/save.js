@@ -5,7 +5,7 @@ const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coin
 let S=JSON.parse(JSON.stringify(DEF));
 const VER=4,MIG={1:d=>{d.zone='anzol'},
  /* moedas já ganhas: o mínimo que dá pra saber pelo que o save tem */
- 2:d=>{const L=x=>Array.isArray(x)?x:[];d.earned=Math.max(0,(+d.coins||0)-DEF.coins)+L(d.rods).slice(1).reduce((a,r)=>a+(r&&RODP[r.t]||0),0)+L(d.boats).reduce((a,b)=>a+(BT[b]?BT[b].p:0),0)},
+ 2:d=>{const L=x=>Array.isArray(x)?x:[];d.earned=Math.max(0,(+d.coins||0)-DEF.coins)+L(d.rods).reduce((a,r)=>a+(r&&r.t>1&&RODP[r.t]||0),0)+L(d.boats).reduce((a,b)=>a+(BT[b]?BT[b].p:0),0)},
  /* fama exigida mudou: leva cada save pro mesmo ponto do mesmo tier, sem nunca tirar fama */
  3:d=>{const O=[0,0,150,1000,3000,8000,20000,50000,120000],f=+d.fame||0;let t=1;while(t<8&&f>=O[t+1])t++;d.fame=Math.max(f,Math.round(t>7?f*FAME_REQ[8]/O[8]:FAME_REQ[t]+(f-O[t])/(O[t+1]-O[t])*(FAME_REQ[t+1]-FAME_REQ[t])))}/* 4:d=>{...} na próxima mudança de formato */};
 let loadFailed=false,saveWarned=false,noSave=false;

@@ -37,7 +37,7 @@ function checkAch(){if(!started)return;const got=ACH.filter(a=>!S.ach[a.id]&&a.v
  for(const a of got)S.ach[a.id]=Date.now();save();
  if(first&&got.length>1)achToast(`${got.length} conquistas liberadas pelo que você já fez! Aperte J para ver.`);
  else for(const a of got)achToast('Conquista: '+a.n+'!');
- jingle();if(curPanel==='conquistas')renderPanel()}
+ setTimeout(jingle,600);if(curPanel==='conquistas')renderPanel()}
 function achToast(m){toast('🏆 '+m);$('#toasts').lastChild.classList.add('ach')}
 PANELS.conquistas=()=>{const k=achN();let h=`<div class="row"><b>${k} de ${ACH.length} conquistas</b><span>Tempo de jogo: ${playTxt()}</span></div><div class="meter"><i style="width:${k/ACH.length*100}%;background:linear-gradient(#ffe27a,#d89a20)"></i></div>`;
  for(const[t,L]of ACHG){h+=`<h3>${t} <small>${L.filter(a=>S.ach[a.id]).length}/${L.length}</small></h3><div class="achs">`;

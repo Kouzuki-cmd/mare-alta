@@ -22,6 +22,6 @@ function zoneRow(Z){const here=Z.id===ZC.id,[a,b]=zRange(Z);let right;
  else right=`<button class="btn sm" data-a="travel" data-v="${Z.id}">Viajar</button>`;
  const w=Z.w?Object.values(Z.w).map(x=>x.n).join(' · '):'Ainda não explorada';
  return`<div class="item zrow ${Z.soon?'lock':''}"><span class="zt">${Z.tier?'T'+Z.tier:'⚓'}</span><div><b>${Z.n}</b><small>Peixes T${a}–T${b} · ${w}</small></div>${right}</div>`}
-PANELS.mundo=()=>{let h=`<p class="sub">Escolha o destino. Ilhas de tier mais alto pedem um barco melhor (compre no Estaleiro).</p><div class="list">${zoneRow(ZONES.anzol)}</div>`;
+PANELS.mundo=()=>{let h=`<p class="sub">Escolha o destino. Ilhas de tier mais alto pedem um barco melhor (veja no Estaleiro).</p><div class="list">${zoneRow(ZONES.anzol)}</div>`;
  for(const bio of['fogo','gelo','floresta','pantano']){h+=`<h3>${BIOMES[bio].ic} ${BIOMES[bio].n}</h3><div class="list">`;for(let t=1;t<=3;t++)h+=zoneRow(ZONES[bio+t]);h+='</div>'}
  return['Mapa-múndi',h]};

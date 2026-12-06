@@ -45,8 +45,8 @@ const PANELS={
   const WD={lago:'Lago no meio da ilha, perto da vila',costa:'Água rasa em volta da ilha, pela praia e pelo cais',mar:'Água azul escura, longe da ilha',abismo:'Água quase preta, nas bordas do mapa'};
   /* acesso de cada água a partir dos dados: barco necessário + vara mínima (equipada) */
   const access=z=>{const bc=z==='mar'?1:z==='abismo'?ABYSS_CLS:0,bt=bc?boatCls(bc):null,need=minRod(z),haveB=!bc||S.boats.some(b=>BT[b].t>=bc),haveR=hasRod(need),eqR=rod().t>=need,miss=[];
-   if(!haveB)miss.push('falta o '+bt.n);if(!haveR)miss.push('falta vara T'+need);else if(!eqR&&need>1)miss.push('equipe a vara T'+need+' na Bolsa');
-   return{how:bc?`${bt.n} (${fmt(bt.p)}) + vara T${need}`:'A pé',open:!miss.length,miss:miss.join(' e ')}};
+   if(!haveB)miss.push((bc===1?'falta a ':'falta o ')+bt.n);if(!haveR)miss.push('falta vara T'+need);else if(!eqR&&need>1)miss.push('equipe a vara T'+need+' na Bolsa');
+   return{how:bc?`${bt.n} (${bc===1?'presente das missões iniciais':fmt(bt.p)}) + vara T${need}`:'A pé',open:!miss.length,miss:miss.join(' e ')}};
   const WI={};for(const z in ZINFO){const a=access(z);WI[z]=[WD[z],a.how,()=>a.open,()=>a.miss]}
   for(const z in ZINFO){const x=S.spec[z],lv=specLv(x),a=25*lv*lv,b=25*(lv+1)**2,w=WI[z],open=w[2]();h+=`<div class="water ${open?'':'lock'}"><b>${ZINFO[z].n} · T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}</b><span>Nv ${lv}/100</span><small>${w[0]} · Acesso: ${w[1]} · ${open?'<span class="ok">liberado</span>':`<span class="no">${w[3]()}</span>`}</small><div class="meter" style="grid-column:1/-1"><i style="width:${lv>=100?100:clamp((x-a)/(b-a),0,1)*100}%;background:linear-gradient(90deg,#2a7ab0,#6fd0f0)"></i></div><small>Bônus aqui: +${(lv*.6).toFixed(0)}% sorte · faixa verde +${(lv*.12).toFixed(1)}%</small></div>`}
   const r=rod(),st=rodStats(r);h+=`<h3>Bônus atuais</h3><small>Vara: alcance ${st.range.toFixed(1)}, sorte +${pct(st.luck)}%, faixa +${(st.zone*100).toFixed(1)}% · Pescador: ${chr().d}${isNight()?' · Noite: +15% sorte':''}</small>`;
