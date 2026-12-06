@@ -12,7 +12,7 @@ const GOALS=[
  {t:'Chegue a Pescador Aprendiz (T2)',d:'Cada peixe dá fama. Peixes raros e de tier alto dão muito mais.',ok:()=>S.fame>=FAME_REQ[2],pr:()=>famePr(2)},
  {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+fmt(RODP[2])+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],u:'moedas'},
  rodGoal(3,'Iniciante','Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele.'),
- {t:'Receba sua '+boatCls(1).n+' de presente',d:'Você completou as missões iniciais! Fale com o Capitão Silas (Estaleiro, perto do cais): a '+boatCls(1).n+' é de graça. Com ela você já pode viajar até a Ilha Brasa (aperte M no cais), que tem cardumes T1–T3 e peixes que valem mais.',ok:()=>S.boats.length>0},
+ {t:'Fale com o Capitão Silas no Estaleiro',d:'Você completou as missões iniciais! O Capitão Silas (Estaleiro, perto do cais) tem uma surpresa pra você. Com ela você já pode viajar até a Ilha Brasa (aperte M no cais), que tem cardumes T1–T3 e peixes que valem mais.',ok:()=>S.boats.length>0},
  {t:'Recrute um pescador na Taverna',u:'moedas',d:'Dona Mel recruta por '+fmt(RECRUIT)+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT]},
  rodGoal(4,'Adepto','A Costa Dourada tem cardumes até T4. A vara T4 é obrigatória pro Mar Aberto.'),
  {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes '+tr('mar')+'.',ok:()=>caught('mar')},
@@ -23,13 +23,13 @@ const GOALS=[
  {t:'Torne-se Pescador Ancião (T8)',d:'O topo do Livro do Destino.',ok:()=>S.fame>=FAME_REQ[8],pr:()=>famePr(8)},
  {t:'Complete a Coleção do Anzol',d:'Todas as espécies das 4 águas da Ilha do Anzol.',ok:()=>AFISH.every(f=>S.dex[f.id]),pr:()=>[AFISH.filter(f=>S.dex[f.id]).length,AFISH.length],u:'espécies'}];
 /* a Jangada é o prêmio das missões iniciais (as 5 primeiras, até a vara T3) */
-const START_GOALS=5,startDone=()=>GOALS.slice(0,START_GOALS).every(g=>g.ok()),boatPrice=b=>b.t===1&&startDone()?0:b.p;
+const START_GOALS=5,startDone=()=>GOALS.slice(0,START_GOALS).every(g=>g.ok()),giftReady=()=>!S.boats.includes('jangada')&&startDone();
 function curGoal(){return GOALS.findIndex(g=>!g.ok())}
 let goalTxt='',lastGoal=null;
 function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');return}const i=curGoal();{const gi=i<0?GOALS.length:i;if(lastGoal!==null&&gi>lastGoal){toast('Objetivo concluído: '+GOALS[gi-1].t+'!');fanfare()}lastGoal=lastGoal===null?gi:Math.max(lastGoal,gi)}
  let h;if(i<0)h='<b>Lenda dos mares!</b>Você completou toda a jornada.';else{const g=GOALS[i],p=g.pr&&g.pr();h=`<b>Objetivo: ${g.t}</b>${p?`${fmt(p[0])} / ${fmt(p[1])} ${typeof g.u==='function'?g.u():g.u||'fama'}<div class="fbar"><i style="width:${p[0]/p[1]*100}%"></i></div>`:'<small>Clique para ver como fazer</small>'}`}
  if(h!==goalTxt){goalTxt=h;el.innerHTML=h}el.classList.toggle('hide',S.tut<4&&F.st!=='idle')}
-function hudSlow(){updGoal();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite +sorte':''}`;
+function hudSlow(){updGoal();checkAch();$('#hplay').textContent='⏱ '+playTxt();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite +sorte':''}`;
  const z=zoneAt(P.x,P.y);let t;
  if(P.boat&&z&&ZC.w[z])t=`${ZC.w[z].n} · cardumes T${zt(z)[0]}–T${zt(z)[1]}`;
  else if(ZC.id!=='anzol')t=atDock()?`Cais · ${ZC.n}`:ZC.w.lago&&Math.hypot(P.x-LX,P.y-LY)<7?`Margem da ${ZC.w.lago.n}`:ZC.n;

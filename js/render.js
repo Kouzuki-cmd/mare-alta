@@ -32,7 +32,8 @@ function draw(){
   else if(o.k==='barrel')ctx.drawImage(barrelSpr,X-5,Y-12);else if(o.k==='crate')ctx.drawImage(crateSpr,X-5,Y-10);else if(o.k==='farol')ctx.drawImage(night?lhNight:lhDay,X-12,Y-63);else if(o.k==='dead')ctx.drawImage(deadSpr[o.v],X-9,Y-26);else if(o.k==='lrock')ctx.drawImage(lrockSpr,X-8,Y-9);else ctx.drawImage(rockSpr,X-7,Y-8)}})}
  for(const b of buildings){const p=iso(b.x+.5,b.y+.5);if(!vis(p.x,p.y))continue;L.push({d:b.x+b.y+1,f:()=>ctx.drawImage(night?b.sprN:b.spr,p.x+ox-22,p.y+oy-TH-49)})}
  for(const l of lamps){const p=iso(l.x,l.y);if(!vis(p.x,p.y))continue;L.push({d:l.x+l.y,f:()=>ctx.drawImage(night?lampOn:lampOff,p.x+ox-4,p.y+oy-TH-25)})}
- for(const n of npcs){const p=iso(n.x,n.y);if(!vis(p.x,p.y))continue;L.push({d:n.x+n.y,f:()=>{const br=Math.sin(time*2+n.ph)>.6?1:0;blitChar(ctx,charFrame({id:'npc_'+n.b,c:NPCS[n.b].c},false,0,false),p.x+ox,p.y+oy-TH-br,n.face)}})}
+ const gift=npcs.length&&giftReady();
+ for(const n of npcs){const p=iso(n.x,n.y);if(!vis(p.x,p.y))continue;L.push({d:n.x+n.y,f:()=>{const br=Math.sin(time*2+n.ph)>.6?1:0;blitChar(ctx,charFrame({id:'npc_'+n.b,c:NPCS[n.b].c},false,0,false),p.x+ox,p.y+oy-TH-br,n.face);if(gift&&n.b==='estaleiro'){const X=Math.round(p.x+ox),Y=Math.round(p.y+oy-TH-39-(S.opt.calm?0:Math.abs(Math.sin(time*3))*3));ctx.fillStyle='#2a160a';ctx.fillRect(X-2,Y-1,5,11);ctx.fillStyle='#ffcc4a';ctx.fillRect(X-1,Y,3,6);ctx.fillRect(X-1,Y+7,3,2)}}})}
  L.push({d:P.x+P.y,f:drawPlayer});bob=null;L.push({d:P.x+P.y+.01,f:drawLine});
  L.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
  for(const p of parts){ctx.globalAlpha=clamp(p.l*2,0,1)*(p.a||1);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x)+ox,Math.round(p.y)+oy,p.s,p.s)}ctx.globalAlpha=1;drawMark();

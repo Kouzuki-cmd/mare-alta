@@ -159,3 +159,9 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 .zrow .zt{font-weight:700;font-size:15px;color:var(--gold,#ffd060);width:44px;text-align:center}
 .zrow.lock{opacity:.55}.zrow .here{color:#7fe07f;font-size:12px}.zrow .soon{color:#a8a090;font-size:12px}
 #prompt .pk{white-space:nowrap}
+#hudR #hplayb{padding:3px 10px;font-size:13px;color:var(--cream2)}
+.toast.ach{border-color:var(--gold);color:var(--gold);font-weight:700}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px}
+.acv{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:8px;border:1px solid rgba(255,220,160,.14);border-radius:3px;background:rgba(255,220,160,.04);font-size:13px}
+.acv>i{font-style:normal;font-size:18px;opacity:.5}.acv b{display:block;font-size:14px;color:var(--cream2)}.acv small{display:block;color:var(--cream2)}
+.acv.ok{border-color:var(--gold);background:rgba(242,195,91,.12)}.acv.ok>i{opacity:1}.acv.ok b{color:var(--gold)}

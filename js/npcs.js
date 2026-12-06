@@ -18,8 +18,11 @@ const NPCS={
    isNight()&&'De noite a taverna lota. Todo mundo com uma história de peixe que fugiu.'].filter(Boolean)},
  estaleiro:{id:'silas',n:'Capitão Silas',role:'Mestre do Estaleiro',c:{skin:'#d8a078',hair:'#a8a8a8',shirt:'#5a6a3a',pants:'#3a3028',hat:'#22242c',hatT:'captain',beard:'#b8b8b8'},v:{f:92,type:'sawtooth',var:.1,sp:30},
   first:['Ahoy, marujo! Capitão Silas, mestre do estaleiro.','Da praia você só pega peixe miúdo. Os grandes moram no Mar Aberto, e lá só se chega de barco.','Complete suas missões iniciais, até forjar a vara T3, e a Jangada é presente meu! Depois é só ir até a beira d’água e apertar E.'],
+  /* entrega da Jangada (prêmio das missões iniciais) */
+  gift:['{nick}! Chega mais, marujo. Andei de olho em você: um peixinho aqui, outro ali... e agora olha só essa vara na sua mão!','Eu também comecei assim, na beira da praia. Até que um velho capitão me deu um barco e só pediu uma coisa em troca.','“Não deixa ele parado no cais.” Foi tudo o que ele disse.','Esse barco já se aposentou. Mas passei umas noites lixando as tábuas dele, e elas viraram outra coisa... Olha ali na água.','É uma Jangada. A SUA Jangada.'],
+  gifted:['Ha! Olha só esse brilho no olho! Ela não é bonita, mas boia. E nunca me deixou na mão.','Na beira d’água, aperte E pra embarcar. No cais, aperte M e escolha a Ilha Brasa: com a sua vara, é o melhor lugar pra estrear. Os peixes de fogo valem mais!','Agora a promessa passa pra você, {nick}: não deixa ela parada no cais. Boa maré!'],
   greet:['Ahoy! Vento bom pra navegar hoje.','Precisa de um casco novo, {nick}?','O mar tá chamando. Vai atender?'],
   talk:()=>['O Abismo tem ondas bravas. Só Bote a Vela pra cima aguenta aquilo.','Lá no Abismo dizem que mora um Kraken Bebê. Bebê... de vinte metros.','Cada barco aumenta a sua bolsa. Mais espaço, mais peixe, mais moeda!',
-   !S.boats.length&&(startDone()?'Sua Jangada está pronta, marujo! É presente, pode levar.':'Forje uma vara T3 e eu te dou uma Jangada. Não é bonita, mas boia!'),isNight()&&'Mar de noite é traiçoeiro, mas os peixes raros adoram.',S.boats.includes('traineira')&&'Traineira Real! Agora sim, você é dono do mar.'].filter(Boolean)},
+   !S.boats.length&&'Forje uma vara T3 e volte aqui. Tô preparando uma surpresa que boia!',S.boats.includes('jangada')&&'E a Jangada, tá navegando? Lembra da promessa: nada de deixar ela parada no cais!',isNight()&&'Mar de noite é traiçoeiro, mas os peixes raros adoram.',S.boats.includes('traineira')&&'Traineira Real! Agora sim, você é dono do mar.'].filter(Boolean)},
 };
 

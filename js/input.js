@@ -16,12 +16,12 @@ const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
 addEventListener('keydown',e=>{if(!started||traveling)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
  if((k===' '||k==='e')&&!curPanel)e.preventDefault();
  if(DL.on&&((k.length===1&&'wasd'.includes(k))||k.startsWith('arrow')))closeDialog();
- if(DL.on){if(DL.choices&&['1','2','3'].includes(k))dlgChoice(['shop','talk','bye'][+k-1]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
+ if(DL.on){const dc=DL.choices&&dlgOpts()[+k-1];if(dc)dlgChoice(dc[0]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
  if(k==='escape'){if(curPanel)closePanel();else if(F.st!=='idle')cancelLine();return}
  if(curPanel)return;
  if(k==='m'&&!e.repeat){openWorld();return}
  if(k===' '){if(e.repeat)return;if(F.st==='bite'){startReel();if(F.st==='reel')F.hold=true}else if(F.st==='reel')F.hold=true;else if(F.st==='idle')startCharge();else if(F.st==='wait'){if(F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel')F.hold=true}else cancelLine('Você recolheu a linha.')}return}
- if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='o')openPanel('ajustes');
+ if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='j')openPanel('conquistas');if(k==='o')openPanel('ajustes');
  if(k==='n'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
  keys.add(k)});
 addEventListener('keyup',e=>{const k=CODEK[e.code]||e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});

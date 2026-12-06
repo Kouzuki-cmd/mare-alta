@@ -8,7 +8,8 @@ Documento vivo: o que a gente decidiu junto, e o que já foi feito. ✅ = pronto
 - **Não é MMO.** Um jogador só, mundo grande e cheio de vida.
 - **Rankings entre jogadores (bem lá na frente):** XP de pesca, quantidade de peixes raros, épicos e lendários pescados, e todo ranking que der pra criar. Por isso o progresso precisa ser contado com cuidado desde já.
 - **Cardumes de tier alto são raros**, quase como no Albion (sem exagero, porque é solo). Ficam espalhados pelo mar inteiro: você está navegando e de repente acha um T8. Cada água tem uma raridade (`rar`): cada tier acima aparece `rar` vezes o anterior, ou pesos fixos (`tw`). Abismo: T6 80%, T7 16%, T8 4%.
-- **Começo do jogo leve:** T2 pede 80 de fama e vara de 100 moedas; T3 pede 400 de fama e vara de 350. A Jangada é presente do Silas ao completar as 5 primeiras missões (até a vara T3). Lago: T1 50%, T2 35%, T3 15%. Costa: T1 45%, T2 33%, T3 16%, T4 6%.
+- **Começo do jogo leve:** T2 pede 80 de fama e vara de 100 moedas; T3 pede 400 de fama e vara de 350. A Jangada é presente do Silas, com diálogo próprio, ao completar as 5 primeiras missões (até a vara T3). Lago: T1 50%, T2 35%, T3 15%. Costa: T1 45%, T2 33%, T3 16%, T4 6%.
+- **Conquistas** (tecla J, `js/achievements.js`): todas medem evolução e ficam em `S.ach`. **Tempo de jogo** em `S.play` e moedas ganhas com vendas em `S.earned`, já pensando nos rankings.
 
 ## Mundo: biomas e tiers (estilo Albion)
 - **Ilha do Anzol** é a ilha inicial e o centro: vila, cais e lojas. Tem peixes T1–T3.

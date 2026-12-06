@@ -1,9 +1,11 @@
 /* Maré Alta · save.js */
 // ---------- estado salvo
 const KEY='mareAlta.v1';
-const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,zone:'anzol',opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'lisa',shake:RMQ?0:1,calm:false,easy:false}};
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,play:0,earned:0,ach:{},zone:'anzol',opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'lisa',shake:RMQ?0:1,calm:false,easy:false}};
 let S=JSON.parse(JSON.stringify(DEF));
-const VER=2,MIG={1:d=>{d.zone='anzol'}/* 2:d=>{...} na próxima mudança de formato */};
+const VER=3,MIG={1:d=>{d.zone='anzol'},
+ /* moedas já ganhas: o mínimo que dá pra saber pelo que o save tem */
+ 2:d=>{const L=x=>Array.isArray(x)?x:[];d.earned=Math.max(0,(+d.coins||0)-DEF.coins)+L(d.rods).slice(1).reduce((a,r)=>a+(r&&RODP[r.t]||0),0)+L(d.boats).reduce((a,b)=>a+(BT[b]?BT[b].p:0),0)}/* 3:d=>{...} na próxima mudança de formato */};
 let loadFailed=false,saveWarned=false,noSave=false;
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 {let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
@@ -12,7 +14,7 @@ const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // conserta qualquer campo estragado (save antigo, editado ou corrompido)
 function migrate(d){let v=d.ver|0;while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
 function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
- S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);
+ S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);S.play=Math.max(0,num(S.play,0));S.earned=Math.max(0,num(S.earned,0));if(!isObj(S.ach))S.ach={};for(const k in S.ach)if(!(+S.ach[k]>0))delete S.ach[k];
  if(!isObj(S.spec))S.spec={};for(const z in DEF.spec)S.spec[z]=Math.max(0,num(S.spec[z],0));
  for(const k of['mus','sfx','voice'])S.opt[k]=clamp(num(S.opt[k],DEF.opt[k]),0,1);if(S.opt.gfx!=='alto'&&S.opt.gfx!=='baixo')S.opt.gfx='alto';S.opt.muted=!!S.opt.muted;S.opt.shake=clamp(num(S.opt.shake,DEF.opt.shake),0,1);S.opt.calm=!!S.opt.calm;if(S.opt.font!=='pixel')S.opt.font='lisa';S.opt.easy=!!S.opt.easy;
  if(!Array.isArray(S.rods))S.rods=[];S.rods=S.rods.filter(r=>r&&r.t>=1&&r.t<=8&&QUAL[r.q]).map(r=>({t:r.t|0,q:r.q|0}));if(!S.rods.length)S.rods=[{t:1,q:0}];
@@ -25,6 +27,8 @@ function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  if(typeof S.nick!=='string')S.nick='';S.nick=S.nick.slice(0,16)}
 sanitize();
 function save(){if(noSave)return;try{S.ver=VER;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Não foi possível salvar o progresso neste navegador.'),0)}}}
+/* tempo de jogo: conta só com o jogo aberto e em foco */
+const playTxt=()=>{const m=Math.floor(S.play/60);return m<60?m+'min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
 const hi=()=>S.opt.gfx==='alto';
 const rod=()=>S.rods[S.rodEq]||S.rods[0];
 const chr=()=>CH[S.charEq]||CH.ze;
