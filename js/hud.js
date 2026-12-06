@@ -1,16 +1,39 @@
 /* Maré Alta · hud.js */
-// ---------- minimapa
-const mmc=$('#mmc'),mg=mmc.getContext('2d');let mmBase;
-function buildMM(){mmc.width=mmc.height=Math.min(96,N);mmBase=mg.createImageData(N,N);
- const d=mmBase.data,C={};for(const t in BASE)if(!isNaN(t))C[t]=rgb(BASE[t]);
- for(let i=0;i<N*N;i++){const c=C[map[i]],k=i*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}
- for(const b of buildings)d.set([220,90,50,255],(b.y*N+b.x)*4);
- for(let x=dockX0;x<=dockEnd;x++)d.set([240,200,90,255],(DY*N+x)*4)}
+// ---------- minimapa (liso, na mesma direção da tela: cima no minimapa = cima no jogo)
+const mmc=$('#mmc'),mg=mmc.getContext('2d'),MMR=48,MMQ=5;let mmBase=null,mmW=0,mmH=0,mmA=Math.PI/2,mmX=0,mmY=0,mmV=62;
+/* desenha a ilha (MMR tiles em volta do centro) com contorno suave: cada ponto mistura os tiles vizinhos */
+function buildMM(){const S0=MMR*2*MMQ,im=mg.createImageData(S0,S0),d=im.data,C=[];for(let t=0;t<8;t++)C[t]=rgb(BASE[t]);
+ const cls=(x,y)=>{const t=at(x,y);return t===T.DOCK?T.SHAL:t===T.ROAD?T.GRASS:t},w=new Float32Array(8);
+ for(let py=0;py<S0;py++)for(let px=0;px<S0;px++){const x=CX-MMR+(px+.5)/MMQ,y=CY-MMR+(py+.5)/MMQ,tx=Math.floor(x),ty=Math.floor(y);w.fill(0);
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=tx+i+.5-x,b=ty+j+.5-y;w[cls(tx+i,ty+j)]+=Math.exp(-(a*a+b*b)*1.6)}
+  let a=0,b=-1,sum=0;for(let t=0;t<8;t++){sum+=w[t];if(w[t]>w[a])a=t}for(let t=0;t<8;t++)if(t!==a&&w[t]>0&&(b<0||w[t]>w[b]))b=t;
+  const m=b<0?1:Math.min(1,.5+(w[a]-w[b])/sum*2.5),A=C[a],B=C[b<0?a:b],k=(py*S0+px)*4;for(let c=0;c<3;c++)d[k+c]=A[c]*m+B[c]*(1-m);d[k+3]=255}
+ mmBase=mk(S0,S0);const g=mmBase.getContext('2d');g.putImageData(im,0,0);g.setTransform(MMQ,0,0,MMQ,(MMR-CX)*MMQ,(MMR-CY)*MMQ);
+ for(let y=CY-MMR;y<CY+MMR;y++)for(let x=CX-MMR;x<CX+MMR;x++){const t=at(x,y);if(t===T.ROAD||t===T.DOCK){g.fillStyle=t===T.DOCK?'#b07a40':BASE[t];g.fillRect(x-.02,y-.02,1.04,1.04)}}}
 buildMM();
-function drawMM(){const W=mmc.width,x0=clamp(Math.floor(P.x)-W/2,0,N-W),y0=clamp(Math.floor(P.y)-W/2,0,N-W);mg.putImageData(mmBase,-x0,-y0,x0,y0,W,W);mg.save();mg.translate(-x0,-y0);for(const s of spots){const X0=Math.floor(s.x),Y0=Math.floor(s.y);if(X0<x0-2||Y0<y0-2||X0>x0+W+2||Y0>y0+W+2)continue;const sc=s.tier>=8?'#ffffff':SPOTC[s.tier];if(s.tier<=rod().t){mg.fillStyle=sc;mg.fillRect(X0-1,Y0,3,1);mg.fillRect(X0,Y0-1,1,3)}else{mg.fillStyle=sc;mg.fillRect(X0-1,Y0-1,1,1);mg.fillRect(X0+1,Y0-1,1,1);mg.fillRect(X0,Y0,1,1);mg.fillRect(X0-1,Y0+1,1,1);mg.fillRect(X0+1,Y0+1,1,1)}}
- mg.fillStyle='#ffe040';mg.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3);mg.restore();
- /* cais fora da janela: setinha na borda apontando pra ele */
- const hx=(dockX0+dockEnd)/2-x0,hy=DY-y0;if(hx<0||hy<0||hx>=W||hy>=W){const cx=W/2,cy=W/2,dx=hx-cx,dy=hy-cy,k=(W/2-3)/Math.max(Math.abs(dx),Math.abs(dy)),ax=Math.round(cx+dx*k),ay=Math.round(cy+dy*k);mg.fillStyle='#f0c85a';mg.fillRect(ax-2,ay-2,5,5);mg.fillStyle='#3a2414';mg.fillRect(ax-1,ay-1,3,3)}}
+function sizeMM(){const r=Math.min(2,window.devicePixelRatio||1);mmW=mmc.clientWidth;mmH=mmc.clientHeight;mmc.width=Math.round(mmW*r);mmc.height=Math.round(mmH*r)}
+new ResizeObserver(sizeMM).observe(mmc);sizeMM();
+function mmDot(x,y,r,s,ok){mg.beginPath();mg.arc(x,y,r,0,6.284);
+ if(!ok){mg.globalAlpha=.75;mg.lineWidth=3;mg.strokeStyle='#0c1420';mg.stroke();mg.lineWidth=1.6;mg.strokeStyle=s.tier>7?'#fff':SPOTC[s.tier];mg.stroke();mg.globalAlpha=1;return}
+ mg.fillStyle=s.tier>7?'#fff':SPOTC[s.tier];mg.fill();if(s.tier>7){mg.beginPath();mg.arc(x,y,r,-Math.PI/2,Math.PI/2);mg.fillStyle='#111';mg.fill();mg.beginPath();mg.arc(x,y,r,0,6.284)}
+ mg.lineWidth=1.5;mg.strokeStyle=s.tier>7?'#ffcc4a':'#0c1420';mg.stroke();
+ if(s.tier<8){mg.fillStyle='#10161e';mg.fillText(s.tier,x,y+.5)}}
+/* placa do cais: disco dourado com uma âncora */
+function mmDock(x,y,r){mg.beginPath();mg.arc(x,y,r,0,6.284);mg.fillStyle='#f2c35b';mg.fill();mg.lineWidth=1.5;mg.strokeStyle='#2a160a';mg.stroke();const q=r*.58;mg.beginPath();mg.moveTo(x,y-q);mg.lineTo(x,y+q);mg.moveTo(x-q*.6,y-q*.4);mg.lineTo(x+q*.6,y-q*.4);mg.moveTo(x+q,y+q*.1);mg.arc(x,y+q*.1,q,0,Math.PI);mg.stroke()}
+function drawMM(){if(!mmW||!mmBase)return;/* a pé mostra a ilha de perto; de barco abre a visão do mar */
+ mmV+=((P.boat?120:62)-mmV)*.12;const r=mmc.width/mmW,k=mmW/mmV,X=(x,y)=>mmW/2+((x-P.x)-(y-P.y))*k,Y=(x,y)=>mmH/2+((x-P.x)+(y-P.y))*k/2;
+ mg.setTransform(r,0,0,r,0,0);mg.fillStyle='#0b1522';mg.fillRect(0,0,mmW,mmH);
+ mg.setTransform(r*k,r*k/2,-r*k,r*k/2,r*X(0,0),r*Y(0,0));mg.imageSmoothingEnabled=true;mg.imageSmoothingQuality='high';
+ mg.fillStyle=BASE[ZC.w.abismo?T.ABYSS:T.DEEP];mg.fillRect(0,0,N,N);mg.drawImage(mmBase,CX-MMR,CY-MMR,MMR*2,MMR*2);mg.setTransform(r,0,0,r,0,0);
+ for(const b of buildings){const x=X(b.x+.5,b.y+.5),y=Y(b.x+.5,b.y+.5),q=clamp(k*1.5,3,6);mg.fillStyle='#f0e0c0';mg.fillRect(x-q*.7,y-q*.3,q*1.4,q);mg.beginPath();mg.moveTo(x-q,y-q*.2);mg.lineTo(x,y-q*1.2);mg.lineTo(x+q,y-q*.2);mg.closePath();mg.fillStyle='#c84a30';mg.fill()}
+ /* cardumes: cheio com o número = sua vara pesca; só o anel = precisa de vara melhor */
+ const R=clamp(mmW/46,4.5,7),t=rod().t;mg.font=`800 ${Math.round(R*1.6)}px Nunito,system-ui,sans-serif`;mg.textAlign='center';mg.textBaseline='middle';
+ for(const ok of[false,true])for(const s of spots){if((s.tier<=t)!==ok)continue;const x=X(s.x,s.y),y=Y(s.x,s.y);if(x<-R||y<-R||x>mmW+R||y>mmH+R)continue;mmDot(x,y,ok?R:R*.6,s,ok)}
+ /* cais: no lugar dele, ou na borda apontando a direção */
+ const D=R*1.25,e=D+4,dx=X(dockEnd+.5,DY+.5)-mmW/2,dy=Y(dockEnd+.5,DY+.5)-mmH/2,f=Math.min(1,(mmW/2-e)/Math.abs(dx||1e-6),(mmH/2-e)/Math.abs(dy||1e-6));mmDock(mmW/2+dx*f,mmH/2+dy*f,D);
+ /* jogador: seta na direção em que anda */
+ const ux=(P.x-mmX)-(P.y-mmY),uy=((P.x-mmX)+(P.y-mmY))/2,mv=Math.hypot(ux,uy);if(mv>.01){if(mv<3)mmA=Math.atan2(uy,ux);mmX=P.x;mmY=P.y}
+ mg.save();mg.translate(mmW/2,mmH/2);mg.rotate(mmA);const q=R*1.25;mg.beginPath();mg.moveTo(q*1.2,0);mg.lineTo(-q*.8,q*.85);mg.lineTo(-q*.35,0);mg.lineTo(-q*.8,-q*.85);mg.closePath();mg.lineJoin='round';mg.lineWidth=3.5;mg.strokeStyle='#10161e';mg.stroke();mg.fillStyle='#fff6d8';mg.fill();mg.restore()}
 
 // ---------- HUD
 const TUT=[
