@@ -125,6 +125,7 @@ function house(wall,roof,id,night){const W=44,H=58;
 // ícones de peixes
 const iconCache={};
 function fishCanvas(f){const W=24,H=12,sh2=f.shape;
+ const back=sh(f.b,-.20), shine=sh(f.b,.42), gill=sh(f.b,-.33), fin=sh(f.f,-.14);
  const fn=(x,y)=>{
   if(f.junk){if(sh2==='weed'){const c=6+Math.round(Math.sin(y*.7)*1.5);return(Math.abs(x-c)<=1||Math.abs(x-c-8)<=1&&y>3||Math.abs(x-c+5)<=0&&y>5)?(x%2?'#3a8a3a':'#5ab04a'):null}
    if(sh2==='boot'){if(x>=9&&x<=14&&y>=1&&y<=10)return x===9?'#5a3a1e':'#7a5030';if(x>=9&&x<=20&&y>=7&&y<=10)return y===10?'#3a2412':'#7a5030';return null}
@@ -135,15 +136,25 @@ function fishCanvas(f){const W=24,H=12,sh2=f.shape;
   if(sh2==='ray'){if(Math.abs(x-12)/9+Math.abs(y-6)/5.4<=1)return(x===15&&y===5)?'#111':(Math.abs(y-6)<1&&x>6)?sh(f.b,.15):((x*7+y*3)%9===0?f.f:f.b);if(y===6&&x<4)return f.f;return null}
   if(sh2==='squid'){cx=16;rx=6;ry=3.2;const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<=1)return(x===14&&y===5)?'#111':y>cy?f.be:((x+y)%4===0?f.f:f.b);if(x>=1&&x<=10)for(const ty of[4,6,8])if(y===Math.round(ty+Math.sin(x*.8+ty)*.8))return f.b;return null}
   const d=((x-cx)/rx)**2+((y-cy)/ry)**2;
-  if(d<=1){if(x===Math.round(cx+rx-2.5)&&y===Math.round(cy-1))return '#111';if(y<cy-ry*.5&&x>cx-rx*.5)return sh(f.b,.15);return y>cy+.4?f.be:f.b}
-  const tx0=cx-rx-4;if(x>=tx0&&x<=cx-rx+1&&Math.abs(y-cy)<=(cx-rx+1-x)*.8+.6)return f.f;
+  if(d<=1){
+   const eye=Math.round(cx+rx-2.5), ey=Math.round(cy-1);
+   if(y===ey&&x===eye)return '#17212a';
+   if(y===ey-1&&x===eye)return '#fff2cf';
+   if(x===eye-2&&y>=cy&&y<cy+2)return gill;
+   if(y>cy+.65)return y>=cy+ry-1?sh(f.be,-.18):f.be;
+   if(y<cy-ry*.52)return x<cx-1?shine:back;
+   if(x<eye-2&&(x+y*2)%5===0)return sh(f.b,.23);
+   if(y===cy+1&&x>=cx-2&&x<=cx+1)return fin;
+   return f.b;
+  }
+  const tx0=cx-rx-4;if(x>=tx0&&x<=cx-rx+1&&Math.abs(y-cy)<=(cx-rx+1-x)*.8+.6)return y<cy?sh(f.f,.18):fin;
   if(y<cy-ry+.6&&y>=cy-ry-(sh2==='shark'?3:1.5)&&x>cx-3&&x<cx+2-(cy-ry-y)*(sh2==='shark'?.4:.2)*3)return f.f;
   if(sh2==='shark'&&x>=cx+rx-1&&x<=cx+rx&&y>=cy-3&&y<=cy+3)return f.b;
   return null};
  return sprite(W,H,fn,f.junk?'#2a2a2a':sh(f.b,-.6))}
 function fishIcon(f){return iconCache[f.id]||(iconCache[f.id]=fishCanvas(f).toDataURL())}
 function rodIcon(r){const k='rod'+r.t+'_'+r.q;if(iconCache[k])return iconCache[k];const w=RODWOOD[r.t],qc=QUAL[r.q].c;
- const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(y===ly&&x<23)return x<6?'#3a2412':(r.t>=6&&x%4===0?sh(w,.4):w);if(x>=4&&x<=6&&y>=8&&y<=10)return qc;if(x===23&&y>=1&&y<=8)return '#e0e0e0';return null},'#1a0c04');return iconCache[k]=c.toDataURL()}
+ const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(y===ly&&x<23)return x<6?(x%2?'#4a3023':'#815638'):(x%4===0?sh(w,.4):w);if(x>=4&&x<=6&&y>=8&&y<=10)return qc;if(x===23&&y>=1&&y<=8)return '#d5e5df';if(x===22&&y===8)return '#f7ca72';return null},'#1a0c04');return iconCache[k]=c.toDataURL()}
 function boatIcon(b){const k='boat'+b.id;if(iconCache[k])return iconCache[k];const c=mk(44,38),g=c.getContext('2d');drawBoat(g,22,34,b,1,null);return iconCache[k]=c.toDataURL()}
 // personagens: quadros pré-renderizados com contorno
 function paintChar(g,c,up,fr,sit){const ox=10,oy=27,P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
