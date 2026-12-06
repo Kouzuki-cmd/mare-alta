@@ -27,7 +27,7 @@ let goalTxt='',lastGoal=null;
 function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');return}const i=curGoal();{const gi=i<0?GOALS.length:i;if(lastGoal!==null&&gi>lastGoal){toast('Objetivo concluído: '+GOALS[gi-1].t+'!');fanfare()}lastGoal=lastGoal===null?gi:Math.max(lastGoal,gi)}
  let h;if(i<0)h='<b>Lenda dos mares!</b>Você completou toda a jornada.';else{const g=GOALS[i],p=g.pr&&g.pr();h=`<b>Objetivo: ${g.t}</b>${p?`${fmt(p[0])} / ${fmt(p[1])} ${typeof g.u==='function'?g.u():g.u||'fama'}<div class="fbar"><i style="width:${p[0]/p[1]*100}%"></i></div>`:'<small>Clique para ver como fazer</small>'}`}
  if(h!==goalTxt){goalTxt=h;el.innerHTML=h}el.classList.toggle('hide',S.tut<4&&F.st!=='idle')}
-function hudSlow(){updGoal();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?(innerWidth<600?' 🌙':' · noite +sorte'):''}`;$('#zone').classList.toggle('fishing',F.st!=='idle'&&innerWidth<600);
+function hudSlow(){updGoal();const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;$('#hclock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite +sorte':''}`;
  const z=zoneAt(P.x,P.y);let t;
  if(P.boat&&z)t=`${ZINFO[z].n} · cardumes T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}`;
  else{const lake=Math.hypot(P.x-LX,P.y-LY)<7;t=Math.hypot(P.x-CX-3,P.y-CY)<5?'Vila do Anzol':lake?'Margem do Lago Sereno':Math.hypot(P.x-LH0.x,P.y-LH0.y)<5?'Farol do Anzol':'Ilha do Anzol · Costa Dourada à vista'}

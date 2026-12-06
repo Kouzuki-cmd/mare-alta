@@ -45,7 +45,7 @@ function draw(){
  // por cima da noite: rótulos dos cardumes, boia e "!" sempre legíveis
  ctx.save();ctx.translate(ox,oy);for(const s of spots)spotLabel(s);ctx.restore();
  if(bob){ctx.fillStyle='#ff4030';ctx.fillRect(bob.x-1,bob.y-2,3,2);ctx.fillStyle='#fff';ctx.fillRect(bob.x-1,bob.y,3,1)}
- if(F.st==='bite'){const p=iso(P.x,P.y),bx=snap(p.x)+ox,by=snap(p.y)+oy-(P.boat?40:38)-(S.opt.calm?0:Math.floor(time*8)%2);if(COARSE||CSSK<2){ctx.save();ctx.translate(bx,by+5);ctx.scale(2,2);mtext('!',-1,-5,'#ffe040');ctx.restore()}else mtext('!',bx-1,by,'#ffe040')}}
+ if(F.st==='bite'){const p=iso(P.x,P.y),bx=snap(p.x)+ox,by=snap(p.y)+oy-(P.boat?40:38)-(S.opt.calm?0:Math.floor(time*8)%2);if(CSSK<2){ctx.save();ctx.translate(bx,by+5);ctx.scale(2,2);mtext('!',-1,-5,'#ffe040');ctx.restore()}else mtext('!',bx-1,by,'#ffe040')}}
 function drawMark(){if(!mark)return;const a=time-mark.t;if(a>.7||a<0){mark=null;return}const p=iso(mark.x,mark.y),land=!WATER.has(at(Math.floor(mark.x),Math.floor(mark.y))),X=snap(p.x)+ox,Y=snap(p.y)+oy-(land?TH:0);
  if(mark.ok){const r=2+a*6;ctx.globalAlpha=1-a/.7;ctx.fillStyle='#fff6c0';for(let k=0;k<16;k++){const an=k/16*6.283;ctx.fillRect(Math.round(X+Math.cos(an)*r*2),Math.round(Y+Math.sin(an)*r),1,1)}ctx.globalAlpha=1}else mtext('X',X-1,Y-3,'#ff6a5a')}
 function whip(){const b=iso(F.tx,F.ty);for(let i=0;i<14;i++){const u=Math.random();parts.push({x:lerp(tip.x-ox,b.x,u),y:lerp(tip.y-oy,b.y,u),vx:rnd(-25,25),vy:rnd(-35,-5),g:80,l:rnd(.3,.6),c:'#ffffff',s:1})}}

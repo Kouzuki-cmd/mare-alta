@@ -16,7 +16,7 @@ function update(dt){
   if(!moved)path=null;{const w0=P.walk;P.walk+=dt;if(!P.boat&&AC&&Math.floor(w0*3.5)!==Math.floor(P.walk*3.5))try{noise(AC.currentTime,.04,.02,gS,1800,'bandpass')}catch(e){}}const sdx=vx-vy;if(Math.abs(sdx)>1e-4)P.face=sdx>0?1:-1;P.up=(vx+vy)<-1e-4;
   if(P.boat&&Math.random()<dt*8){const p=iso(P.x,P.y);parts.push({x:p.x-P.face*14,y:p.y,vx:-P.face*8,vy:-5,g:10,l:.5,c:'#cfeaff',s:1})}}
  else{P.walk=0;P.bv=0}
- if(pDown&&F.st==='idle'&&!noCharge&&performance.now()-downT>180){startCharge();if(F.st==='charge')F.pow=.18/1.4}
+ if(pDown&&F.st==='idle'&&performance.now()-downT>180){startCharge();if(F.st==='charge')F.pow=.18/1.4}
  if(F.st==='charge'){F.pow=Math.min(1,F.pow+dt/1.4);{const q=Math.floor(F.pow*4+1e-9);if(q>F.q){F.q=q;if(q>=4)snd(1320,.08,'square',.04);else snd(330+q*110,.05,'triangle',.035)}}EL.chargef.style.width=F.pow*100+'%';updMouseW();const tg=lastInput==='kb'?kbAim():{x:mouse.wx,y:mouse.wy},sdx=(tg.x-P.x)-(tg.y-P.y);if(Math.abs(sdx)>.05)P.face=sdx>0?1:-1}
  else if(F.st==='fly'){F.t+=dt/.45;if(F.t>=1)landBobber()}
  else if(F.st==='wait'){F.timer-=dt;if(F.timer<=0){if(F.spot)bite();else{if(Math.random()<.4){F.st='idle';giveCatch(SP[F.zone==='lago'?'bota':Math.random()<.65?'alga':'bota'],.4,F.zone)}else cancelLine('Nada beliscou... procure os cardumes borbulhando na água.')}}}
@@ -43,5 +43,5 @@ function update(dt){
  const pi=iso(P.x,P.y);{const kc=1-Math.exp(-dt*CAM_LERP),ct=camTarget(pi);cam.x=lerp(cam.x,ct.x,kc);cam.y=lerp(cam.y,ct.y,kc)}
  if(pendAct&&F.st==='idle'&&!P.boat&&!DL.on){const n=npcs.find(q=>q.b===pendAct),b=buildings.find(q=>q.id===pendAct);if(n&&(Math.hypot(n.x-P.x,n.y-P.y)<1.6||(b&&Math.hypot(b.x+.5-P.x,b.y+.5-P.y)<1.9))){pendAct=null;path=null;openDialog(n.b)}else if(!path)pendAct=null}
  const a=F.st==='idle'?findAct():null;curAct=a;const pr=EL.prompt;
- if(a){if(a.t!==prT){prT=a.t;pr.innerHTML=COARSE?a.t.replace('<b>E</b> ·','<b>Toque</b> ·'):a.t;pr.classList.toggle('noact',!a.act)}pr.classList.remove('hide');pr.style.left=(snap(pi.x)+ox)*CSSK+'px';pr.style.top=(snap(pi.y)+oy-34)*CSSK+'px'}else pr.classList.add('hide')}
+ if(a){if(a.t!==prT){prT=a.t;pr.innerHTML=a.t;pr.classList.toggle('noact',!a.act)}pr.classList.remove('hide');pr.style.left=(snap(pi.x)+ox)*CSSK+'px';pr.style.top=(snap(pi.y)+oy-34)*CSSK+'px'}else pr.classList.add('hide')}
 

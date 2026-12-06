@@ -6,7 +6,7 @@ cv.addEventListener('pointerdown',e=>{if(!started||e.button>0||performance.now()
  if(F.st==='bite'){startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}if(F.st==='reel'){F.hold=true;pDown=true;return}
  if(F.st==='wait'&&F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel'){F.hold=true;pDown=true}return}
  if(F.st==='wait'||F.st==='fly'){cancelLine('Você recolheu a linha.');return}
- if(F.st==='idle'){pDown=true;downT=performance.now();noCharge=e.pointerType==='touch'&&!WATER.has(at(Math.floor(mouse.wx),Math.floor(mouse.wy)))}});
+ if(F.st==='idle'){pDown=true;downT=performance.now()}});
 addEventListener('pointermove',e=>{mouse.cx=e.clientX;mouse.cy=e.clientY;if(F.st!=='charge'||e.pointerType!=='mouse'||Math.abs(e.movementX)+Math.abs(e.movementY)>2)lastInput='mouse'});
 addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;if(F.st==='reel'){F.hold=false;pDown=false;return}
  if(F.st==='charge')cast();else if(pDown&&F.st==='idle'){updMouseW();path=findPath(P.x,P.y,mouse.wx,mouse.wy);pendAct=null;

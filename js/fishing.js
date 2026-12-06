@@ -1,8 +1,8 @@
 /* Maré Alta · fishing.js */
 // ---------- pesca
 const F={st:'idle',pow:0,t:0,tx:0,ty:0,timer:0,spot:null,fish:null,zone:null,fl:.5,v:0,inp:-1,zc:.5,zt:.5,zw:.25,zs:.3,zj:0,prog:.3,gain:.3,loss:.2,hold:false};
-let tip={x:0,y:0},pDown=false,downT=0,noCharge=false,pendAct=null;
-const COARSE=matchMedia('(pointer:coarse)').matches;
+let tip={x:0,y:0},pDown=false,downT=0,pendAct=null;
+
 const EL={rfloat:$('#rfloat'),rprogf:$('#rprogf'),chargef:$('#chargef'),rstat:$('#rstat'),rbar:$('#rbar'),prompt:$('#prompt')};let prT='';
 function cancelLine(msg){if(msg)toast(msg);F.st='idle';F.hold=false;pDown=false;F.spot=null;$('#reel').classList.add('hide');$('#charge').classList.add('hide')}
 function luckFor(z){let L=rodStats(rod()).luck+cb('luck')+specLv(S.spec[z]||0)*.006+(boat()&&P.boat?boat().luck||0:0);if(z==='mar'||z==='abismo')L+=cb('luckSea');if(isNight())L+=.15;return L}
@@ -26,7 +26,7 @@ function landBobber(){const t=at(Math.floor(F.tx),Math.floor(F.ty));
  if(F.zone==='abismo'&&!(P.boat&&canAbyss(boat()))){cancelLine(`O Abismo Azul só se pesca a bordo de um ${boatCls(ABYSS_CLS).n} ou melhor.`);return}
  if(F.spot&&F.spot.tier>rod().t){cancelLine(`Cardume T${F.spot.tier}: sua vara T${rod().t} não aguenta. Compre uma vara melhor!`);return}
  F.st='wait';F.timer=rnd(1.6,4.4)*rodStats(rod()).bite*(1-cb('bite'))}
-function bite(){F.st='bite';F.timer=(1.25+cb('bite')*.5)*(S.opt.easy?2.5:1);duck();if(navigator.vibrate&&MOTION())try{navigator.vibrate(50)}catch(e){};if(AC){const t0=AC.currentTime;tone(880,t0,.08,'square',.06,gS,{pl:1});tone(1100,t0+.09,.08,'square',.06,gS,{pl:1})}splash(F.tx,F.ty,6,'#ffffff')}
+function bite(){F.st='bite';F.timer=(1.25+cb('bite')*.5)*(S.opt.easy?2.5:1);duck();if(AC){const t0=AC.currentTime;tone(880,t0,.08,'square',.06,gS,{pl:1});tone(1100,t0+.09,.08,'square',.06,gS,{pl:1})}splash(F.tx,F.ty,6,'#ffffff')}
 function startReel(){const s=F.spot;const f=rollFish(s);
  if(f.junk){F.st='idle';giveCatch(f,rnd(f.k0,f.k1),s.z);useSpot(s);return}
  F.fish=f;F.st='reel';F.fl=.5;F.v=0;F.inp=0;F.prog=.25;F.hold=false;F.red=0;F.tug=0;F.tugT=.6;F.zj=-1;$('#rbar').classList.remove('danger');

@@ -65,20 +65,18 @@ body.calm *{animation:none!important;transition:none!important}
 .water.lock{opacity:.75;border-style:dashed}
 .water small{grid-column:1/-1;font-size:13px;color:var(--cream2)}
 .water .ok{color:#7fe07f}.water .no{color:#ff9a6a}
-@media(max-width:600px){#goal{font-size:12px}#hudL small{font-size:11px}#hudR .dark{flex-direction:column;gap:2px;align-items:flex-end}#hudTL{max-width:calc(100vw - 120px)}}
-@media(max-height:500px){#goal,#zone{display:none}#tut{bottom:auto;top:8px;width:min(400px,44vw);font-size:12px;padding:7px 10px}#dlg img{width:56px;height:56px}#reel{bottom:58px}}
 #zone.fishing{display:none}
 #tut{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);width:min(520px,94vw);padding:10px 14px;z-index:5;font-size:15px;line-height:1.45;animation:tin .25s ease-out}
 #tut b{color:var(--gold)}
 #tut .tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px;color:var(--cream2)}
 #tut .tt button{font:inherit;font-size:12px;background:none;border:1px solid var(--edge);color:var(--cream2);border-radius:3px;padding:3px 8px;cursor:pointer}
 #tut .g{color:#7fe07f}#tut .y{color:#ffd84a}#tut .r{color:#ff6a5a}
+#pcnote{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--edge);border-radius:4px;color:var(--gold);font-size:14px}
 #start input,#o_nick{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--edge);border-radius:4px;background:#1a110a;color:var(--cream);width:min(260px,80%);text-align:center}
 #start .nick{margin:0 0 16px;font-size:15px;color:var(--cream2)}
 #start .nick label{display:block;margin-bottom:6px}
 .rred{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.4) 0 3px,transparent 3px 7px);pointer-events:none}
 #rfloat[data-z="1"]{border-color:#ffd84a}#rfloat[data-z="2"]{border-color:#fff;box-shadow:0 0 0 2px #ff3020}
-@media(pointer:coarse){#tut .tt button,.btn.sm,.tabs button{min-height:44px;padding:8px 12px}#prompt{min-height:44px;padding:10px 14px;display:flex;align-items:center}#dch kbd{display:none}}
 #prompt.noact{cursor:default;pointer-events:none}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--gold);background:rgba(255,220,160,.12)}
 .reveal img.fishbig{width:144px;height:72px}
@@ -153,14 +151,4 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 #start ul{text-align:left;margin:0 0 18px;padding-left:20px;font-size:15px;line-height:1.55}
 #start b{color:var(--gold)}
 #start .btn{font-size:20px;padding:10px 30px}
-@media(max-width:600px){
- #hudL img{width:38px;height:38px}#hudL .nm{font-size:13px}.fbar{width:100px}
- #zone{top:auto;bottom:112px;font-size:13px}
- #bar button{padding:6px 8px;font-size:13px}#bar button kbd{display:none}
- #mm{width:96px;height:54px}#mm canvas{width:66px;height:66px;margin:-33px 0 0 -33px}
- .item{grid-template-columns:40px minmax(0,1fr) auto}.item .price{grid-column:2}
- .tiers{grid-template-columns:repeat(2,minmax(0,1fr))}
- #dlg img{width:64px;height:64px}#dtext{font-size:15px}
- .opt{grid-template-columns:minmax(0,1fr) 44px}.opt input{grid-column:1/-1}
-}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
