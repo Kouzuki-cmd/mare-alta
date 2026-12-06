@@ -29,7 +29,7 @@ const PANELS={
   for(const c of CHARS){const own=S.chars[c.id];h+=`<div class="card click ${own?'':'unk'}" tabindex="0" role="button" data-a="peekchar" data-v="${c.id}" title="Ver aparência"><img class="pt" src="${portrait(c)}" alt=""><b style="color:${own?RAR[c.r].c:'inherit'}">${own?c.n:'???'}</b>${RAR[c.r].n}${own>1?' · '+'★'.repeat(own):''}<br><small>${own?c.d:'Ainda não recrutado · clique para ver'}</small><br>${own?(S.charEq===c.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqchar" data-v="${c.id}">Usar</button>`):''}</div>`}
   return['Taverna da Sereia',h+'</div>']},
  estaleiro:()=>{let h='<p class="sub">Barcos levam você até os cardumes de mar aberto e aumentam a bolsa. Embarque pelas bordas da ilha ou pelo cais.</p><div class="list">';
-  for(const b of BOATS){const own=S.boats.includes(b.id);h+=`<div class="item"><img src="${boatIcon(b)}" alt="" style="width:44px;height:38px"><div><b>${b.n}</b><small>${b.d} Bolsa +${b.bag}.</small></div><span class="price">${own?'':fmt(b.p)}</span>${own?(S.boatEq===b.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqboat" data-v="${b.id}">Usar</button>`):`<button class="btn sm" data-a="buyboat" data-v="${b.id}" ${S.coins>=b.p?'':'disabled'}>${S.coins>=b.p?'Comprar':'Faltam '+fmt(b.p-S.coins)}</button>`}</div>`}
+  for(const b of BOATS){const own=S.boats.includes(b.id),bp=boatPrice(b);h+=`<div class="item"><img src="${boatIcon(b)}" alt="" style="width:44px;height:38px"><div><b>${b.n}</b><small>${b.d} Bolsa +${b.bag}.${b.t===1&&!own&&bp?' De graça ao completar as missões iniciais, até a vara T3.':''}</small></div>${own||!bp?'<span></span>':`<span class="price">${fmt(bp)}</span>`}${own?(S.boatEq===b.id?'<b>Em uso</b>':`<button class="btn sm" data-a="eqboat" data-v="${b.id}">Usar</button>`):`<button class="btn sm" data-a="buyboat" data-v="${b.id}" ${S.coins>=bp?'':'disabled'}>${!bp?'Receber presente':S.coins>=bp?'Comprar':'Faltam '+fmt(bp-S.coins)}</button>`}</div>`}
   return['Estaleiro do Porto',h+'</div>']},
  bolsa:()=>{let h=`<div class="tabs">${[['peixes','Peixes'],['varas','Varas'],['barcos','Barcos']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(tab==='peixes'){const it=bagSorted();h+=`<p class="sub">${it.length}/${bagCap()} espaços · valor estimado <span class="price">${fmt(it.reduce((a,x)=>a+x.v,0))}</span>. Venda no Mercado da vila.</p><div class="list">${it.length?it.map(x=>fishRow(x.b,x.i,0)).join(''):'<div class="empty">Nada na bolsa ainda.</div>'}</div>`}
@@ -82,7 +82,7 @@ $('#musfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)retu
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='travel'){travelTo(v);return}
  if(b.classList.contains('off')){errSfx();toast(b.textContent+' moedas');return}
- {const rd=a==='dismantle'&&S.rods[+v],needC=a==='buyboat'||(a==='buyrod'&&+v>=4)||(a==='sellall'&&S.bag.some(x=>!SP[x.s].junk&&SP[x.s].r>=3))||(rd&&(rd.q>=2||rd.t>=4));
+ {const rd=a==='dismantle'&&S.rods[+v],needC=(a==='buyboat'&&boatPrice(BT[v])>0)||(a==='buyrod'&&+v>=4)||(a==='sellall'&&S.bag.some(x=>!SP[x.s].junk&&SP[x.s].r>=3))||(rd&&(rd.q>=2||rd.t>=4));
   if(needC&&!(cfm&&cfm.a===a&&cfm.v===v&&performance.now()-cfm.t<4000)){cfm={a,v,t:performance.now()};b.textContent=a==='sellall'?'Tem peixe raro! Confirmar?':'Confirmar?';snd(500,.05,'triangle',.03);return}cfm=null}
  if(a==='sell'||a==='sellall')S.sold=1;
  if(a==='sell'){const i=+v;S.coins+=fishValue(S.bag[i]);S.bag.splice(i,1);snd(990,.06,'square',.05)}
@@ -93,7 +93,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='peekchar'||a==='peekfish'){if(e.target.closest('button')&&e.target.closest('button')!==b)return;reveal={k:a,id:v};renderPanel();$('#pbody').scrollTop=0;return}
  if(a==='setnick'){const nv=$('#o_nick').value.trim().slice(0,16);S.nick=nv;save();hud();toast(nv?`Agora você é ${nv}!`:'Apelido apagado.')}
  if(a==='retut'){clearTimeout(tutT);S.tut=0;save();closePanel();toast('Tutorial de pesca reiniciado!');return}
- if(a==='buyboat'){const bt=BT[v];if(S.coins<bt.p)return;S.coins-=bt.p;S.boats.push(v);S.boatEq=v;toast(`${bt.n} atracada no cais! Vá até a beira d’água e aperte E.`)}
+ if(a==='buyboat'){const bt=BT[v],bp=boatPrice(bt);if(S.boats.includes(v)||S.coins<bp)return;S.coins-=bp;if(!bp)fanfare();S.boats.push(v);S.boatEq=v;toast(`${bt.n} atracada no cais! Vá até a beira d’água e aperte E.`)}
  if(a==='eqboat'){if(P.boat&&BT[v].t<2&&zoneAt(P.x,P.y)==='abismo'){toast('Não dá pra trocar de barco no meio do Abismo!');return}if(capWith(S.charEq,v)<S.bag.length){toast('Esse barco tem bolsa menor. Venda alguns peixes antes.');return}S.boatEq=v}
  if(a==='eqrod')S.rodEq=+v;
  if(a==='dismantle'){const i=+v,r=S.rods[i];if(!r||i===S.rodEq||S.rods.length<2)return;S.coins+=dmv(r);S.rods.splice(i,1);if(S.rodEq>i)S.rodEq--;toast(`${rodName(r)} desmontada: +${fmt(dmv(r))} moedas.`);snd(500,.08,'square',.04)}

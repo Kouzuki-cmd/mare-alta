@@ -12,9 +12,9 @@ const GOALS=[
  {t:'Chegue a Pescador Aprendiz (T2)',d:'Cada peixe dá fama. Peixes raros e de tier alto dão muito mais.',ok:()=>S.fame>=FAME_REQ[2],pr:()=>famePr(2)},
  {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+fmt(RODP[2])+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],u:'moedas'},
  rodGoal(3,'Iniciante','Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele.'),
+ {t:'Receba sua '+boatCls(1).n+' de presente',d:'Você completou as missões iniciais! Fale com o Capitão Silas (Estaleiro, perto do cais): a '+boatCls(1).n+' é de graça. Com ela você já pode viajar até a Ilha Brasa (aperte M no cais), que tem cardumes T1–T3 e peixes que valem mais.',ok:()=>S.boats.length>0},
  {t:'Recrute um pescador na Taverna',u:'moedas',d:'Dona Mel recruta por '+fmt(RECRUIT)+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT]},
  rodGoal(4,'Adepto','A Costa Dourada tem cardumes até T4. A vara T4 é obrigatória pro Mar Aberto.'),
- {t:'Compre a '+boatCls(1).n,u:'moedas',d:'Com o Capitão Silas (Estaleiro, perto do cais): '+fmt(boatCls(1).p)+' moedas. Embarque na beira d\'água com E.',ok:()=>S.boats.length>0,pr:()=>[Math.min(S.coins,boatCls(1).p),boatCls(1).p]},
  {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes '+tr('mar')+'.',ok:()=>caught('mar')},
  rodGoal(6,'Mestre','A vara T6 é obrigatória pro Abismo Azul.'),
  {t:'Compre o '+boatCls(ABYSS_CLS).n,u:'moedas',d:fmt(boatCls(ABYSS_CLS).p)+' moedas no Estaleiro. Só ele aguenta as ondas bravas do Abismo.',ok:()=>S.boats.some(b=>canAbyss(BT[b])),pr:()=>[Math.min(S.coins,boatCls(ABYSS_CLS).p),boatCls(ABYSS_CLS).p]},
@@ -22,6 +22,8 @@ const GOALS=[
  {t:'Pesque as 4 lendas',d:'Cada água guarda um peixe Lendário. Pesque à noite (+sorte) e use pescadores de sorte.',ok:()=>Object.keys(ZINFO).every(z=>S.dex[legOf(z).id]),pr:()=>[Object.keys(ZINFO).filter(z=>S.dex[legOf(z).id]).length,4],u:'lendas'},
  {t:'Torne-se Pescador Ancião (T8)',d:'O topo do Livro do Destino.',ok:()=>S.fame>=FAME_REQ[8],pr:()=>famePr(8)},
  {t:'Complete a Coleção do Anzol',d:'Todas as espécies das 4 águas da Ilha do Anzol.',ok:()=>AFISH.every(f=>S.dex[f.id]),pr:()=>[AFISH.filter(f=>S.dex[f.id]).length,AFISH.length],u:'espécies'}];
+/* a Jangada é o prêmio das missões iniciais (as 5 primeiras, até a vara T3) */
+const START_GOALS=5,startDone=()=>GOALS.slice(0,START_GOALS).every(g=>g.ok()),boatPrice=b=>b.t===1&&startDone()?0:b.p;
 function curGoal(){return GOALS.findIndex(g=>!g.ok())}
 let goalTxt='',lastGoal=null;
 function updGoal(){const el=$('#goal');if(!started){el.classList.add('hide');return}const i=curGoal();{const gi=i<0?GOALS.length:i;if(lastGoal!==null&&gi>lastGoal){toast('Objetivo concluído: '+GOALS[gi-1].t+'!');fanfare()}lastGoal=lastGoal===null?gi:Math.max(lastGoal,gi)}

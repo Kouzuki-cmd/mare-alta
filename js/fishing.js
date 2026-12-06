@@ -23,7 +23,7 @@ function landBobber(){const t=at(Math.floor(F.tx),Math.floor(F.ty));
  if(!WATER.has(t)){cancelLine('A isca caiu em terra firme.');return}
  splash(F.tx,F.ty,8,'#d8f0ff');snd(180,.1,'sine',.06);
  F.zone=zoneAt(F.tx,F.ty);F.spot=spots.find(s=>Math.hypot(s.x-F.tx,s.y-F.ty)<1.4)||null;
- if(F.zone==='mar'&&!P.boat){cancelLine('O Mar Aberto só se pesca de barco! Compre a Jangada com o Capitão Silas.');return}
+ if(F.zone==='mar'&&!P.boat){cancelLine('O Mar Aberto só se pesca de barco! Consiga a Jangada com o Capitão Silas.');return}
  if(F.zone==='abismo'&&!(P.boat&&canAbyss(boat()))){cancelLine(`O Abismo Azul só se pesca a bordo de um ${boatCls(ABYSS_CLS).n} ou melhor.`);return}
  if(F.spot&&F.spot.tier>rod().t){cancelLine(`Cardume T${F.spot.tier}: sua vara T${rod().t} não aguenta. Compre uma vara melhor!`);return}
  F.st='wait';F.timer=rnd(1.6,4.4)*rodStats(rod()).bite*(1-cb('bite'))}

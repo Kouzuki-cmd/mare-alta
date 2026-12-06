@@ -17,9 +17,9 @@ const NPCS={
   talk:()=>['O Velho Netuno jura que já pescou um Kraken com a mão. Eu sirvo o caldo dele sem perguntar.','Pescador repetido ganha estrela, viu? Experiência conta!','Quer um conselho? O Bento Paciência faz os peixes morderem rapidinho.','A Capitã Coral não sai do mar aberto. Diz que terra firme dá enjoo.',
    isNight()&&'De noite a taverna lota. Todo mundo com uma história de peixe que fugiu.'].filter(Boolean)},
  estaleiro:{id:'silas',n:'Capitão Silas',role:'Mestre do Estaleiro',c:{skin:'#d8a078',hair:'#a8a8a8',shirt:'#5a6a3a',pants:'#3a3028',hat:'#22242c',hatT:'captain',beard:'#b8b8b8'},v:{f:92,type:'sawtooth',var:.1,sp:30},
-  first:['Ahoy, marujo! Capitão Silas, mestre do estaleiro.','Da praia você só pega peixe miúdo. Os grandes moram no Mar Aberto, e lá só se chega de barco.','Compre um aqui, vá até a beira d’água e aperte E pra embarcar.'],
+  first:['Ahoy, marujo! Capitão Silas, mestre do estaleiro.','Da praia você só pega peixe miúdo. Os grandes moram no Mar Aberto, e lá só se chega de barco.','Complete suas missões iniciais, até forjar a vara T3, e a Jangada é presente meu! Depois é só ir até a beira d’água e apertar E.'],
   greet:['Ahoy! Vento bom pra navegar hoje.','Precisa de um casco novo, {nick}?','O mar tá chamando. Vai atender?'],
   talk:()=>['O Abismo tem ondas bravas. Só Bote a Vela pra cima aguenta aquilo.','Lá no Abismo dizem que mora um Kraken Bebê. Bebê... de vinte metros.','Cada barco aumenta a sua bolsa. Mais espaço, mais peixe, mais moeda!',
-   !S.boats.length&&'Uma jangada já te leva longe. Não é bonita, mas boia!',isNight()&&'Mar de noite é traiçoeiro, mas os peixes raros adoram.',S.boats.includes('traineira')&&'Traineira Real! Agora sim, você é dono do mar.'].filter(Boolean)},
+   !S.boats.length&&(startDone()?'Sua Jangada está pronta, marujo! É presente, pode levar.':'Forje uma vara T3 e eu te dou uma Jangada. Não é bonita, mas boia!'),isNight()&&'Mar de noite é traiçoeiro, mas os peixes raros adoram.',S.boats.includes('traineira')&&'Traineira Real! Agora sim, você é dono do mar.'].filter(Boolean)},
 };
 

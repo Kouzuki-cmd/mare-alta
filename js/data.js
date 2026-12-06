@@ -3,12 +3,12 @@
 const RAR=[{n:'Comum',c:'#e6e1d6'},{n:'Incomum',c:'#7fe07f'},{n:'Raro',c:'#6cbcff'},{n:'Épico',c:'#d08cff'},{n:'Lendário',c:'#ffcc4a'}];
 const TIERN=['','Novato','Aprendiz','Iniciante','Adepto','Perito','Mestre','Grão-Mestre','Ancião'];
 const TIERC=['','#e6e1d6','#c8b890','#8fd46a','#5aa0f0','#e070e0','#f0a040','#f0e060','#ffffff'];
-const FAME_REQ=[0,0,150,1000,3000,8000,20000,50000,120000];
+const FAME_REQ=[0,0,80,400,3000,8000,20000,50000,120000];
 const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,1400],RARM=[1,1.8,3.5,7,15];
 const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
 /* zonas (mapas). w = águas da zona: nome, tiers dos cardumes, quantos cardumes (q) e raridade (rar: cada tier acima aparece rar vezes menos; padrão .5; ou tw: peso de cada tier). r = raio onde nasce a maioria dos cardumes (alguns ainda nascem no mar todo). cls = classe de barco pra chegar. soon = ainda não construída */
 const ZONES={
- anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:320,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:5,rar:.7},costa:{n:'Costa Dourada',t:[1,4],q:7,rar:.7},mar:{n:'Mar Aberto',t:[4,6],q:30,rar:.32},abismo:{n:'Abismo Azul',t:[6,8],q:130,tw:[80,16,4]}}},
+ anzol:{n:'Ilha do Anzol',bio:'anzol',tier:0,N:320,cls:0,w:{lago:{n:'Lago Sereno',t:[1,3],q:6,tw:[50,35,15]},costa:{n:'Costa Dourada',t:[1,4],q:12,tw:[45,33,16,6]},mar:{n:'Mar Aberto',t:[4,6],q:30,rar:.32},abismo:{n:'Abismo Azul',t:[6,8],q:130,tw:[80,16,4]}}},
  fogo1:{n:'Ilha Brasa',bio:'fogo',tier:1,N:320,isle:24,cls:1,seed:101,w:{lago:{n:'Lagoa Termal',t:[1,3],q:6},costa:{n:'Costa de Cinzas',t:[1,3],q:8},mar:{n:'Mar Fumegante',t:[2,3],q:120,rar:.32}}},
  fogo2:{n:'Caldeira Rubra',bio:'fogo',tier:2,cls:2,ft:[3,6],soon:1},fogo3:{n:'Coração do Vulcão',bio:'fogo',tier:3,cls:3,ft:[6,8],soon:1},
  gelo1:{n:'Ilha Geada',bio:'gelo',tier:1,cls:1,ft:[1,3],soon:1},gelo2:{n:'Fiorde Cristal',bio:'gelo',tier:2,cls:2,ft:[3,6],soon:1},gelo3:{n:'Trono Glacial',bio:'gelo',tier:3,cls:3,ft:[6,8],soon:1},
@@ -76,7 +76,7 @@ const fishWater=f=>{const z=Object.values(ZONES).find(q=>q.bio===f.bio&&q.w&&q.w
 const DEXG=[];{const seen=new Set();for(const k in ZONES){const Z=ZONES[k];if(!Z.w)continue;for(const z in Z.w){const key=Z.bio+z;if(seen.has(key)||!FISH.some(f=>f.bio===Z.bio&&f.z===z))continue;seen.add(key);DEXG.push({bio:Z.bio,z,h:Z.bio==='anzol'?Z.w[z].n:BIOMES[Z.bio].ic+' '+BIOMES[Z.bio].n+' · '+Z.w[z].n})}}}
 const QUAL=[{n:'Normal',c:'#d6d0c4'},{n:'Boa',c:'#7fe07f'},{n:'Excepcional',c:'#6cbcff'},{n:'Excelente',c:'#d08cff'},{n:'Obra-prima',c:'#ffcc4a'}];
 const QW=[60,25,10,4,1];
-const RODP=[0,40,250,900,3000,9000,25000,40000,90000];
+const RODP=[0,40,100,350,3000,9000,25000,40000,90000];
 const RODWOOD=['','#a8c060','#b08850','#9a9488','#a0602d','#7a2e22','#7ac8e8','#4a3aa0','#9a7aff'];
 // c: skin hair shirt pants | hat/hatT | long beard mus apron goggles ear
 const CHARS=[
