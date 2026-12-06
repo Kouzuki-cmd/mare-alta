@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maré Alta: Ilha do Anzol</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: aconchegante, noturno, uma vila de pescadores à luz de lampião
    IDEA: diorama isométrico de ilha com molduras de madeira entalhada
@@ -14,6 +14,7 @@
    LAYOUT: HUD nos cantos, ações embaixo, diálogos em faixa inferior, painéis centrais */
 :root{color-scheme:dark;--edge:#120904;--wood:#3b2414;--wood2:#5a3820;--wood3:#7a4e2c;--cream:#f3e3c3;--cream2:#cdb892;--gold:#f2c35b;--panel:#24170e;--panel2:#2f1f13}
 *{box-sizing:border-box;min-width:0}
+body.cleanfont{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}body.cleanfont b{font-weight:800}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f2e4f;font-family:'Pixelify Sans',ui-monospace,monospace;color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:none}
 #game{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair}
 .hide{display:none!important}
@@ -341,7 +342,7 @@ const NPCS={
 
 // ---------- estado salvo
 const KEY='mareAlta.v1';
-const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',shake:RMQ?0:1,calm:false,easy:false}};
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;const DEF={coins:30,fame:0,spec:{lago:0,costa:0,mar:0,abismo:0},rods:[{t:1,q:0}],rodEq:0,chars:{ze:1},charEq:'ze',boats:[],boatEq:null,bag:[],dex:{},day:.05,met:{},nick:"",tut:0,opt:{mus:.55,sfx:.8,voice:.7,gfx:'alto',font:'pixel',shake:RMQ?0:1,calm:false,easy:false}};
 let S=JSON.parse(JSON.stringify(DEF));
 const VER=1,MIG={/* 1:d=>{...;d.ver=2} quando mudar o formato */};
 let loadFailed=false,saveWarned=false,noSave=false;
@@ -354,7 +355,7 @@ function migrate(d){let v=d.ver|0;while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
 function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);
  if(!isObj(S.spec))S.spec={};for(const z in DEF.spec)S.spec[z]=Math.max(0,num(S.spec[z],0));
- for(const k of['mus','sfx','voice'])S.opt[k]=clamp(num(S.opt[k],DEF.opt[k]),0,1);if(S.opt.gfx!=='alto'&&S.opt.gfx!=='baixo')S.opt.gfx='alto';S.opt.muted=!!S.opt.muted;S.opt.shake=clamp(num(S.opt.shake,DEF.opt.shake),0,1);S.opt.calm=!!S.opt.calm;S.opt.easy=!!S.opt.easy;
+ for(const k of['mus','sfx','voice'])S.opt[k]=clamp(num(S.opt[k],DEF.opt[k]),0,1);if(S.opt.gfx!=='alto'&&S.opt.gfx!=='baixo')S.opt.gfx='alto';S.opt.muted=!!S.opt.muted;S.opt.shake=clamp(num(S.opt.shake,DEF.opt.shake),0,1);S.opt.calm=!!S.opt.calm;if(S.opt.font!=='lisa')S.opt.font='pixel';S.opt.easy=!!S.opt.easy;
  if(!Array.isArray(S.rods))S.rods=[];S.rods=S.rods.filter(r=>r&&r.t>=1&&r.t<=8&&QUAL[r.q]).map(r=>({t:r.t|0,q:r.q|0}));if(!S.rods.length)S.rods=[{t:1,q:0}];
  S.rodEq=num(S.rodEq,0)|0;if(S.rodEq<0||S.rodEq>=S.rods.length)S.rodEq=0;
  if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg)).map(b=>{const o={s:b.s,kg:+b.kg};if(Number.isFinite(+b.v)&&+b.v>=0&&b.v!==null&&b.v!=='')o.v=+b.v;return o});
@@ -1080,6 +1081,7 @@ const PANELS={
   <div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="musfile">Tocar minha música</button>${customAudio?'<button class="btn sm" data-a="musgame">Voltar à trilha do jogo</button>':''}</div>
   <h3>Gráficos</h3><p class="sub">Baixo reduz brilhos na água, vagalumes e fumaça das chaminés.</p>
   <div class="seg"><button class="btn sm ${o.gfx==='alto'?'on':''}" data-a="gfx" data-v="alto">Alto</button><button class="btn sm ${o.gfx==='baixo'?'on':''}" data-a="gfx" data-v="baixo">Baixo</button></div>
+  <h3>Letras</h3><p class="sub">Pixel combina com o visual. Lisa deixa números e textos mais fáceis de ler.</p><div class="seg"><button class="btn sm ${o.font!=='lisa'?'on':''}" data-a="font" data-v="pixel">Pixel</button><button class="btn sm ${o.font==='lisa'?'on':''}" data-a="font" data-v="lisa">Lisa</button></div>
   <h3>Acessibilidade</h3>${tg('shake','Tremor de tela','Leve tremor ao arrebentar a linha e ao pegar peixes raros.')}${tg('calm','Modo calmo','Sem tremores e sem flash, "!" parado e farol sem girar.')}${tg('easy','Fisgada fácil','Mais tempo para fisgar quando aparece o "!".')}
   <h3>Progresso</h3><p class="sub">O jogo salva sozinho neste navegador. Baixe um arquivo de save para ter uma cópia de segurança ou levar o progresso a outro aparelho.</p><div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="savefile">Baixar save</button><button class="btn sm" data-a="loadfile">Carregar arquivo</button><button class="btn sm" data-a="reset">Apagar progresso</button></div><p class="sub" style="margin-top:6px">Sem arquivo? Use um código de texto: <button class="btn sm" data-a="export">Ver código</button> <button class="btn sm" data-a="import">Colar código</button></p>${reveal&&reveal.k==='export'?`<p class="sub" style="margin-top:10px">Este é o código do seu save. Copie e guarde num lugar seguro (bloco de notas, e-mail pra você mesmo...).</p><textarea id="savecode" readonly spellcheck="false" style="width:100%;height:90px;font:11px monospace;background:#120c08;color:#f4e6c8;border:2px solid #6b4a2a;border-radius:6px;padding:6px;word-break:break-all">${reveal.code}</textarea><div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="copycode">Copiar código</button></div>`:reveal&&reveal.k==='import'?`<p class="sub" style="margin-top:10px">Cole aqui o código do save e clique em Carregar.</p><textarea id="savecode" spellcheck="false" placeholder="Cole o código aqui" style="width:100%;height:90px;font:11px monospace;background:#120c08;color:#f4e6c8;border:2px solid #6b4a2a;border-radius:6px;padding:6px;word-break:break-all"></textarea><div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="doimport">Carregar save</button></div>`:''}`]}};
 function statTxt(r){const s=rodStats(r);return`<small>Alcance ${s.range.toFixed(1)} · sorte +${pct(s.luck)}% · faixa +${(s.zone*100).toFixed(1)}% · mordida ${Math.round((1-s.bite)*100)}% mais rápida</small>`}
@@ -1113,6 +1115,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='eqboat'){if(P.boat&&BT[v].t<2&&zoneAt(P.x,P.y)==='abismo'){toast('Não dá pra trocar de barco no meio do Abismo!');return}if(capWith(S.charEq,v)<S.bag.length){toast('Esse barco tem bolsa menor. Venda alguns peixes antes.');return}S.boatEq=v}
  if(a==='eqrod')S.rodEq=+v;
  if(a==='dismantle'){const i=+v,r=S.rods[i];if(!r||i===S.rodEq||S.rods.length<2)return;S.coins+=dmv(r);S.rods.splice(i,1);if(S.rodEq>i)S.rodEq--;toast(`${rodName(r)} desmontada: +${fmt(dmv(r))} moedas.`);snd(500,.08,'square',.04)}
+ if(a==='font'){S.opt.font=v;document.body.classList.toggle('cleanfont',v==='lisa')}
  if(a==='opt'){S.opt[v]=v==='shake'?(S.opt.shake?0:1):!S.opt[v];document.body.classList.toggle('calm',!!S.opt.calm)}
  if(a==='export'){reveal={k:'export',code:btoa(unescape(encodeURIComponent(JSON.stringify({...S,ver:VER}))))};renderPanel();const ta=$('#savecode');if(ta){$('#pbody').scrollTop=1e6;ta.focus();ta.select()}return}
  if(a==='copycode'){const ta=$('#savecode');if(!ta)return;ta.focus();ta.select();const ok=()=>toast('Código copiado! Cole num lugar seguro.'),fb=()=>{try{document.execCommand('copy')?ok():toast('Selecione o texto e copie com Ctrl+C.')}catch(err){toast('Selecione o texto e copie com Ctrl+C.')}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(ok,fb);else fb();return}
@@ -1137,7 +1140,7 @@ $('#play').onclick=()=>{if(started)return;startT=performance.now();const nv=$('#
  if(loadFailed)toast('Seu save estava danificado. Guardamos uma cópia de segurança e começamos um jogo novo.');
  if(!Object.keys(S.dex).length)toast('Siga o tutorial: pesque seu primeiro peixe num cardume T1!')};
 if(!hi()){PXCAP=1600*900;resize()}
-document.body.classList.toggle('calm',!!S.opt.calm);hud();requestAnimationFrame(loop);
+document.body.classList.toggle('calm',!!S.opt.calm);document.body.classList.toggle('cleanfont',S.opt.font==='lisa');hud();requestAnimationFrame(loop);
 setInterval(()=>{if(started)save()},5000);
 addEventListener('pagehide',()=>{if(started)save()});
 // C6: outra aba salvou por cima: recarrega com o progresso mais novo em vez de apagar
