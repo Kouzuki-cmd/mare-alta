@@ -144,15 +144,17 @@ function fishCanvas(f){const W=24,H=12,sh2=f.shape;
 function fishIcon(f){return iconCache[f.id]||(iconCache[f.id]=fishCanvas(f).toDataURL())}
 function rodIcon(r){const k='rod'+r.t+'_'+r.q;if(iconCache[k])return iconCache[k];const w=RODWOOD[r.t],qc=QUAL[r.q].c;
  const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(y===ly&&x<23)return x<6?'#3a2412':(r.t>=6&&x%4===0?sh(w,.4):w);if(x>=4&&x<=6&&y>=8&&y<=10)return qc;if(x===23&&y>=1&&y<=8)return '#e0e0e0';return null},'#1a0c04');return iconCache[k]=c.toDataURL()}
-function boatIcon(b){const k='boat'+b.id;if(iconCache[k])return iconCache[k];const c=mk(40,34),g=c.getContext('2d');drawBoat(g,20,30,b,1,null);return iconCache[k]=c.toDataURL()}
+function boatIcon(b){const k='boat'+b.id;if(iconCache[k])return iconCache[k];const c=mk(44,38),g=c.getContext('2d');drawBoat(g,22,34,b,1,null);return iconCache[k]=c.toDataURL()}
 // personagens: quadros pré-renderizados com contorno
-function paintChar(g,c,up,fr,sit){const ox=9,oy=25,P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
- if(!sit){const l=fr===1?-1:0,r=fr===2?-1:0;P(-4,-6+l,3,4,c.pants);P(1,-6+r,3,4,sh(c.pants,-.2));P(-4,-2+l,3,2,'#2a1a10');P(1,-2+r,3,2,'#1e120a')}
+function paintChar(g,c,up,fr,sit){const ox=10,oy=27,P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
+ if(!sit){const l=fr===1?-1:fr===3?1:0,r=fr===3?-1:fr===1?1:0;P(-4,-6+l,3,4,c.pants);P(1,-6+r,3,4,sh(c.pants,-.2));P(-4,-2+l,3,2,'#2a1a10');P(1,-2+r,3,2,'#1e120a')}
  P(-5,-13,10,7,c.shirt);P(3,-13,2,7,sh(c.shirt,-.2));P(-5,-13,1,7,sh(c.shirt,.12));
  if(c.apron)P(-3,-12,6,6,c.apron);
  P(-5,-7,10,1,sh(c.pants,-.35));
  P(-6,-12,1,5,sh(c.shirt,-.08));P(5,-12,1,5,sh(c.shirt,-.28));P(-6,-7,1,1,c.skin);P(5,-7,1,1,sh(c.skin,-.1));
  P(-1,-14,3,1,sh(c.skin,-.15));
+ if(!up){P(-4,-12,1,4,sh(c.shirt,.28));P(2,-8,2,1,sh(c.shirt,-.27));}
+ if(fr>=4){P(4,-11,3,2,sh(c.shirt,-.13));P(6,-11,2,1,c.skin);if(fr===5)P(-7,-10,2,2,c.skin);}
  P(-4,-22,8,8,c.skin);P(3,-22,1,8,sh(c.skin,-.12));P(-4,-15,8,1,sh(c.skin,-.15));
  if(c.long)P(-5,-21,2,up?11:10,sh(c.hair,-.1));
  if(up){P(-4,-23,8,8,c.hair);P(-4,-23,8,1,sh(c.hair,.15))}
@@ -170,8 +172,8 @@ function paintChar(g,c,up,fr,sit){const ox=9,oy=25,P=(x,y,w,h,col)=>{g.fillStyle
  if(t==='scarf'){P(-5,-25,10,4,h);P(-3,-24,1,1,sh(h,.45));P(1,-23,1,1,sh(h,.45));P(-7,-22,2,5,sh(h,-.15))}
  if(c.flower)P(-3,-24,2,2,'#ff70b0')}
 const frameCache={};
-function charFrame(ch,up,fr,sit){const k=ch.id+'|'+(up?1:0)+fr+(sit?1:0);if(frameCache[k])return frameCache[k];const c=mk(18,27);paintChar(c.getContext('2d'),ch.c,up,fr,sit);return frameCache[k]=outline(c,'#160d08')}
-function blitChar(g,img,sx,sy,face){if(face<0){g.save();g.translate(sx,0);g.scale(-1,1);g.drawImage(img,-9,sy-25);g.restore()}else g.drawImage(img,sx-9,sy-25)}
+function charFrame(ch,up,fr,sit){const k=ch.id+'|'+(up?1:0)+fr+(sit?1:0);if(frameCache[k])return frameCache[k];const c=mk(20,30);paintChar(c.getContext('2d'),ch.c,up,fr,sit);return frameCache[k]=outline(c,'#160d08')}
+function blitChar(g,img,sx,sy,face){if(face<0){g.save();g.translate(sx,0);g.scale(-1,1);g.drawImage(img,-10,sy-27);g.restore()}else g.drawImage(img,sx-10,sy-27)}
 function drawRod(g,sx,sy,face){g.fillStyle=RODWOOD[rod().t];for(let i=0;i<=14;i++){const x=5+Math.round(i*.72),y=-8-i;g.fillRect(sx+(face<0?-x-1:x),sy+y,1,1)}g.fillStyle='#2a2a30';g.fillRect(sx+(face<0?-7:6),sy-10,1,2);return{x:sx+(face<0?-16:15),y:sy-23}}
 // retratos 24x24
 function paintPortrait(g,c){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
@@ -199,12 +201,16 @@ const portrait=ch=>portraitOf(ch.id,ch.c);
 function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=6;/* na água o casco afunda */const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(face<0?sx-x-w:sx+x,sy+y,w,h)};
  if(!wcol){g.fillStyle='rgba(6,20,36,.35)';g.fillRect(sx-16,sy+1,32,2)}
  P(-14,-8,28,2,sh(b.hull,-.45));
- let tip=null;if(ch){blitChar(g,charFrame(ch,false,0,true),sx+(face<0?6:-6),sy+3,face);if(F.st!=='idle')tip=drawRod(g,sx+(face<0?6:-6),sy+3,face)}
+ P(-11,-9,22,2,sh(b.hull,.23));
+ if(b.t===1){for(let x=-12;x<13;x+=4){P(x,-9,1,2,'#634633');P(x,-6,1,4,'#634633');}}
+ else {P(-12,-10,2,3,'#473328');P(10,-10,2,3,'#473328');}
+ let tip=null;if(ch){blitChar(g,charFrame(ch,false,F.st==='reel'?5:F.st!=='idle'?4:0,true),sx+(face<0?6:-6),sy+3,face);if(F.st!=='idle')tip=drawRod(g,sx+(face<0?6:-6),sy+3,face)}
  P(-15,-7,30,1,sh(b.hull,.4));
  for(let k=0;k<6;k++){const l=-15+k,r=15-k*2;P(l,-6+k,r-l,1,k===1?b.stripe:k===3?sh(b.hull,-.15):sh(b.hull,-k*.06))}
  P(-14,-6,1,4,sh(b.hull,.15));
- if(b.cabin){P(3,-14,8,7,'#e8e0d0');P(3,-15,8,1,'#6a2a2a');P(5,-12,3,2,'#ffd27a');P(10,-14,1,7,'#b8b0a0')}
- if(b.sail){P(0,-30,1,23,'#4a2e16');for(let r=0;r<19;r++)P(1,-29+r,Math.floor(r*.7)+1,1,r%6===5?sh(b.sail,-.12):b.sail)}
+ for(let x=-10;x<11;x+=5)P(x,-5,1,1,sh(b.stripe,.28));
+ if(b.cabin){P(3,-14,8,7,'#e8e0d0');P(3,-15,8,1,'#6a2a2a');P(4,-13,5,3,'#435d63');P(4,-13,2,1,'#a8ced0');P(6,-13,1,3,'#745140');P(10,-14,1,7,'#b8b0a0')}
+ if(b.sail){P(0,-30,1,23,'#4a2e16');for(let r=0;r<19;r++)P(1,-29+r,Math.floor(r*.7)+1,1,r%6===5?sh(b.sail,-.18):r<5?sh(b.sail,.18):b.sail)}
  if(b.id==='traineira')P(1,-32,5,2,'#ffc940');
  /* linha d'água: a parte de baixo do casco fica coberta pela água, com espuma nas pontas */
  if(wcol){const f=Math.floor(time*3)%2;g.globalAlpha=.9;P(-17,-4,34,5,wcol);g.globalAlpha=.55;P(-16,-4,32,1,sh(wcol,.35));P(-14,-2,28,1,sh(wcol,-.2));g.globalAlpha=1;

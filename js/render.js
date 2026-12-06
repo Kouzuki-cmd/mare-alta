@@ -77,5 +77,7 @@ function drawSpot(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);
  ctx.globalAlpha=1;ctx.fillStyle='#ffffff';for(let i=0;i<3;i++){const tt=time*.9+i*.37+s.ph,ph=tt%1,b=hash(i,Math.floor(tt))%13-6;ctx.globalAlpha=1-ph;ctx.fillRect(cx+b,Math.round(cy-ph*5),1,1)}ctx.globalAlpha=1;
 }
 function drawPlayer(){const p=iso(P.x,P.y);const X=snap(p.x)+ox,fishing=F.st!=='idle';
- if(P.boat){const Y=snap(p.y)+oy+snap(Math.sin(time*2.2));const t=drawBoat(ctx,X,Y,boat(),P.face,chr(),BASE[at(Math.floor(P.x),Math.floor(P.y))]);tip=t||{x:X,y:Y-14}}
- else{const Y=snap(p.y)+oy-TH;const fr=P.walk?1+(Math.floor(P.walk*7)%2):0;blitChar(ctx,charFrame(chr(),P.up&&!fishing,fr,false),X,Y,P.face);tip=fishing?drawRod(ctx,X,Y,P.face):{x:X,y:Y-14}}}
+ if(P.boat){const Y=snap(p.y)+oy+(S.opt.calm?0:snap(Math.sin(time*2.2)));const t=drawBoat(ctx,X,Y,boat(),P.face,chr(),BASE[at(Math.floor(P.x),Math.floor(P.y))]);tip=t||{x:X,y:Y-14}}
+ else{const Y=snap(p.y)+oy-TH;const fr=fishing?(F.st==='reel'?5:4):P.walk?1+Math.floor(P.walk*11)%3:0;
+ const lift=!S.opt.calm&&(fr===1||fr===3)?1:0;
+ blitChar(ctx,charFrame(chr(),P.up&&!fishing,fr,false),X,Y-lift,P.face);tip=fishing?drawRod(ctx,X,Y,P.face):{x:X,y:Y-14}}}
