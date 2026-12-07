@@ -27,14 +27,17 @@ class Heap{constructor(){this.a=[]}get size(){return this.a.length}
  push(v){const a=this.a;a.push(v);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][3]<=a[i][3])break;[a[p],a[i]]=[a[i],a[p]];i=p}}
  pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<a.length&&a[l][3]<a[m][3])m=l;if(r<a.length&&a[r][3]<a[m][3])m=r;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return top}}
 // caminho inteligente (A*) para o clique-pra-andar
+/* custo e origem de cada tile ficam em vetores reaproveitados; pfS diz em qual busca o valor foi escrito */
+const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];let pfC=new Float64Array(0),pfP,pfS,pfN=0;
 function findPath(sx,sy,gx,gy){const ok=P.boat?boatTile:(x,y)=>FOOT.has(at(x,y))&&!solid.has(y*N+x);
  const s=[Math.floor(sx),Math.floor(sy)];let g=[Math.floor(gx),Math.floor(gy)];
  if(!ok(g[0],g[1])){let bd=1e9,bg=null;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=g[0]+dx,Y=g[1]+dy;if(ok(X,Y)){const d=Math.hypot(dx,dy)+Math.hypot(X-s[0],Y-s[1])*.05;if(d<bd){bd=d;bg=[X,Y]}}}if(!bg)return null;g=bg}
- const key=(x,y)=>y*N+x,open=new Heap(),came=new Map([[key(...s),-1]]),cost=new Map([[key(...s),0]]);let it=0;
+ if(pfC.length!==N*N){pfC=new Float64Array(N*N);pfP=new Int32Array(N*N);pfS=new Int32Array(N*N);pfN=0}pfN++;
+ const open=new Heap(),k0=s[1]*N+s[0];pfC[k0]=0;pfP[k0]=-1;pfS[k0]=pfN;let it=0;
  open.push([s[0],s[1],0,0]);
- while(open.size&&it++<20000){const[x,y,c0]=open.pop();if(c0>cost.get(key(x,y)))continue;
-  if(x===g[0]&&y===g[1]){const out=[];let k=key(x,y);while(k!==-1){out.unshift({x:k%N+.5,y:(k/N|0)+.5});k=came.get(k)}out.shift();if(out.length){out[out.length-1]=ok(Math.floor(gx),Math.floor(gy))?{x:gx,y:gy}:out[out.length-1]}return out}
-  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+dx,Y=y+dy;if(!ok(X,Y))continue;if(dx&&dy&&(!ok(x+dx,y)||!ok(x,y+dy)))continue;
-   const nc=cost.get(key(x,y))+(dx&&dy?1.414:1),k=key(X,Y);if(cost.has(k)&&cost.get(k)<=nc)continue;cost.set(k,nc);came.set(k,key(x,y));open.push([X,Y,nc,nc+Math.hypot(g[0]-X,g[1]-Y)])}}
+ while(open.size&&it++<20000){const[x,y,c0]=open.pop();const kk=y*N+x;if(c0>pfC[kk])continue;
+  if(x===g[0]&&y===g[1]){const out=[];let k=kk;while(k!==-1){out.push({x:k%N+.5,y:(k/N|0)+.5});k=pfP[k]}out.pop();out.reverse();if(out.length){out[out.length-1]=ok(Math.floor(gx),Math.floor(gy))?{x:gx,y:gy}:out[out.length-1]}return out}
+  for(const[dx,dy]of DIR8){const X=x+dx,Y=y+dy;if(!ok(X,Y))continue;if(dx&&dy&&(!ok(x+dx,y)||!ok(x,y+dy)))continue;
+   const nc=c0+(dx&&dy?1.414:1),k=Y*N+X;if(pfS[k]===pfN&&pfC[k]<=nc)continue;pfC[k]=nc;pfP[k]=kk;pfS[k]=pfN;open.push([X,Y,nc,nc+Math.hypot(g[0]-X,g[1]-Y)])}}
  return null}
 

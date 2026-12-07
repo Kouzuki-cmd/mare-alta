@@ -18,7 +18,7 @@ let loadFailed=false,saveWarned=false,noSave=false;
  /* jogo novo depois de apagar o progresso: o tempo total da pessoa continua */
  else try{S.play=+localStorage.getItem(KEY+'.play')||0}catch(e){}}
 // conserta qualquer campo estragado (save antigo, editado ou corrompido)
-function migrate(d){let v=d.ver|0;while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
+function migrate(d){let v=Math.max(0,d.ver|0);while(v<VER){if(MIG[v])MIG[v](d);v++;d.ver=v}}
 function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  S.coins=Math.max(0,num(S.coins,DEF.coins));S.fame=Math.max(0,num(S.fame,0));S.day=((num(S.day,.05)%1)+1)%1;S.tut=num(S.tut,0);S.play=Math.max(0,num(S.play,0));S.earned=Math.max(0,num(S.earned,0));if(!isObj(S.ach))S.ach={};for(const k in S.ach)if(!(+S.ach[k]>0))delete S.ach[k];
  if(!isObj(S.spec))S.spec={};for(const z in DEF.spec)S.spec[z]=Math.max(0,num(S.spec[z],0));
@@ -26,7 +26,7 @@ function sanitize(){const num=(v,d)=>Number.isFinite(+v)?+v:d;
  for(const[L,E]of[['rods','rodEq'],['bags','bagEq']]){if(!Array.isArray(S[L]))S[L]=[];S[L]=S[L].filter(r=>r&&r.t>=1&&r.t<=8&&QUAL[r.q]).map(r=>({t:r.t|0,q:r.q|0}));if(!S[L].length)S[L]=[{t:1,q:0}];
   S[E]=num(S[E],0)|0;if(S[E]<0||S[E]>=S[L].length)S[E]=0}
  if(!isObj(S.tips))S.tips={};
- if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg)).map(b=>{const o={s:b.s,kg:+b.kg};if(Number.isFinite(+b.v)&&+b.v>=0&&b.v!==null&&b.v!=='')o.v=+b.v;return o});
+ if(!Array.isArray(S.bag))S.bag=[];S.bag=S.bag.filter(b=>b&&SP[b.s]&&Number.isFinite(+b.kg)&&+b.kg>0).map(b=>{const o={s:b.s,kg:+b.kg};if(Number.isFinite(+b.v)&&+b.v>=0&&b.v!==null&&b.v!=='')o.v=+b.v;return o});
  if(!Array.isArray(S.boats))S.boats=[];S.boats=[...new Set(S.boats.filter(id=>BT[id]))];if(!S.boats.includes(S.boatEq))S.boatEq=S.boats[0]||null;
  if(!isObj(S.chars))S.chars={};for(const k in S.chars){if(!CH[k])delete S.chars[k];else S.chars[k]=clamp(num(S.chars[k],1)|0,1,5)}S.chars.ze=S.chars.ze||1;if(!S.chars[S.charEq])S.charEq='ze';
  if(!isObj(S.dex))S.dex={};for(const k in S.dex){const d=S.dex[k];if(!SP[k]||!isObj(d))delete S.dex[k];else{d.n=Math.max(0,num(d.n,0));d.best=Math.max(0,num(d.best,0))}}

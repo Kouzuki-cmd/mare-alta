@@ -120,7 +120,9 @@ function lighthouse(on){return sprite(24,66,(x,y)=>{const cx=12;
  if(y>=3&&x>=11&&x<=12)return '#2a2420';return null},'#1a1210')}
 const lhDay=lighthouse(0),lhNight=lighthouse(1);
 // casas em enxaimel
-function house(wall,roof,id,night){const W=44,H=58;
+const HOUSES={};/* cada casa é desenhada uma vez só, mesmo indo e voltando de viagem */
+function house(wall,roof,id,night){const k=id+night;return HOUSES[k]||(HOUSES[k]=house0(wall,roof,id,night))}
+function house0(wall,roof,id,night){const W=44,H=58;
  const wl=sh(wall,.05),wr=sh(wall,-.19),beam='#543723';
  const lit=night?'#ffbd59':'#4c747c',lit2=night?'#fff2ae':'#a4d3ce';
  const plaster=(c,x,y)=>((hash(x,y)&15)===2)?sh(c,-.1):c;
@@ -188,16 +190,16 @@ function fishCanvas(f){const ft=FEAT[f.id];const W=24,H=12,sh2=f.shape;
   if(y<cy-ry+.6&&y>=cy-ry-(sh2==='shark'?3:1.5)&&x>cx-3&&x<cx+2-(cy-ry-y)*(sh2==='shark'?.4:.2)*3)return fin(x,y,1);
   if(sh2==='shark'&&x>=cx+rx-1&&x<=cx+rx&&y>=cy-3&&y<=cy+3)return f.b;
   return null};
- return sprite(W,H,fn,f.junk?'#2a2a2a':sh(f.b,-.6))}
+ return sprite(W,H,fn,f.junk?'#2a2a2a':sh(f.b,-.6),1)}
 function fishIcon(f){return iconCache[f.id]||(iconCache[f.id]=fishCanvas(f).toDataURL())}
 /* varas e bolsas: a cor é sempre a do tier (T8 branco com detalhes dourados); a qualidade aparece no texto */
 function rodIcon(r){const k='rod'+r.t;if(iconCache[k])return iconCache[k];const w=TIERC[r.t],tr=tierTrim(r.t);
- const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(x<23&&(y===ly||y===ly-1&&x>6&&x<15))return x<6?(x%2?'#4a3023':'#815638'):x%5===0?tr:y<ly?sh(w,.35):w;if(x>=4&&x<=6&&y>=8&&y<=10)return x===5&&y===9?'#f7f0dc':tr;if(x===23&&y>=1&&y<=8)return '#d5e5df';if(x===22&&y===8)return '#f7ca72';return null},'#1a0c04');return iconCache[k]=c.toDataURL()}
+ const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(x<23&&(y===ly||y===ly-1&&x>6&&x<15))return x<6?(x%2?'#4a3023':'#815638'):x%5===0?tr:y<ly?sh(w,.35):w;if(x>=4&&x<=6&&y>=8&&y<=10)return x===5&&y===9?'#f7f0dc':tr;if(x===23&&y>=1&&y<=8)return '#d5e5df';if(x===22&&y===8)return '#f7ca72';return null},'#1a0c04',1);return iconCache[k]=c.toDataURL()}
 function bagIcon(b){const k='bag'+b.t;if(iconCache[k])return iconCache[k];const w=TIERC[b.t],tr=tierTrim(b.t);
  const c=sprite(20,20,(x,y)=>{const s=Math.hypot(x-9.5,(y-8)*1.05);if(y<7&&s>=5&&s<6.3)return tr;if(x<2||x>17||y<7||y>17||((x===2||x===17)&&(y===7||y===17)))return null;
   if(x>=8&&x<=11&&y>=11&&y<=13)return x===8||x===11||y!==12?'#f2cf6a':'#6a4a1a';const flap=12-Math.abs(x-9.5)*.25;if(y===Math.round(flap))return tr;if(y<flap)return y===7?sh(w,.45):x>14?sh(w,-.1):sh(w,.12);
-  if(y===17||x===2||x===17)return tr;return x>13?sh(w,-.28):sh(w,-.14)},'#1a0c04');return iconCache[k]=c.toDataURL()}
-function boatIcon(b){const k='boat'+b.id;if(iconCache[k])return iconCache[k];const c=mk(44,38),g=c.getContext('2d');drawBoat(g,22,34,b,1,null);return iconCache[k]=c.toDataURL()}
+  if(y===17||x===2||x===17)return tr;return x>13?sh(w,-.28):sh(w,-.14)},'#1a0c04',1);return iconCache[k]=c.toDataURL()}
+function boatIcon(b){const k='boat'+b.id;if(iconCache[k])return iconCache[k];const c=mk(44,38,1),g=c.getContext('2d');drawBoat(g,22,34,b,1,null);return iconCache[k]=c.toDataURL()}
 // personagens: quadros pré-renderizados com contorno
 function paintChar(g,c,up,fr,sit){const ox=10,oy=27,P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
  if(!sit){const l=fr===1?-1:fr===3?1:0,r=fr===3?-1:fr===1?1:0;P(-4,-6+l,3,4,c.pants);P(1,-6+r,3,4,sh(c.pants,-.2));P(-4,-2+l,3,2,'#2a1a10');P(1,-2+r,3,2,'#1e120a')}
@@ -229,7 +231,7 @@ function paintChar(g,c,up,fr,sit){const ox=10,oy=27,P=(x,y,w,h,col)=>{g.fillStyl
  if(t==='scarf'){P(-5,-25,10,4,h);P(-3,-24,1,1,sh(h,.45));P(1,-23,1,1,sh(h,.45));P(-7,-22,2,5,sh(h,-.15))}
  if(c.flower)P(-3,-24,2,2,'#ff70b0')}
 const frameCache={};
-function charFrame(ch,up,fr,sit){const k=ch.id+'|'+(up?1:0)+fr+(sit?1:0);if(frameCache[k])return frameCache[k];const c=mk(20,30);paintChar(c.getContext('2d'),ch.c,up,fr,sit);return frameCache[k]=outline(c,'#160d08')}
+function charFrame(ch,up,fr,sit){const k=ch.id+'|'+(up?1:0)+fr+(sit?1:0);if(frameCache[k])return frameCache[k];const c=mk(20,30,1),o=mk(20,30);paintChar(c.getContext('2d'),ch.c,up,fr,sit);o.getContext('2d').drawImage(outline(c,'#160d08'),0,0);return frameCache[k]=o}
 const bagChr={};/* pescador com a bolsa em uso */
 function chrBag(){const c=chr(),t=bagOn().t,k=c.id+'@'+t;return bagChr[k]||(bagChr[k]={id:k,c:{...c.c,bag:t}})}
 function blitChar(g,img,sx,sy,face){if(face<0){g.save();g.translate(sx,0);g.scale(-1,1);g.drawImage(img,-10,sy-27);g.restore()}else g.drawImage(img,sx-10,sy-27)}
@@ -257,7 +259,7 @@ function paintPortrait(g,c){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x
  if(t==='captain'){P(4,0,16,5,h);P(4,4,16,1,'#ffd040');P(5,5,14,1,'#14141a');P(11,1,2,2,'#ffd040')}
  if(t==='scarf'){P(4,1,16,6,h);P(6,2,1,1,sh(h,.45));P(10,3,1,1,sh(h,.45));P(14,2,1,1,sh(h,.45));P(17,4,1,1,sh(h,.45))}
  if(c.flower)P(15,2,3,3,'#ff70b0')}
-function portraitOf(key,c){const k='pt'+key;if(iconCache[k])return iconCache[k];const cv2=mk(24,24);paintPortrait(cv2.getContext('2d'),c);return iconCache[k]=outline(cv2,'#160d08').toDataURL()}
+function portraitOf(key,c){const k='pt'+key;if(iconCache[k])return iconCache[k];const cv2=mk(24,24,1);paintPortrait(cv2.getContext('2d'),c);return iconCache[k]=outline(cv2,'#160d08').toDataURL()}
 const portrait=ch=>portraitOf(ch.id,ch.c);
 function drawBoat(g,sx,sy,b,face,ch,wcol){if(wcol)sy+=6;/* na água o casco afunda */const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(face<0?sx-x-w:sx+x,sy+y,w,h)};
  if(!wcol){g.fillStyle='rgba(6,20,36,.35)';g.fillRect(sx-16,sy+1,32,2)}

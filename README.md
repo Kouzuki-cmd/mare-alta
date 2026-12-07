@@ -39,4 +39,10 @@ O código fica dividido em `css/style.css` e `js/*.js`, carregados em ordem pelo
 node tools/serve.js
 ```
 
+Antes de publicar, atualize a versão dos arquivos no `index.html`:
+
+```
+node tools/versao.js
+```
+
 Depois abra http://localhost:8080. O plano da expansão está em `DESIGN-EXPANSAO.md`.

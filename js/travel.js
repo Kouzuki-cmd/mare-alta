@@ -13,7 +13,7 @@ function travelTo(id){const Z=ZONES[id];if(traveling||!Z||id===ZC.id)return;
  if(!canTravel(Z)){errSfx();toast(Z.soon?'Essa ilha ainda está sendo construída 🔨':boatCls(Z.cls).gift?'Precisa da Jangada, presente do Capitão Silas ao completar as missões iniciais.':`Precisa de: ${boatCls(Z.cls).n} ou um barco melhor (Estaleiro).`);return}
  closePanel();cancelLine();keys.clear();traveling=true;
  const t=$('#travel');$('#trT').textContent=Z.n;t.classList.remove('hide');requestAnimationFrame(()=>t.classList.add('on'));snd(330,.2,'sine',.05);
- setTimeout(()=>{loadZone(id);setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{t.classList.add('hide');traveling=false;toast(`Você chegou em ${Z.n}!`)},450)},900)},500)}
+ setTimeout(()=>{guard(loadZone,id,()=>location.reload());/* se a ilha falhar, volta pro último save em vez de travar */setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{t.classList.add('hide');traveling=false;toast(`Você chegou em ${Z.n}!`)},450)},900)},500)}
 const zRange=Z=>Z.w?[Math.min(...Object.values(Z.w).map(w=>w.t[0])),Math.max(...Object.values(Z.w).map(w=>w.t[1]))]:Z.ft;
 function zoneRow(Z){const here=Z.id===ZC.id,[a,b]=zRange(Z);let right;
  if(here)right='<span class="here">Você está aqui</span>';

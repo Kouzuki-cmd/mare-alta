@@ -14,8 +14,8 @@ addEventListener('pointerup',e=>{if(pid!==null&&e.pointerId!==pid)return;pid=nul
  if(F.st==='charge'){if(lastInput==='mouse'&&!aimWater())cancelLine('Mire na água para arremessar.');else cast()}else if(pDown&&F.st==='idle'){updMouseW();path=findPath(P.x,P.y,mouse.wx,mouse.wy);pendAct=null;
   if(!P.boat){const id=npcAtScreen(mouse.cx/CSSK,mouse.cy/CSSK);if(id){const n=npcs.find(q=>q.b===id);pendAct=id;path=pathToNpc(n);if(path&&!path.length)path=null}}
   mark=pendAct?null:{x:mouse.wx,y:mouse.wy,t:time,ok:!!path}}pDown=false});
-const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'};
-addEventListener('keydown',e=>{if(!started||traveling)return;const k=CODEK[e.code]||e.key.toLowerCase();if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
+const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',Space:' ',KeyE:'e'},keyOf=e=>CODEK[e.code]||(e.key||'').toLowerCase();/* o preenchimento automático manda tecla sem nome */
+addEventListener('keydown',e=>{if(!started||traveling||e.ctrlKey||e.metaKey||e.altKey)return;/* atalhos do navegador (Ctrl+C...) não são do jogo */const k=keyOf(e);if(k===' '||'wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))lastInput='kb';
  if((k===' '||k==='e')&&!curPanel)e.preventDefault();
  if(DL.on&&((k.length===1&&'wasd'.includes(k))||k.startsWith('arrow')))closeDialog();
  if(DL.on){const dc=DL.choices&&dlgOpts()[+k-1];if(dc)dlgChoice(dc[0]);else if(k==='escape')closeDialog();else if((k===' '||k==='e'||k==='enter')&&!e.repeat)dlgAdvance();return}
@@ -26,7 +26,7 @@ addEventListener('keydown',e=>{if(!started||traveling)return;const k=CODEK[e.cod
  if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='j')openPanel('conquistas');if(k==='o')openPanel('ajustes');if(k==='h')openPanel('guia');
  if(k==='n'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
  keys.add(k)});
-addEventListener('keyup',e=>{const k=CODEK[e.code]||e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
+addEventListener('keyup',e=>{const k=keyOf(e);keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});
 let focused=true;
 const wakeAudio=()=>{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{})};addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 addEventListener('blur',()=>{if(started)save();focused=false;keys.clear();F.hold=false;pDown=false;if(F.st==='charge')cancelLine()});

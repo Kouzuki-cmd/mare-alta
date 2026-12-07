@@ -4,10 +4,15 @@ const mmc=$('#mmc'),mg=mmc.getContext('2d'),MMR=86,MMQ=4;let mmBase=null,mmW=0,m
 /* desenha a ilha (MMR tiles em volta do centro) com contorno suave: cada ponto mistura os tiles vizinhos */
 function buildMM(){const S0=MMR*2*MMQ,im=mg.createImageData(S0,S0),d=im.data,C=[];for(let t=0;t<8;t++)C[t]=rgb(BASE[t]);
  const cls=(x,y)=>{const t=at(x,y);return t===T.DOCK?T.SHAL:t===T.ROAD?T.GRASS:t},w=new Float32Array(8);
- for(let py=0;py<S0;py++)for(let px=0;px<S0;px++){const x=CX-MMR+(px+.5)/MMQ,y=CY-MMR+(py+.5)/MMQ,tx=Math.floor(x),ty=Math.floor(y);w.fill(0);
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=tx+i+.5-x,b=ty+j+.5-y;w[cls(tx+i,ty+j)]+=Math.exp(-(a*a+b*b)*1.6)}
-  let a=0,b=-1,sum=0;for(let t=0;t<8;t++){sum+=w[t];if(w[t]>w[a])a=t}for(let t=0;t<8;t++)if(t!==a&&w[t]>0&&(b<0||w[t]>w[b]))b=t;
-  const m=b<0?1:Math.min(1,.5+(w[a]-w[b])/sum*2.5),A=C[a],B=C[b<0?a:b],k=(py*S0+px)*4;for(let c=0;c<3;c++)d[k+c]=A[c]*m+B[c]*(1-m);d[k+3]=255}
+ /* peso de cada vizinho conforme a posição dentro do tile */
+ const E=[];for(let q=0;q<MMQ;q++)E.push([-1,0,1].map(i=>Math.exp(-((i+.5-(q+.5)/MMQ)**2)*1.6)));
+ const n=new Uint8Array(9),x0=CX-MMR,y0=CY-MMR;
+ for(let ty=0;ty<MMR*2;ty++)for(let tx=0;tx<MMR*2;tx++){let same=true;for(let k=0;k<9;k++){n[k]=cls(x0+tx+k%3-1,y0+ty+(k/3|0)-1);if(n[k]!==n[0])same=false}
+  for(let qy=0;qy<MMQ;qy++)for(let qx=0;qx<MMQ;qx++){const k=((ty*MMQ+qy)*S0+tx*MMQ+qx)*4;d[k+3]=255;
+   if(same){const A=C[n[0]];d[k]=A[0];d[k+1]=A[1];d[k+2]=A[2];continue}
+   w.fill(0);for(let i=0;i<9;i++)w[n[i]]+=E[qx][i%3]*E[qy][i/3|0];
+   let a=0,b=-1,sum=0;for(let t=0;t<8;t++){sum+=w[t];if(w[t]>w[a])a=t}for(let t=0;t<8;t++)if(t!==a&&w[t]>0&&(b<0||w[t]>w[b]))b=t;
+   const m=Math.min(1,.5+(w[a]-w[b])/sum*2.5),A=C[a],B=C[b];for(let c=0;c<3;c++)d[k+c]=A[c]*m+B[c]*(1-m)}}
  mmBase=mk(S0,S0);const g=mmBase.getContext('2d');g.putImageData(im,0,0);g.setTransform(MMQ,0,0,MMQ,(MMR-CX)*MMQ,(MMR-CY)*MMQ);
  for(let y=CY-MMR;y<CY+MMR;y++)for(let x=CX-MMR;x<CX+MMR;x++){const t=at(x,y);if(t===T.ROAD||t===T.DOCK){g.fillStyle=t===T.DOCK?'#b07a40':BASE[t];g.fillRect(x-.02,y-.02,1.04,1.04)}}}
 buildMM();

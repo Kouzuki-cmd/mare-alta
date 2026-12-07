@@ -2,7 +2,7 @@
 // ---------- diálogo com NPCs
 const DL={on:false,npc:null,lines:[],i:0,shown:0,acc:0,choices:false,bl:0};
 const dlgTxt=L=>L.map(l=>String(l).split('{nick}').join(nick()));
-function openDialog(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();path=null;const n=NPCS[id];DL.on=true;DL.npc=id;DL.i=0;DL.choices=false;
+function openDialog(id){if(F.st==='reel')return;if(F.st!=='idle')cancelLine();keys.clear();pDown=false;path=null;const n=NPCS[id];DL.on=true;DL.npc=id;DL.i=0;DL.choices=false;
  const gift=id==='estaleiro'&&giftReady(),met=!!S.met[id]&&!gift;DL.gift=gift;DL.lines=dlgTxt(gift?(S.met[id]?n.gift:[n.first[0],...n.gift]):met?[pick(n.greet)]:n.first);S.met[id]=1;save();
  $('#prompt').classList.add('hide');curAct=null;$('#dport').src=portraitOf(n.id,n.c);$('#dname').textContent=n.n;$('#drole').textContent=n.role;$('#dlg').classList.remove('hide');startLine();if(met){DL.shown=DL.drawn=DL.lines[0].length;$('#dtext').textContent=DL.lines[0];blip(n.v);showChoices()}}
 function startLine(){DL.shown=0;DL.acc=0;DL.bl=0;DL.choices=false;$('#dch').innerHTML='';$('#dtext').textContent='';$('#dnext').classList.add('hide')}

@@ -1,7 +1,7 @@
 /* Maré Alta · panels.js */
 // ---------- painéis
 let curPanel=null,tab='peixes',reveal=null,cfm=null;
-function openPanel(id){if(F.st==='reel'){toast('Termine de puxar o peixe primeiro!');return}if(F.st!=='idle')cancelLine();keys.clear();curPanel=id;reveal=null;$('#prompt').classList.add('hide');curAct=null;if(id==='bolsa')tab='peixes';if(!lastFocus)lastFocus=document.activeElement;$('#panel').classList.remove('hide');renderPanel();snd(620,.05,'triangle',.03);$('#pbody').scrollTop=0;$('#pclose').focus({preventScroll:true})}
+function openPanel(id){if(F.st==='reel'){toast('Termine de puxar o peixe primeiro!');return}if(F.st!=='idle')cancelLine();keys.clear();pDown=false;cfmOff();curPanel=id;reveal=null;$('#prompt').classList.add('hide');curAct=null;if(id==='bolsa')tab='peixes';if(!lastFocus)lastFocus=document.activeElement;$('#panel').classList.remove('hide');renderPanel();snd(620,.05,'triangle',.03);$('#pbody').scrollTop=0;$('#pclose').focus({preventScroll:true})}
 function closePanel(){if(curPanel)snd(440,.05,'triangle',.03);curPanel=null;$('#panel').classList.add('hide');hud();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});lastFocus=null}
 let lastFocus=null;
 $('#panel').addEventListener('keydown',e=>{if(e.key==='Tab'){const fo=[...$('#pwin').querySelectorAll('button:not([disabled]),input,[tabindex="0"]')];if(!fo.length)return;const i=fo.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();fo[fo.length-1].focus()}else if(!e.shiftKey&&i===fo.length-1){e.preventDefault();fo[0].focus()}}
@@ -61,7 +61,11 @@ const PANELS={
   <h3>Letras</h3><p class="sub">Pixel combina com o visual. Lisa deixa números e textos mais fáceis de ler.</p><div class="seg"><button class="btn sm ${o.font==='pixel'?'on':''}" data-a="font" data-v="pixel">Pixel</button><button class="btn sm ${o.font!=='pixel'?'on':''}" data-a="font" data-v="lisa">Lisa</button></div>
   <h3>Acessibilidade</h3>${tg('shake','Tremor de tela','Leve tremor ao arrebentar a linha e ao pegar peixes raros.')}${tg('calm','Modo calmo','Sem tremores e sem flash, "!" parado e farol sem girar.')}${tg('easy','Fisgada fácil','Mais tempo para fisgar quando aparece o "!".')}
   <h3>Progresso</h3><p class="sub">O jogo salva sozinho neste navegador. Baixe um arquivo de save para ter uma cópia de segurança ou levar o progresso a outro aparelho.</p><div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="savefile">Baixar save</button><button class="btn sm" data-a="loadfile">Carregar arquivo</button><button class="btn sm" data-a="reset">Apagar progresso</button></div><p class="sub" style="margin-top:6px">Sem arquivo? Use um código de texto: <button class="btn sm" data-a="export">Ver código</button> <button class="btn sm" data-a="import">Colar código</button></p>${reveal&&reveal.k==='export'?`<p class="sub" style="margin-top:10px">Este é o código do seu save. Copie e guarde num lugar seguro (bloco de notas, e-mail pra você mesmo...).</p><textarea id="savecode" readonly spellcheck="false" style="width:100%;height:90px;font:11px monospace;background:#120c08;color:#f4e6c8;border:2px solid #6b4a2a;border-radius:6px;padding:6px;word-break:break-all">${reveal.code}</textarea><div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="copycode">Copiar código</button></div>`:reveal&&reveal.k==='import'?`<p class="sub" style="margin-top:10px">Cole aqui o código do save e clique em Carregar.</p><textarea id="savecode" spellcheck="false" placeholder="Cole o código aqui" style="width:100%;height:90px;font:11px monospace;background:#120c08;color:#f4e6c8;border:2px solid #6b4a2a;border-radius:6px;padding:6px;word-break:break-all"></textarea><div class="row" style="justify-content:flex-start"><button class="btn sm" data-a="doimport">Carregar save</button></div>`:''}`]}};
-function renderPanel(){if(!curPanel)return;const[t,h]=PANELS[curPanel]();$('#ptitle').textContent=t;$('#pbody').innerHTML=h;
+/* tira o "Confirmar?" de um botão que ficou esperando */
+function cfmOff(){if(!cfm)return;clearTimeout(cfm.to);if(cfm.b.isConnected)cfm.b.textContent=cfm.txt;cfm=null}
+function renderPanel(){if(!curPanel)return;const[t,h]=PANELS[curPanel](),pb=$('#pbody'),fe=document.activeElement,fd=pb.contains(fe)&&{...fe.dataset};$('#ptitle').textContent=t;pb.innerHTML=h;
+ /* quem usa o teclado continua no mesmo botão depois de redesenhar */
+ if(fd)([...pb.querySelectorAll('[data-a]')].find(b=>b.dataset.a===fd.a&&b.dataset.v===fd.v)||$('#pclose')).focus({preventScroll:true});
  $('#pbody').querySelectorAll('button[disabled]').forEach(b=>{if(/^Faltam /.test(b.textContent)){b.disabled=false;b.classList.add('off');b.setAttribute('aria-disabled','true')}})}
 let DLNS=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(n=>{DLNS=n},()=>{})}catch(e){}
 function importSave(txt){txt=String(txt).trim();let d=null;try{d=JSON.parse(txt)}catch(err){try{d=JSON.parse(decodeURIComponent(escape(atob(txt))))}catch(err2){}}
@@ -77,7 +81,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
  if(a==='travel'){travelTo(v);return}
  if(b.classList.contains('off')){errSfx();toast(b.textContent+' moedas');return}
  {const gr=gearArg(a,v),rd=a==='dismantle'&&gr,needC=a==='buyboat'||(a==='forge'&&gr.t>=4)||(a==='sellall'&&S.bag.some(x=>!SP[x.s].junk&&SP[x.s].r>=3))||(rd&&(rd.q>=2||rd.t>=4));
-  if(needC&&!(cfm&&cfm.a===a&&cfm.v===v&&performance.now()-cfm.t<4000)){cfm={a,v,t:performance.now()};b.textContent=a==='sellall'?'Tem peixe raro! Confirmar?':'Confirmar?';snd(500,.05,'triangle',.03);return}cfm=null}
+  if(needC&&!(cfm&&cfm.a===a&&cfm.v===v)){cfmOff();cfm={a,v,b,txt:b.textContent,to:setTimeout(cfmOff,4000)};b.textContent=a==='sellall'?'Tem peixe raro! Confirmar?':'Confirmar?';snd(500,.05,'triangle',.03);return}cfmOff()}
  if(a==='sell'||a==='sellall')S.sold=1;
  if(a==='sell'){const i=+v;{const g=fishValue(S.bag[i]);S.coins+=g;S.earned+=g}S.bag.splice(i,1);snd(990,.06,'square',.05)}
  if(a==='sellall'){const tot=S.bag.reduce((s,x)=>s+fishValue(x),0);S.coins+=tot;S.earned+=tot;S.bag=[];toast(`Vendido por ${fmt(tot)} moedas!`);if(AC){const t0=AC.currentTime;[700,900,1200].forEach((n,i)=>tone(n,t0+i*.07,.07,'square',.05,gS,{pl:1}))}}
@@ -89,8 +93,8 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
   if(nb){pb.scrollTop+=nb.getBoundingClientRect().top-top;const pk=pb.querySelector('.reveal.peek'),hid=pk?pb.getBoundingClientRect().top+pk.offsetHeight+6-nb.getBoundingClientRect().top:0;if(hid>0)pb.scrollTop-=hid;nb.focus({preventScroll:true})}return}
  if(a==='setnick'){const nv=$('#o_nick').value.trim().slice(0,16);S.nick=nv;save();hud();toast(nv?`Agora você é ${nv}!`:'Apelido apagado.')}
  if(a==='retut'){clearTimeout(tutT);S.tut=0;save();closePanel();toast('Tutorial de pesca reiniciado!');return}
- if(a==='buyboat'){const bt=BT[v];if(bt.gift||S.boats.includes(v)||S.coins<bt.p)return;S.coins-=bt.p;S.boats.push(v);S.boatEq=v;toast(`${bt.n} atracada no cais! Vá até a beira d’água e aperte E.`)}
- if(a==='eqboat'){if(P.boat&&BT[v].t<2&&zoneAt(P.x,P.y)==='abismo'){toast('Não dá pra trocar de barco no meio do Abismo!');return}if(!bagFits(S.charEq,v)){toast('Esse barco tem bolsa menor. Venda alguns peixes antes.');return}S.boatEq=v}
+ if(a==='buyboat'){const bt=BT[v];if(bt.gift||S.boats.includes(v)||S.coins<bt.p)return;S.coins-=bt.p;S.boats.push(v);/* só troca se for melhor que o atual */if(!boat()||bt.t>boat().t){S.boatEq=v;toast(`Barco novo no cais: ${bt.n}! Vá até a beira d’água e aperte E.`)}else toast(`Barco comprado: ${bt.n}. O seu atual é melhor e continua em uso.`)}
+ if(a==='eqboat'){/* olha os cantos do casco: com um deles no Abismo o barco ficaria preso */if(P.boat&&!canAbyss(BT[v])&&!okR((x,y)=>zoneAt(x,y)!=='abismo',P.x,P.y,BOAT_R)){toast('Não dá pra trocar de barco no meio do Abismo!');return}if(!bagFits(S.charEq,v)){toast('Esse barco tem bolsa menor. Venda alguns peixes antes.');return}S.boatEq=v}
  if(a==='gtab'){guideTab=v;$('#pbody').scrollTop=0}
  if(a==='guide'){guideTab=v;openPanel('guia');return}
  if(a==='font'){S.opt.font=v;document.body.classList.toggle('cleanfont',v==='lisa')}

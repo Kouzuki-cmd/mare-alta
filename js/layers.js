@@ -11,6 +11,9 @@ function buildLayers(){let i0=N,i1=-1,j0=N,j1=-1;for(let j=0;j<N;j++)for(let i=0
 for(const t of [2,3,6]) terrainTones[t]=[-.13,-.065,0,.06,.12].map(light=>rgb(sh(BASE[t],light)));
 const tops=mk(LW,LHh), gt=tops.getContext('2d');
 const topPixels=gt.createImageData(LW,LHh), pixels=topPixels.data;
+/* sen(x*a + y*b + c) sai de duas tabelas (uma por coluna, uma por linha): o mesmo valor sem chamar Math.sin por pixel */
+const wav=(a,b,c=0)=>{const T=(n,o,k,z)=>{const s=new Float64Array(n),q=new Float64Array(n);for(let i=0;i<n;i++){const v=(i-o)*k+z;s[i]=Math.sin(v);q[i]=Math.cos(v)}return[s,q]},[sx,cx]=T(LW,LX0,a,c),[sy,cy]=T(LHh,LY0,b,0);return(X,Y)=>sx[X]*cy[Y]+cx[X]*sy[Y]};
+const wu=wav(.09,.12),wv=wav(.12,-.11),w1=wav(.031,.05),w2=wav(.023,-.061,1.7),w3=wav(.047,-.019,4);
 const AZ=ZC.bio==='anzol',TC=AZ?['#3e7a30','#6aac50','#7abc5a']:[sh(BASE[3],-.3),sh(BASE[3],.12),sh(BASE[3],.22)];
 {const gw=L_WATER.getContext('2d'),ga=L_FOAM_A.getContext('2d'),gb=L_FOAM_B.getContext('2d'),gl=L_LAND.getContext('2d'),R=mulberry(777);
  const isoP=(x,y)=>[(x-y)*16+LX0,(x+y)*8+LY0];
@@ -25,24 +28,23 @@ const AZ=ZC.bio==='anzol',TC=AZ?['#3e7a30','#6aac50','#7abc5a']:[sh(BASE[3],-.3)
    if(t!==T.DOCK) {
     const corners=[at(i-1,j-1),at(i+1,j-1),at(i-1,j+1),at(i+1,j+1)];
     const sides=[at(i-1,j),at(i+1,j),at(i,j-1),at(i,j+1)];
+    const TT=terrainTones[t],same=[...corners,...sides].every(s=>(terrainTones[s]||TT)===TT);
     for(let y=0;y<16;y++)for(let x=0;x<32;x++){
      if(!inDia(x,y))continue;
-     const A=(x+.5-16)/16,B=(y+.5)/8;
-     const u=(A+B)/2,v=(B-A)/2;
      const wx=px+x-LX0,wy=py+y-LY0;
      const h=hash(wx,wy), grain=(h&255)/256;
-     const du=u-.5+Math.sin(wx*.09+wy*.12)*.15;
-     const dv=v-.5+Math.sin(wx*.12-wy*.11)*.15;
+     const X=px+x,Y=py+y,tone=grain<.035?0:grain<.13?4:w1(X,Y)+w2(X,Y)+w3(X,Y)+grain*.7-.35>0?3:2;
+     const own=TT[tone], p=((Y-TH)*LW+X)*4;
+     pixels[p+3]=255;
+     if(same){pixels[p]=own[0];pixels[p+1]=own[1];pixels[p+2]=own[2];continue}/* sem vizinho diferente não há o que misturar */
+     const A=(x+.5-16)/16,B=(y+.5)/8;
+     const du=(A+B)/2-.5+wu(X,Y)*.15, dv=(B-A)/2-.5+wv(X,Y)*.15;
      const iu=du<0?0:1, iv=dv<0?0:1;
      const a=smoothTerrain(Math.abs(du)/.89), b=smoothTerrain(Math.abs(dv)/.89);
-     const tone=grain<.035?0:grain<.13?4:Math.sin(wx*.031+wy*.05)+Math.sin(wx*.023-wy*.061+1.7)+Math.sin(wx*.047-wy*.019+4)+grain*.7-.35>0?3:2;
-     const own=terrainTones[t][tone];
      const nearX=(terrainTones[sides[iu]]||terrainTones[t])[tone];
      const nearY=(terrainTones[sides[2+iv]]||terrainTones[t])[tone];
      const diagonal=(terrainTones[corners[iu+iv*2]]||terrainTones[t])[tone];
-     const p=((py-TH+y)*LW+px+x)*4;
      for(let c=0;c<3;c++)pixels[p+c]=lerp(lerp(own[c],nearX[c],a),lerp(nearY[c],diagonal[c],a),b);
-     pixels[p+3]=255;
     }
    }
    const decal=(n,fn)=>{for(let k=0;k<n;k++){const[cx,cy]=isoP(i+.15+R()*.7,j+.15+R()*.7);fn(cx,cy-TH)}};
