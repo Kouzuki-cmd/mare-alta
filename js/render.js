@@ -86,14 +86,14 @@ function spotLabel(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y)
  const txt='T'+s.tier+(ok?'':'X'),x=cx-(ok?3:5),y=cy-14;
  mtext(txt,x,y,SPOTC[s.tier])}
 /* cor do aviso de tier dos cardumes (o X indica que sua vara ainda não alcança) */
-const SPOTC=['','#b4b4b4','#c89a6a','#5ad83e','#4aa0ff','#ff4a4a','#ff9a2a','#ffe040','#ffffff'];
+const SPOTC=TIERC;
 function drawSpot(s){const p=iso(s.x,s.y),cx=Math.round(p.x),cy=Math.round(p.y);if(cx+ox<-30||cx+ox>VW+30||cy+oy<-30||cy+oy>VH+30)return;
  for(const k of[0,.5]){const ph=(time*.55+k+s.ph)%1,r=2+ph*9;ctx.globalAlpha=(1-ph)*.75;ctx.fillStyle=s.tier===8?'#ffffff':'#e8f8ff';for(let a=0;a<28;a++){const an=a/28*6.283;ctx.fillRect(Math.round(cx+Math.cos(an)*r*2),Math.round(cy+Math.sin(an)*r),1,1)}}
  ctx.globalAlpha=.5;ctx.fillStyle=s.tier===8?'#ffffff':'#0a2a40';for(let i=0;i<3;i++){const an=time*(1.2+i*.3)+i*2.1+s.ph*6;ctx.fillRect(Math.round(cx+Math.cos(an)*7)-1,Math.round(cy+Math.sin(an)*3),3,1)}
  ctx.globalAlpha=1;ctx.fillStyle='#ffffff';for(let i=0;i<3;i++){const tt=time*.9+i*.37+s.ph,ph=tt%1,b=hash(i,Math.floor(tt))%13-6;ctx.globalAlpha=1-ph;ctx.fillRect(cx+b,Math.round(cy-ph*5),1,1)}ctx.globalAlpha=1;
 }
 function drawPlayer(){const p=iso(P.x,P.y);const X=snap(p.x)+ox,fishing=F.st!=='idle';
- if(P.boat){const Y=snap(p.y)+oy+(S.opt.calm?0:snap(Math.sin(time*2.2)));const t=drawBoat(ctx,X,Y,boat(),P.face,chr(),BASE[at(Math.floor(P.x),Math.floor(P.y))]);tip=t||{x:X,y:Y-14}}
+ if(P.boat){const Y=snap(p.y)+oy+(S.opt.calm?0:snap(Math.sin(time*2.2)));const t=drawBoat(ctx,X,Y,boat(),P.face,chrBag(),BASE[at(Math.floor(P.x),Math.floor(P.y))]);tip=t||{x:X,y:Y-14}}
  else{const Y=snap(p.y)+oy-TH;const fr=fishing?(F.st==='reel'?5:4):P.walk?1+Math.floor(P.walk*11)%3:0;
  const lift=!S.opt.calm&&(fr===1||fr===3)?1:0;
- blitChar(ctx,charFrame(chr(),P.up&&!fishing,fr,false),X,Y-lift,P.face);tip=fishing?drawRod(ctx,X,Y,P.face):{x:X,y:Y-14}}}
+ blitChar(ctx,charFrame(chrBag(),P.up&&!fishing,fr,false),X,Y-lift,P.face);tip=fishing?drawRod(ctx,X,Y,P.face):{x:X,y:Y-14}}}

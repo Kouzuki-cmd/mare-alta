@@ -2,7 +2,9 @@
 // ---------- dados do jogo
 const RAR=[{n:'Comum',c:'#e6e1d6'},{n:'Incomum',c:'#7fe07f'},{n:'Raro',c:'#6cbcff'},{n:'Épico',c:'#d08cff'},{n:'Lendário',c:'#ffcc4a'}];
 const TIERN=['','Novato','Aprendiz','Iniciante','Adepto','Perito','Mestre','Grão-Mestre','Ancião'];
-const TIERC=['','#e6e1d6','#c8b890','#8fd46a','#5aa0f0','#e070e0','#f0a040','#f0e060','#ffffff'];
+/* cor de cada tier, a mesma em cardumes, varas, bolsas e peixes: cinza, bronze, verde, azul, vermelho, laranja, amarelo e branco com dourado */
+const TIERC=['','#b4b4b4','#d08a4a','#5ad83e','#4aa0ff','#ff4a4a','#ff9a2a','#ffe040','#ffffff'],TGOLD='#e8b030';
+const tierTrim=t=>t===8?TGOLD:sh(TIERC[t],-.4);
 const FAME_REQ=[0,0,80,400,2500,9000,27000,80000,200000];
 const TIERV=[0,8,16,35,70,140,280,560,1100],TIERF=[0,10,20,45,90,180,350,700,1400],RARM=[1,1.8,3.5,7,15];
 const BIOMES={anzol:{n:'Anzol',ic:'⚓'},fogo:{n:'Fogo',ic:'🔥'},gelo:{n:'Gelo',ic:'❄️'},floresta:{n:'Floresta',ic:'🌲'},pantano:{n:'Pântano',ic:'🐊'}};
@@ -82,7 +84,8 @@ const DEXG=[];{const seen=new Set();for(const k in ZONES){const Z=ZONES[k];if(!Z
 const QUAL=[{n:'Normal',c:'#d6d0c4'},{n:'Boa',c:'#7fe07f'},{n:'Excepcional',c:'#6cbcff'},{n:'Excelente',c:'#d08cff'},{n:'Obra-prima',c:'#ffcc4a'}];
 const QW=[60,25,10,4,1];
 const RODP=[0,40,100,350,1700,6000,16000,42000,105000];
-const RODWOOD=['','#a8c060','#b08850','#9a9488','#a0602d','#7a2e22','#7ac8e8','#4a3aa0','#9a7aff'];
+/* bolsas: preço, espaços e quilos da qualidade Normal em cada tier (a conta com qualidade fica em bagStats) */
+const BAGP=[0,30,60,150,600,2000,5500,14000,35000],BAGN=[0,25,29,33,37,41,45,50,55],BAGK=[0,30,60,150,320,1100,2200,3500,5500];
 // c: skin hair shirt pants | hat/hatT | long beard mus apron goggles ear
 const CHARS=[
 {id:'ze',n:'Zé do Anzol',r:0,c:{skin:'#f0c090',hair:'#5a3a1e',shirt:'#3d7fc0',pants:'#5a4630',hat:'#e8c860',hatT:'straw'},d:'Pescador de raiz. Sem bônus, muito coração.',b:{}},
@@ -98,9 +101,9 @@ const CHW=[55,28,12,4,1];
 const CH={};CHARS.forEach(c=>CH[c.id]=c);
 /* gift: não se vende, é prêmio das missões iniciais (p fica só pra conversão de saves antigos) */
 const BOATS=[
-{id:'jangada',n:'Jangada',gift:1,p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,d:'Leva você ao Mar Aberto e às ilhas T1 (como a Ilha Brasa).'},
-{id:'bote',n:'Bote a Vela',p:6000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,d:'Enfrenta as ondas bravas do Abismo Azul.'},
-{id:'traineira',n:'Traineira Real',p:50000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
+{id:'jangada',n:'Jangada',gift:1,p:600,v:2.6,t:1,hull:'#a07040',stripe:'#d0a060',bag:10,kg:100,d:'Leva você ao Mar Aberto e às ilhas T1 (como a Ilha Brasa).'},
+{id:'bote',n:'Bote a Vela',p:6000,v:3.6,t:2,hull:'#5a7aa0',stripe:'#f0f0e0',sail:'#f4ecd8',bag:25,kg:800,d:'Enfrenta as ondas bravas do Abismo Azul.'},
+{id:'traineira',n:'Traineira Real',p:50000,v:4.6,t:3,hull:'#8a2a2a',stripe:'#ffc940',sail:'#d04040',cabin:1,bag:50,kg:2500,luck:.15,d:'Rápida, espaçosa e +15% sorte.'},
 ];
 const BT={};BOATS.forEach(b=>BT[b.id]=b);
 const ABYSS_CLS=2,boatCls=c=>BOATS.find(b=>b.t===c),canAbyss=b=>!!b&&b.t>=ABYSS_CLS;// regra do Abismo num lugar só

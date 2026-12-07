@@ -63,6 +63,10 @@ function genAnzol(){
  const free=(x,y)=>!solid.has(y*N+x)&&!nearVillage(x,y)&&!(Math.abs(y-DY)<2&&x>VX)&&!nearT(x,y,T.LAKE)&&!nearT(x,y,T.ROAD);
  scatter(R,77,T.GRASS,[['pine',.5],['tree',.92],['rock',1]],.03,.3,free);
  scatter(R,91,T.SAND,[['palm',.9],['rock',1]],.03,.09,(x,y)=>free(x,y)&&!nearT(x,y,T.SHAL));
+ /* casa do bolseiro: entra depois da mata, limpando o terreno, pra não mudar as árvores do resto da ilha */
+ const hx=VX+5,hy=CY+5;for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(o.x>=hx-2&&o.x<=hx+3&&o.y>=hy-1&&o.y<=hy+3){solid.delete(o.y*N+o.x);objs.splice(i,1)}}
+ for(const[x,y]of[[-1,-1],[0,-1],[1,-1],[1,0]])set(hx+x,hy+y,T.ROAD);
+ B('bolsas','Ateliê do Bolseiro',hx,hy,'#e0cca4','#5a7a48',1.1,-.2);
 }
 
 /* objetos de cada bioma: [no capim, na areia] */

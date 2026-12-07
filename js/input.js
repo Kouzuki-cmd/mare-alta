@@ -23,7 +23,7 @@ addEventListener('keydown',e=>{if(!started||traveling)return;const k=CODEK[e.cod
  if(curPanel)return;
  if(k==='m'&&!e.repeat){openWorld();return}
  if(k===' '){if(e.repeat)return;if(F.st==='bite'){startReel();if(F.st==='reel')F.hold=true}else if(F.st==='reel')F.hold=true;else if(F.st==='idle')startCharge();else if(F.st==='wait'){if(F.spot&&F.timer<=BITE_BUF){bite();startReel();if(F.st==='reel')F.hold=true}else cancelLine('Você recolheu a linha.')}return}
- if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='j')openPanel('conquistas');if(k==='o')openPanel('ajustes');
+ if(k==='e'){if(!e.repeat)interact();return}if(k==='i')openPanel('bolsa');if(k==='k')openPanel('destino');if(k==='c')openPanel('colecao');if(k==='j')openPanel('conquistas');if(k==='o')openPanel('ajustes');if(k==='h')openPanel('guia');
  if(k==='n'){S.opt.muted=!S.opt.muted;applyVol();save();toast(S.opt.muted?'Música desligada':'Música ligada')}
  keys.add(k)});
 addEventListener('keyup',e=>{const k=CODEK[e.code]||e.key.toLowerCase();keys.delete(k);if(k===' '){if(F.st==='reel')F.hold=false;else if(F.st==='charge')cast()}});

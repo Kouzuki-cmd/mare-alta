@@ -8,11 +8,12 @@ const tr=z=>`T${ZINFO[z].t[0]}–T${ZINFO[z].t[1]}`,minRod=z=>ZINFO[z].t[0];
 const rodGoal=(n,name,d)=>({t:`Chegue a ${name} (T${n}) e forje uma vara T${n}`,d:`${d} Precisa de ${fmt(FAME_REQ[n])} de fama. Vara: ${fmt(RODP[n])} moedas.`,ok:()=>hasRod(n),pr:()=>S.fame<FAME_REQ[n]?famePr(n):[Math.min(S.coins,RODP[n]),RODP[n]],u:()=>S.fame<FAME_REQ[n]?'fama':'moedas'});
 const GOALS=[
  {t:'Pesque seu primeiro peixe',d:'Vá até a beira d’água, mire num cardume T1 e segure o clique.',ok:()=>FISH.some(f=>S.dex[f.id])},
- {t:'Venda peixes no Mercado',d:'Fale com o Seu Barnabé (Mercado, na vila) e venda o que pescou. Moedas compram varas, pescadores e barcos.',ok:()=>S.sold||S.rods.length>1||S.boats.length>0},
+ {t:'Venda peixes no Mercado',d:'Fale com o Seu Barnabé (Mercado, na vila) e venda o que pescou. Moedas compram varas, bolsas, pescadores e barcos.',ok:()=>S.sold||S.rods.length>1||S.boats.length>0},
  {t:'Chegue a Pescador Aprendiz (T2)',d:'Cada peixe dá fama. Peixes raros e de tier alto dão muito mais.',ok:()=>S.fame>=FAME_REQ[2],pr:()=>famePr(2)},
  {t:'Forje uma vara T2',d:'Com a Elara Brasa (Ferreiro de Varas). Custa '+fmt(RODP[2])+' moedas e pesca cardumes até T2.',ok:()=>hasRod(2),pr:()=>[Math.min(S.coins,RODP[2]),RODP[2]],u:'moedas'},
  rodGoal(3,'Iniciante','Com vara T3 você pesca tudo do Lago Sereno, inclusive a lenda dele.'),
  {t:'Fale com o Capitão Silas no Estaleiro',d:'Você completou as missões iniciais! O Capitão Silas (Estaleiro, perto do cais) tem uma surpresa pra você. Com ela você já pode viajar até a Ilha Brasa (aperte M no cais), que tem cardumes T1–T3 e peixes que valem mais.',ok:()=>S.boats.length>0},
+ {t:'Costure uma bolsa T2 ou melhor',u:'moedas',d:'Com o Tião Retalho (Ateliê do Bolseiro, na vila), a partir de '+fmt(BAGP[2])+' moedas. A bolsa tem limite de espaços e de quilos, e peixe de mar pesa bastante.',ok:()=>S.bags.some(b=>b.t>=2),pr:()=>[Math.min(S.coins,BAGP[2]),BAGP[2]]},
  {t:'Recrute um pescador na Taverna',u:'moedas',d:'Dona Mel recruta por '+fmt(RECRUIT)+' moedas. Cada pescador tem um bônus (sorte, fama, faixa verde...).',ok:()=>Object.keys(S.chars).length>1,pr:()=>[Math.min(S.coins,RECRUIT),RECRUIT]},
  rodGoal(4,'Adepto','A Costa Dourada tem cardumes até T4. No Mar Aberto, ela já pega os peixes graúdos.'),
  {t:'Pesque no Mar Aberto',d:'De jangada, navegue pra longe da ilha (água azul escura). Cardumes '+tr('mar')+'.',ok:()=>caught('mar')},

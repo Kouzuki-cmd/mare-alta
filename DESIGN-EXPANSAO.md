@@ -9,7 +9,10 @@ Documento vivo: o que a gente decidiu junto, e o que já foi feito. ✅ = pronto
 - **Rankings entre jogadores (bem lá na frente):** XP de pesca, quantidade de peixes raros, épicos e lendários pescados, e todo ranking que der pra criar. Por isso o progresso precisa ser contado com cuidado desde já.
 - **Cardumes de tier alto são raros**, quase como no Albion (sem exagero, porque é solo). Ficam espalhados pelo mar inteiro: você está navegando e de repente acha um T8. Cada água tem uma raridade (`rar`): cada tier acima aparece `rar` vezes o anterior, ou pesos fixos (`tw`). Abismo: T6 80%, T7 16%, T8 4%.
 - **Começo do jogo leve:** T2 pede 80 de fama e vara de 100 moedas; T3 pede 400 de fama e vara de 350. A Jangada não se vende (`gift` em `BOATS`): é presente do Silas, com diálogo próprio, ao completar as 5 primeiras missões (até a vara T3). Lago: T1 42%, T2 42%, T3 16%. Costa: T1 38%, T2 41%, T3 15%, T4 6%. Mar Aberto: T1 a T3 perto da ilha e T4 a T6 espalhados (`deep` em `ZONES`: cardume T4+ só dá peixe graúdo). Cada água da ilha inicial tem um mínimo garantido por tier (`min` em `ZONES`), para ninguém acabar com os T2 pescando. Cardume esgotado renasce longe do lugar antigo.
-- **Ritmo Equilibrado:** fama e moedas chegam quase juntas em cada tier. Fama T4–T8: 2.500, 9.000, 27.000, 80.000, 200.000. Varas T4–T8: 1.700, 6.000, 16.000, 42.000, 105.000. Bote 6.000 e Traineira 50.000. Na simulação, do zero até ter tudo leva umas 4 horas.
+- **Ritmo Equilibrado:** fama e moedas chegam quase juntas em cada tier. Fama T4–T8: 2.500, 9.000, 27.000, 80.000, 200.000. Varas T4–T8: 1.700, 6.000, 16.000, 42.000, 105.000. Bote 6.000 e Traineira 50.000. Na simulação, do zero até ter tudo leva umas 4h40, já com as bolsas.
+- **Varas e bolsas seguem as mesmas regras** (`js/gear.js`): T1 a T8 liberados pela fama, qualidade sorteada ao fabricar (60/25/10/4/1%). A qualidade é da peça e não muda: quem quer uma melhor compra outra (não existe reroll). Bolsas: Tião Retalho, o bolseiro. Preços, espaços e quilos em `BAGP`, `BAGN` e `BAGK`.
+- **Cor de cada tier** (`TIERC`): cinza, bronze, verde, azul, vermelho, laranja, amarelo e branco com dourado. Vale para cardumes, varas, bolsas e para as costas, nadadeiras e cauda dos peixes. Corpo, desenho da pele e traços (`FEAT`) são de cada espécie.
+- **Guia do jogo** (tecla H, `js/guide.js`): todo sistema novo ganha uma explicação curta lá.
 - **Ilhas grandes:** raio de ~45 tiles no Anzol e ~58 na Brasa (`isle` em `ZONES`), em mapas de 420×420, com vila e lago perto do cais, trilhas, matas, clareiras e lagoas. As próximas ilhas usam o mesmo gerador (`genIsle`). As clareiras são espaço para povoados, casa, caça e missões.
 - **Conquistas** (tecla J, `js/achievements.js`): todas medem evolução e ficam em `S.ach`. **Tempo de jogo** em `S.play` e moedas ganhas com vendas em `S.earned`, já pensando nos rankings.
 
@@ -34,8 +37,8 @@ Cada peixe tem bioma, tier e **habitat**: lago, rio, mangue, costa, recife, alto
 - Peixes de lava no Fogo, peixes do gelo no Gelo, e assim por diante.
 
 ## Peso, bolsas, barco e armazém
-- A bolsa passa a contar **quilos**, e não espaços. Bolsas melhores carregam mais.
-- **Porão do barco:** cada barco aguenta um peso.
+- ✅ A bolsa conta **espaços e quilos** e enche quando acaba um dos dois. O último peixe pode passar do peso, para ninguém perder uma captura rara.
+- ✅ **Porão do barco:** por enquanto, cada barco soma espaços e quilos à bolsa.
 - **Descarregar no cais:** o peixe fica no barco e você leva ao vendedor só o que a bolsa aguenta, fazendo várias viagens.
 - **Armazém:** um baú na sua casa e um armazém no centro de cada povoado. Cada um guarda só o que está naquele lugar.
 
@@ -65,7 +68,7 @@ Clima e iscas, missões dos lojistas, recompensas da jornada, torneios de pesca 
    - Feito: código em `css/` e `js/`; só PC; câmera mais distante em tela cheia; zonas em `ZONES` (`js/data.js`) com águas, tiers e cardumes por mapa; cada peixe tem `bio` (bioma) e `z` (habitat); mapa-múndi no cais (tecla **M**) com tela de viagem; save versão 2 lembra a ilha atual (`S.zone`).
    - Ilha de teste: **Ilha Brasa** (Fogo T1) com 9 peixes de fogo. Os outros 11 mapas aparecem como "Em breve".
    - Pendente pra decidir: a Ilha do Anzol ainda tem peixes T1–T8 (pra não tirar conteúdo de quem já joga). Quando os biomas estiverem prontos, ela passa a ser só T1–T3.
-2. ⬜ **Peso, porão, descarregar e armazém** + frescor e gelo (com picareta).
+2. 🔨 **Peso (feito), porão separado, descarregar e armazém** + frescor e gelo (com picareta).
 3. ⬜ **Primeiro bioma completo** (3 mapas) com peixes novos, pra testar o ciclo inteiro.
 4. ⬜ **Caça + artesão de couro + bolsas sob encomenda.**
 5. ⬜ **Os outros 3 biomas.**

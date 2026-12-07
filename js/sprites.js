@@ -148,48 +148,66 @@ function house(wall,roof,id,night){const W=44,H=58;
   return null},'#1a0f08')}
 // ícones de peixes
 const iconCache={};
-function fishCanvas(f){const W=24,H=12,sh2=f.shape;
+/* traço que só algumas espécies têm: bico, antena de luz, asas, espinhos, crista ou barbilhão */
+const FEAT={espada:'bill',marlim:'bill',espadarte_lava:'bill',lanterna:'lure',diabo:'lure',voador:'wing',fenix:'wing',baiacu:'spike',baiacu_lava:'spike',sereia:'crest',dragao_lagoa:'crest',tucunare:'crest',celacanto:'crest',olhoboi:'crest',pirarucu:'long',dourado:'long',dourado_brasa:'long',robalo:'long',barracuda:'long',corvina:'beard',carpa:'beard',koi:'beard',carpa_cinza:'beard'};
+function fishCanvas(f){const ft=FEAT[f.id];const W=24,H=12,sh2=f.shape;
  /* tralha (bota, alga, garrafa) tem cores próprias e não usa as do peixe */
  const shade=(c,a)=>f.junk?null:sh(c,a);
- const back=shade(f.b,-.20), shine=shade(f.b,.42), gill=shade(f.b,-.33), fin=shade(f.f,-.14);
+ /* todo peixe leva a cor do tier nas costas, nadadeiras e cauda. O corpo, a barriga e o desenho da pele (pat) são de cada espécie */
+ const tc=TIERC[f.t],gill=shade(f.b,-.33),pat=f.junk?0:[...f.id].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%5;
+ const fin=(x,y,lit)=>f.t===8?((x+y)%3===0?TGOLD:lit?'#ffffff':'#dfe3ea'):lit?sh(tc,.15):sh(tc,-.16);
+ const skin=(x,y,cx,cy)=>pat===0?(x%4===0?f.f:f.b):pat===1?((x*3+y*5)%7===0?f.f:f.b):pat===2?(y===cy?f.f:f.b):pat===3?(x<cx-2?sh(f.b,-.22):(x+y*2)%5===0?sh(f.b,.23):f.b):((x+y)%4===0?f.f:(x+y)%4===1?sh(f.b,.18):f.b);
  const fn=(x,y)=>{
   if(f.junk){if(sh2==='weed'){const c=6+Math.round(Math.sin(y*.7)*1.5);return(Math.abs(x-c)<=1||Math.abs(x-c-8)<=1&&y>3||Math.abs(x-c+5)<=0&&y>5)?(x%2?'#3a8a3a':'#5ab04a'):null}
    if(sh2==='boot'){if(x>=9&&x<=14&&y>=1&&y<=10)return x===9?'#5a3a1e':'#7a5030';if(x>=9&&x<=20&&y>=7&&y<=10)return y===10?'#3a2412':'#7a5030';return null}
    if(sh2==='bottle'){if(x>=4&&x<=18&&y>=3&&y<=9)return(x>8&&x<14&&y>4&&y<8)?'#f0e0b0':y===4?'#a0e0a0':'#4a9a6a';if(x>18&&x<=22&&y>=5&&y<=7)return x===22?'#8a5a2a':'#4a9a6a';return null}}
   let cx=13,cy=6,rx=8,ry=3.6;
-  if(sh2==='round'){rx=6.5;ry=4.6}else if(sh2==='long'){rx=10;ry=2.5}else if(sh2==='shark'){rx=9;ry=3}
-  if(sh2==='eel'){const c=6+Math.sin(x*.6)*1.6;if(x>=2&&x<=22&&Math.abs(y-c)<1.7)return x===20&&y===Math.round(c)-1?'#111':y>c?f.be:f.b;if(x>=8&&x<=16&&y===Math.round(c-2)&&x%2)return f.f;return null}
-  if(sh2==='ray'){if(Math.abs(x-12)/9+Math.abs(y-6)/5.4<=1)return(x===15&&y===5)?'#111':(Math.abs(y-6)<1&&x>6)?sh(f.b,.15):((x*7+y*3)%9===0?f.f:f.b);if(y===6&&x<4)return f.f;return null}
-  if(sh2==='squid'){cx=16;rx=6;ry=3.2;const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<=1)return(x===14&&y===5)?'#111':y>cy?f.be:((x+y)%4===0?f.f:f.b);if(x>=1&&x<=10)for(const ty of[4,6,8])if(y===Math.round(ty+Math.sin(x*.8+ty)*.8))return f.b;return null}
-  const d=((x-cx)/rx)**2+((y-cy)/ry)**2;
+  if(sh2==='round'){rx=6.5;ry=4.6}else if(sh2==='long'){rx=10;ry=2.5}else if(sh2==='shark'){rx=9;ry=3}if(ft==='bill'){cx=11;rx=7.5;ry=2.8}
+  if(sh2==='eel'){const c=6+Math.sin(x*.6)*1.6;if(x>=2&&x<=22&&Math.abs(y-c)<1.7)return x===20&&y===Math.round(c)-1?'#111':x<=4||y<c-.7?fin(x,y,1):y>c?f.be:x%4===pat%4?f.f:f.b;if(x>=7&&x<=17&&y===Math.round(c-2)&&x%2)return fin(x,y);return null}
+  if(sh2==='ray'){if(Math.abs(x-12)/9+Math.abs(y-6)/5.4<=1)return(x===15&&y===5)?'#111':Math.abs(x-12)/9+Math.abs(y-6)/5.4>.74?fin(x,y,y<6):(Math.abs(y-6)<1&&x>6)?sh(f.b,.15):((x*7+y*3)%9===0?f.f:f.b);if(y===6&&x<4)return fin(x,y);return null}
+  if(sh2==='squid'){cx=16;rx=6;ry=3.2;const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d<=1)return(x===14&&y===5)?'#111':y<cy-1||x>=21?fin(x,y,1):y>cy?f.be:((x+y)%4===0?f.f:f.b);if(x>=1&&x<=10)for(const ty of[4,6,8])if(y===Math.round(ty+Math.sin(x*.8+ty)*.8))return fin(x,y,x>6);return null}
+  const d=((x-cx)/rx)**2+((y-cy)/ry)**2,top=cy-ry;
+  if(ft==='wing'&&y>=cy&&y<=cy+4&&x<=14-(y-cy)&&x>=12-(y-cy)*2)return fin(x,y,(x+y)%2);
   if(d<=1){
    const eye=Math.round(cx+rx-2.5), ey=Math.round(cy-1);
    if(y===ey&&x===eye)return '#17212a';
    if(y===ey-1&&x===eye)return '#fff2cf';
    if(x===eye-2&&y>=cy&&y<cy+2)return gill;
    if(y>cy+.65)return y>=cy+ry-1?sh(f.be,-.18):f.be;
-   if(y<cy-ry*.52)return x<cx-1?shine:back;
-   if(x<eye-2&&(x+y*2)%5===0)return sh(f.b,.23);
-   if(y===cy+1&&x>=cx-2&&x<=cx+1)return fin;
-   return f.b;
+   if(y<cy-ry*.4)return fin(x,y,x<cx-1);
+   return x<eye-2?skin(x,y,cx,cy):f.b;
   }
-  const tx0=cx-rx-4;if(x>=tx0&&x<=cx-rx+1&&Math.abs(y-cy)<=(cx-rx+1-x)*.8+.6)return y<cy?sh(f.f,.18):fin;
-  if(y<cy-ry+.6&&y>=cy-ry-(sh2==='shark'?3:1.5)&&x>cx-3&&x<cx+2-(cy-ry-y)*(sh2==='shark'?.4:.2)*3)return f.f;
+  if(ft==='bill'&&y===cy&&x>cx+rx-1)return sh(f.b,-.3);
+  if(ft==='lure'){if(x===21&&y===2||x===22&&y===2)return f.f;if((x===17||x===18)&&y===1||(x===19||x===20)&&y===0||x===21&&y===1)return gill}
+  if(ft==='spike'&&x>cx-rx&&d<=1.55&&(x*2+y)%3===0)return fin(x,y,1);
+  if(ft==='crest'&&x>cx-6&&x<cx+5&&y<top+1.2&&y>=top-(x%2?2:.4))return fin(x,y,x%2);
+  if(ft==='long'&&x>cx-7&&x<cx+4&&y<top+1.4&&y>=top-.8)return fin(x,y,1);
+  if(ft==='beard'&&(x===Math.round(cx+rx-1)||x===Math.round(cx+rx))&&y===cy+3)return gill;
+  const tx0=cx-rx-4;if(pat%2&&x<=tx0+1.5&&Math.abs(y-cy)<1)return null;/* cauda em garfo */
+  if(x>=tx0&&x<=cx-rx+1&&Math.abs(y-cy)<=(cx-rx+1-x)*.8+.6)return fin(x,y,y<cy);
+  if(y<cy-ry+.6&&y>=cy-ry-(sh2==='shark'?3:1.5)&&x>cx-3&&x<cx+2-(cy-ry-y)*(sh2==='shark'?.4:.2)*3)return fin(x,y,1);
   if(sh2==='shark'&&x>=cx+rx-1&&x<=cx+rx&&y>=cy-3&&y<=cy+3)return f.b;
   return null};
  return sprite(W,H,fn,f.junk?'#2a2a2a':sh(f.b,-.6))}
 function fishIcon(f){return iconCache[f.id]||(iconCache[f.id]=fishCanvas(f).toDataURL())}
-function rodIcon(r){const k='rod'+r.t+'_'+r.q;if(iconCache[k])return iconCache[k];const w=RODWOOD[r.t],qc=QUAL[r.q].c;
- const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(y===ly&&x<23)return x<6?(x%2?'#4a3023':'#815638'):(x%4===0?sh(w,.4):w);if(x>=4&&x<=6&&y>=8&&y<=10)return qc;if(x===23&&y>=1&&y<=8)return '#d5e5df';if(x===22&&y===8)return '#f7ca72';return null},'#1a0c04');return iconCache[k]=c.toDataURL()}
+/* varas e bolsas: a cor é sempre a do tier (T8 branco com detalhes dourados); a qualidade aparece no texto */
+function rodIcon(r){const k='rod'+r.t;if(iconCache[k])return iconCache[k];const w=TIERC[r.t],tr=tierTrim(r.t);
+ const c=sprite(24,12,(x,y)=>{const ly=11-Math.round(x*.42);if(x<23&&(y===ly||y===ly-1&&x>6&&x<15))return x<6?(x%2?'#4a3023':'#815638'):x%5===0?tr:y<ly?sh(w,.35):w;if(x>=4&&x<=6&&y>=8&&y<=10)return x===5&&y===9?'#f7f0dc':tr;if(x===23&&y>=1&&y<=8)return '#d5e5df';if(x===22&&y===8)return '#f7ca72';return null},'#1a0c04');return iconCache[k]=c.toDataURL()}
+function bagIcon(b){const k='bag'+b.t;if(iconCache[k])return iconCache[k];const w=TIERC[b.t],tr=tierTrim(b.t);
+ const c=sprite(20,20,(x,y)=>{const s=Math.hypot(x-9.5,(y-8)*1.05);if(y<7&&s>=5&&s<6.3)return tr;if(x<2||x>17||y<7||y>17||((x===2||x===17)&&(y===7||y===17)))return null;
+  if(x>=8&&x<=11&&y>=11&&y<=13)return x===8||x===11||y!==12?'#f2cf6a':'#6a4a1a';const flap=12-Math.abs(x-9.5)*.25;if(y===Math.round(flap))return tr;if(y<flap)return y===7?sh(w,.45):x>14?sh(w,-.1):sh(w,.12);
+  if(y===17||x===2||x===17)return tr;return x>13?sh(w,-.28):sh(w,-.14)},'#1a0c04');return iconCache[k]=c.toDataURL()}
 function boatIcon(b){const k='boat'+b.id;if(iconCache[k])return iconCache[k];const c=mk(44,38),g=c.getContext('2d');drawBoat(g,22,34,b,1,null);return iconCache[k]=c.toDataURL()}
 // personagens: quadros pré-renderizados com contorno
 function paintChar(g,c,up,fr,sit){const ox=10,oy=27,P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
  if(!sit){const l=fr===1?-1:fr===3?1:0,r=fr===3?-1:fr===1?1:0;P(-4,-6+l,3,4,c.pants);P(1,-6+r,3,4,sh(c.pants,-.2));P(-4,-2+l,3,2,'#2a1a10');P(1,-2+r,3,2,'#1e120a')}
  P(-5,-13,10,7,c.shirt);P(3,-13,2,7,sh(c.shirt,-.2));P(-5,-13,1,7,sh(c.shirt,.12));
- if(c.apron)P(-3,-12,6,6,c.apron);
+ if(c.tang){P(-3,-13,6,1,sh(c.tang,-.1));P(0,-12,1,6,sh(c.shirt,-.35));P(-1,-11,3,1,c.tang);P(-1,-9,3,1,c.tang)}if(c.apron)P(-3,-12,6,6,c.apron);const bg=c.bag&&TIERC[c.bag],bt=c.bag&&tierTrim(c.bag);
  P(-5,-7,10,1,sh(c.pants,-.35));
  P(-6,-12,1,5,sh(c.shirt,-.08));P(5,-12,1,5,sh(c.shirt,-.28));P(-6,-7,1,1,c.skin);P(5,-7,1,1,sh(c.skin,-.1));
  P(-1,-14,3,1,sh(c.skin,-.15));
+ /* bolsa do jogador na cor do tier: mochila de costas, tiracolo de frente */
+ if(bg){if(up){P(-4,-13,8,7,sh(bg,-.1));P(-4,-13,8,2,sh(bg,.2));P(-4,-11,8,1,bt);P(-1,-10,2,2,'#f2cf6a')}else{for(let i=0;i<7;i++)P(3-i,-13+Math.floor(i*.8),1,1,bt);P(-8,-10,5,5,bg);P(-8,-10,5,1,sh(bg,.3));P(-8,-8,5,1,bt);P(-6,-8,1,1,'#f2cf6a')}}
  if(!up){P(-4,-12,1,4,sh(c.shirt,.28));P(2,-8,2,1,sh(c.shirt,-.27));}
  if(fr>=4){P(4,-11,3,2,sh(c.shirt,-.13));P(6,-11,2,1,c.skin);if(fr===5)P(-7,-10,2,2,c.skin);}
  P(-4,-22,8,8,c.skin);P(3,-22,1,8,sh(c.skin,-.12));P(-4,-15,8,1,sh(c.skin,-.15));
@@ -199,23 +217,27 @@ function paintChar(g,c,up,fr,sit){const ox=10,oy=27,P=(x,y,w,h,col)=>{g.fillStyl
   P(0,-18,1,2,'#1a100a');P(3,-18,1,2,'#1a100a');P(0,-18,1,1,'#ffffff');P(-1,-16,1,1,'#e8907a');P(3,-16,1,1,'#e8907a');
   if(c.beard){P(-1,-17,5,4,c.beard);P(0,-16,3,1,sh(c.beard,-.2))}
   if(c.mus)P(0,-17,4,1,c.mus);
+  if(c.musL){P(0,-15,3,1,c.musL);P(-1,-14,1,2,c.musL);P(3,-14,1,2,c.musL)}/* bigode longo, de pontas caídas */
   if(c.ear)P(-2,-16,1,1,'#ffd040');
   if(c.goggles){P(-4,-22,8,1,'#5a5a60');P(0,-23,2,2,'#a8c8d8');P(3,-23,1,2,'#a8c8d8')}}
  const h=c.hat,t=c.hatT;
  if(t==='straw'){P(-7,-21,14,1,h);P(-4,-25,8,4,h);P(-4,-22,8,1,sh(h,-.35));P(-4,-25,3,1,sh(h,.25))}
  if(t==='cap'){P(-4,-25,8,3,h);P(-4,-25,3,1,sh(h,.2));if(!up)P(3,-22,5,1,sh(h,-.3))}
+ if(t==='gorro'){P(-4,-25,8,4,h);P(-3,-26,6,1,h);P(-4,-22,8,1,'#b8343a');P(-3,-25,3,1,sh(h,.25));P(-1,-27,2,1,'#e04848')}
  if(t==='bandana'){P(-4,-24,8,2,h);P(-6,-22,2,3,h);P(-1,-24,1,1,sh(h,.3))}
  if(t==='captain'){P(-5,-26,10,4,h);P(-5,-23,10,1,'#ffd040');if(!up){P(2,-22,6,1,'#14141a');P(0,-25,1,1,'#ffd040')}}
  if(t==='scarf'){P(-5,-25,10,4,h);P(-3,-24,1,1,sh(h,.45));P(1,-23,1,1,sh(h,.45));P(-7,-22,2,5,sh(h,-.15))}
  if(c.flower)P(-3,-24,2,2,'#ff70b0')}
 const frameCache={};
 function charFrame(ch,up,fr,sit){const k=ch.id+'|'+(up?1:0)+fr+(sit?1:0);if(frameCache[k])return frameCache[k];const c=mk(20,30);paintChar(c.getContext('2d'),ch.c,up,fr,sit);return frameCache[k]=outline(c,'#160d08')}
+const bagChr={};/* pescador com a bolsa em uso */
+function chrBag(){const c=chr(),t=bagOn().t,k=c.id+'@'+t;return bagChr[k]||(bagChr[k]={id:k,c:{...c.c,bag:t}})}
 function blitChar(g,img,sx,sy,face){if(face<0){g.save();g.translate(sx,0);g.scale(-1,1);g.drawImage(img,-10,sy-27);g.restore()}else g.drawImage(img,sx-10,sy-27)}
-function drawRod(g,sx,sy,face){g.fillStyle=RODWOOD[rod().t];for(let i=0;i<=14;i++){const x=5+Math.round(i*.72),y=-8-i;g.fillRect(sx+(face<0?-x-1:x),sy+y,1,1)}g.fillStyle='#2a2a30';g.fillRect(sx+(face<0?-7:6),sy-10,1,2);return{x:sx+(face<0?-16:15),y:sy-23}}
+function drawRod(g,sx,sy,face){const rt=rod().t,w=TIERC[rt],tr=tierTrim(rt);for(let i=0;i<=14;i++){g.fillStyle=i<2?'#815638':i%4===0?tr:w;const x=5+Math.round(i*.72),y=-8-i;g.fillRect(sx+(face<0?-x-1:x),sy+y,1,1)}g.fillStyle='#2a2a30';g.fillRect(sx+(face<0?-7:6),sy-10,1,2);return{x:sx+(face<0?-16:15),y:sy-23}}
 // retratos 24x24
 function paintPortrait(g,c){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  if(c.long){P(4,8,3,13,sh(c.hair,-.12));P(17,8,3,13,sh(c.hair,-.12))}
- P(3,19,18,5,c.shirt);P(3,19,2,5,sh(c.shirt,.12));P(18,19,3,5,sh(c.shirt,-.2));if(c.apron)P(8,20,8,4,c.apron);P(10,19,4,1,sh(c.shirt,-.3));
+ P(3,19,18,5,c.shirt);P(3,19,2,5,sh(c.shirt,.12));P(18,19,3,5,sh(c.shirt,-.2));if(c.apron)P(8,20,8,4,c.apron);if(c.tang){P(8,19,8,1,c.tang);P(11,20,1,4,sh(c.shirt,-.35));P(10,21,3,1,c.tang);P(10,23,3,1,c.tang)}else P(10,19,4,1,sh(c.shirt,-.3));
  P(10,16,4,3,sh(c.skin,-.15));
  P(6,6,12,11,c.skin);P(7,5,10,1,c.skin);P(7,17,10,1,sh(c.skin,-.12));P(16,6,2,11,sh(c.skin,-.1));P(5,10,1,3,sh(c.skin,-.08));P(18,10,1,3,sh(c.skin,-.18));
  P(5,3,14,4,c.hair);P(6,2,12,1,c.hair);P(5,6,2,4,c.hair);P(17,6,2,4,c.hair);P(7,3,5,1,sh(c.hair,.2));P(9,7,6,1,c.hair);
@@ -223,12 +245,14 @@ function paintPortrait(g,c){const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x
  P(9,10,2,2,'#1a100a');P(13,10,2,2,'#1a100a');P(9,10,1,1,'#ffffff');P(13,10,1,1,'#ffffff');
  P(7,13,2,1,'#e8907a');P(15,13,2,1,'#e8907a');P(11,12,2,1,sh(c.skin,-.2));
  if(c.beard){P(7,13,10,5,c.beard);P(8,18,8,1,c.beard);P(10,15,4,1,sh(c.beard,-.35));P(7,13,2,2,sh(c.beard,.1))}else P(10,15,4,1,'#a0503a');
+ if(c.musL){P(9,14,2,1,c.musL);P(13,14,2,1,c.musL);P(8,15,1,4,c.musL);P(15,15,1,4,c.musL)}
  if(c.mus){P(8,14,8,1,c.mus);P(7,15,2,1,c.mus);P(15,15,2,1,c.mus)}
  if(c.ear){P(5,13,1,2,'#ffd040');P(18,13,1,2,'#ffd040')}
  if(c.goggles){P(5,4,14,2,'#5a5a60');P(7,3,4,3,'#a8c8d8');P(13,3,4,3,'#a8c8d8');P(8,3,1,1,'#ffffff')}
  const h=c.hat,t=c.hatT;
  if(t==='straw'){P(2,5,20,2,h);P(6,0,12,5,h);P(6,4,12,1,sh(h,-.35));P(7,1,4,1,sh(h,.25))}
  if(t==='cap'){P(5,1,14,5,h);P(6,1,5,1,sh(h,.2));P(4,5,16,1,sh(h,-.3))}
+ if(t==='gorro'){P(5,2,14,4,h);P(7,1,10,1,h);P(5,5,14,1,'#b8343a');P(7,2,4,1,sh(h,.25));P(11,0,2,1,'#e04848')}
  if(t==='bandana'){P(5,2,14,4,h);P(18,4,3,4,h);P(8,3,2,1,sh(h,.3))}
  if(t==='captain'){P(4,0,16,5,h);P(4,4,16,1,'#ffd040');P(5,5,14,1,'#14141a');P(11,1,2,2,'#ffd040')}
  if(t==='scarf'){P(4,1,16,6,h);P(6,2,1,1,sh(h,.45));P(10,3,1,1,sh(h,.45));P(14,2,1,1,sh(h,.45));P(17,4,1,1,sh(h,.45))}

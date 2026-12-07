@@ -242,3 +242,18 @@ h3{margin:14px 0 6px;font-size:17px;color:var(--gold)}
 #pbody .tier.ok { background: #35221a; }
 #pbody .tier.ok small { color: var(--cream2); }
 #pbody .tabs button.on { background: #80522f; }
+/* bolsas, qualidade e Guia */
+#hbag.full { color: #ff9a80; font-weight: 700; }
+#pbody .item img.bagi { width: 40px; height: 40px; }
+#pbody .odds { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; }
+#pbody .lnk { font: inherit; color: #8a4312; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+#pbody .bm { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(110px, auto); gap: 10px; align-items: center; margin-bottom: 6px; }
+#pbody .bm .meter { margin: 0; }
+#pbody .bm b { text-align: right; }
+#pbody .gr { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #b98d5a; border-radius: 5px; background: #f7e6c6; }
+#pbody .gr i { font-style: normal; font-size: 22px; text-align: center; }
+#pbody .gr img { width: 34px; height: 34px; image-rendering: pixelated; }
+#pbody .gr small { display: block; font-size: 14px; }
+#pbody .gt { display: grid; grid-template-columns: 60px repeat(3, minmax(0, 1fr)); gap: 4px 12px; align-items: center; margin-bottom: 12px; }
+#pbody .gt u { text-decoration: none; font-size: 13px; color: #604437; }
+#pbody .gt b { width: fit-content; }

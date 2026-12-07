@@ -11,6 +11,7 @@ if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').mat
 $('#nick').value=S.nick||'';$('#nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#play').click()});
 $('#play').onclick=()=>{if(started)return;startT=performance.now();const nv=$('#nick').value.trim().slice(0,16);if(nv)S.nick=nv;save();hud();$('#play').blur();started=true;$('#start').classList.add('hide');audioInit();setTrack(pickTrack());
  if(loadFailed)toast('Seu save estava danificado. Guardamos uma cópia de segurança e começamos um jogo novo.');
+ if(S.newBag){delete S.newBag;save();toast(`Novidade: bolsas agora têm tier e peso! Você ganhou uma ${bagName(bagOn())} (T${bagOn().t}).`);toast('Um bolseiro chegou à vila. Aperte H e veja no Guia como funciona.')}
  if(!Object.keys(S.dex).length)toast('Siga o tutorial: pesque seu primeiro peixe num cardume T1!')};
 if(!hi()){PXCAP=1600*900;resize()}
 document.body.classList.toggle('calm',!!S.opt.calm);document.body.classList.toggle('cleanfont',S.opt.font!=='pixel');hud();requestAnimationFrame(loop);

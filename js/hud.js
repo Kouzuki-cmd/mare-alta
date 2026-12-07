@@ -43,11 +43,13 @@ function tutShow(){const t=$('#tut');if(S.tut>=4||!started||curPanel||DL.on){t.c
  const i=F.st==='reel'?3:F.st==='wait'||F.st==='bite'||F.st==='fly'?2:F.st==='charge'||nearSpot()?1:0;
  if(t.dataset.i!==String(i)){t.dataset.i=i;$('#tutn').textContent='Tutorial de pesca · '+TUT[i][0];$('#tutt').innerHTML=TUT[i][1]}t.classList.remove('hide')}
 function nearSpot(){return spots.some(s=>s.tier<=rod().t&&Math.hypot(s.x-P.x,s.y-P.y)<rodStats(rod()).range+.5)}
-function tutDone(){if(S.tut>=4)return;S.tut=4;save();$('#tut').classList.add('hide');toast('Tutorial concluído! Venda seus peixes no Mercado e ganhe fama para varas melhores.')}
+function tutDone(){if(S.tut>=4)return;S.tut=4;save();$('#tut').classList.add('hide');toast('Tutorial concluído! Venda seus peixes no Mercado e ganhe fama. Dúvidas? Aperte H para abrir o Guia.')}
 $('#tutskip').onclick=e=>{e.stopPropagation();S.tut=4;save();$('#tut').classList.add('hide')};
 function hud(){const c=chr(),f=S.fame,lv=level(f),tr=tierOf(f);
  $('#hport').src=portrait(c);const hn=$('#hname');hn.textContent=nick();hn.style.color='var(--cream)';const cs=document.createElement('small');cs.textContent='Pescador: '+c.n;cs.style.color=RAR[c.r].c;hn.appendChild(cs);
  $('#hlvl').textContent=`Nv ${lv} · Pescador ${TIERN[tr]} (T${tr})`;
  const a=6*(lv-1)**2,b=6*lv**2;$('#hfame').style.width=clamp((f-a)/(b-a),0,1)*100+'%';
- $('#hcoin').textContent=fmt(S.coins);$('#hbag').textContent=`Bolsa ${S.bag.length}/${bagCap()}`}
+ $('#hcoin').textContent=fmt(S.coins);const hb=$('#hbag');hb.textContent=`Bolsa ${S.bag.length}/${bagCap()} · ${fmt(bagKg())}/${fmt(bagCapKg())} kg`;hb.classList.toggle('full',!!bagFull())}
+/* dica que aparece uma vez só por save */
+function tipOnce(id,m){if(S.tips[id])return;S.tips[id]=1;toast('💡 '+m)}
 let zoneTxt='';

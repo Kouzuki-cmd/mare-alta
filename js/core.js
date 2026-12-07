@@ -35,6 +35,6 @@ function noise2(seed,G=9,N=72){const s=mulberry(seed),g=[];for(let i=0;i<(G+1)*(
  return(x,y)=>{x=x/N*G;y=y/N*G;const xi=Math.floor(x),yi=Math.floor(y),u=sm(x-xi),w=sm(y-yi),v=(i,j)=>g[clamp(j,0,G)*(G+1)+clamp(i,0,G)];const a=v(xi,yi),b=v(xi+1,yi),c=v(xi,yi+1),d=v(xi+1,yi+1);return a+(b-a)*u+(c-a)*w+(a-b-c+d)*u*w}}
 
 // constantes do mapa (usadas pelos sprites e pelo mundo)
-const ICONS={mercado:[['.xxx.x','xxxxxx','.xxx.x'],'#c8d8e0'],varas:[['....x.','..xx..','xx....'],'#e0c060'],taverna:[['wwww.','yyyyy','yyyy.y','yyyy.'],'#ffc940'],estaleiro:[['..x..','.xxx.','..x..','x.x.x','.xxx.'],'#d0d4d8']};
+const ICONS={mercado:[['.xxx.x','xxxxxx','.xxx.x'],'#c8d8e0'],varas:[['....x.','..xx..','xx....'],'#e0c060'],taverna:[['wwww.','yyyyy','yyyy.y','yyyy.'],'#ffc940'],bolsas:[['.xxx.','x...x','xxxxx','xxwxx','xxxxx'],'#d08a4a'],estaleiro:[['..x..','.xxx.','..x..','x.x.x','.xxx.'],'#d0d4d8']};
 let N=72,CX=36,CY=36;const TH=4;
 const T={DEEP:0,SHAL:1,SAND:2,GRASS:3,LAKE:4,DOCK:5,ROAD:6,ABYSS:7};
